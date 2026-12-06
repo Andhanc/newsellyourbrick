@@ -3,6 +3,7 @@ export const OWNER_TEST_PATH = '/owner-test'
 /** Standalone owner-test page routes (non-embedded). */
 export const OWNER_TEST_STANDALONE_HREF_MAP = {
   home: OWNER_TEST_PATH,
+  crm: `${OWNER_TEST_PATH}/crm`,
   properties: `${OWNER_TEST_PATH}/properties`,
   plugins: `${OWNER_TEST_PATH}/plugins`,
   sales: OWNER_TEST_PATH,
@@ -14,6 +15,7 @@ export const OWNER_TEST_STANDALONE_HREF_MAP = {
 
 export const OWNER_VIEWS = {
   HOME: 'home',
+  CRM: 'crm',
   PROPERTIES: 'properties',
   PLUGINS: 'plugins',
   PROPERTY_ANALYTICS: 'property-analytics',
@@ -29,6 +31,7 @@ const VALID_VIEWS = new Set(Object.values(OWNER_VIEWS))
 
 export const VIEW_PAGE_ACTIVE = {
   [OWNER_VIEWS.HOME]: 'mot-page-active',
+  [OWNER_VIEWS.CRM]: 'owner-crm-page-active',
   [OWNER_VIEWS.PROPERTIES]: 'op-page-active',
   [OWNER_VIEWS.PLUGINS]: 'owner-plugins-page-active',
   [OWNER_VIEWS.PROPERTY_ANALYTICS]: 'opa-page-active',
@@ -42,6 +45,7 @@ export const VIEW_PAGE_ACTIVE = {
 
 export const NAV_ID_TO_VIEW = {
   home: OWNER_VIEWS.HOME,
+  crm: OWNER_VIEWS.CRM,
   properties: OWNER_VIEWS.PROPERTIES,
   plugins: OWNER_VIEWS.PLUGINS,
   sales: OWNER_VIEWS.SALES,
@@ -52,11 +56,12 @@ export const NAV_ID_TO_VIEW = {
 }
 
 export function isTabbarView(view) {
-  return view !== OWNER_VIEWS.ADD_PROPERTY
+  return view !== OWNER_VIEWS.ADD_PROPERTY && view !== OWNER_VIEWS.CRM
 }
 
 const STANDALONE_VIEW_HREF = {
   [OWNER_VIEWS.HOME]: OWNER_TEST_STANDALONE_HREF_MAP.home,
+  [OWNER_VIEWS.CRM]: OWNER_TEST_STANDALONE_HREF_MAP.crm,
   [OWNER_VIEWS.PROPERTIES]: OWNER_TEST_STANDALONE_HREF_MAP.properties,
   [OWNER_VIEWS.PLUGINS]: OWNER_TEST_STANDALONE_HREF_MAP.plugins,
   [OWNER_VIEWS.PROPERTY_ANALYTICS]: OWNER_TEST_STANDALONE_HREF_MAP.properties,

@@ -3,11 +3,12 @@ import { OwnerTestNavigationProvider, useOwnerTestNav } from '../context/OwnerTe
 import OwnerTestCabinetChrome from '../components/OwnerTestCabinetChrome'
 import OwnerCabinetWelcomeHost from '../components/OwnerCabinetWelcomeHost'
 import OwnerTestCabinetPageFallback from '../components/OwnerTestCabinetPageFallback'
-import { OWNER_VIEWS, VIEW_PAGE_ACTIVE } from '../utils/ownerTestNav'
+import { isTabbarView, OWNER_VIEWS, VIEW_PAGE_ACTIVE } from '../utils/ownerTestNav'
 import { lazyWithRetry } from '../utils/lazyWithRetry'
 import SellerPurchasedPropertyArrivalDrawer from '../components/SellerPurchasedPropertyArrivalDrawer'
 import RoleSwitchArrival, { useRoleSwitchArrival } from '../components/RoleSwitchArrival'
 
+const OwnerCrmPage = lazyWithRetry(() => import('./OwnerCrmPage'))
 const MainOwnerTestPage = lazyWithRetry(() => import('./MainOwnerTestPage'))
 const OwnerPropertiesTestPage = lazyWithRetry(() => import('./OwnerPropertiesTestPage'))
 const OwnerPluginsPage = lazyWithRetry(() => import('./OwnerPluginsPage'))
@@ -28,6 +29,8 @@ function OwnerTestViewRouter() {
   }, [view])
 
   switch (view) {
+    case OWNER_VIEWS.CRM:
+      return <OwnerCrmPage />
     case OWNER_VIEWS.PROPERTIES:
       return <OwnerPropertiesTestPage />
     case OWNER_VIEWS.PLUGINS:
@@ -59,7 +62,7 @@ function OwnerTestPageContent() {
     </Suspense>
   )
 
-  if (view === OWNER_VIEWS.ADD_PROPERTY) {
+  if (!isTabbarView(view)) {
     return (
       <OwnerCabinetWelcomeHost>
         {viewTree}

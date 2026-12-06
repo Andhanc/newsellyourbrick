@@ -74,6 +74,7 @@ import { registerWhatsAppDigitsSender, registerWhatsAppManagerDigitsGetter, getW
 import { registerIntelligenceIoProxy } from './intelligenceIoProxy.js';
 import { registerAssistantRoutes } from './assistant/routes.js';
 import { registerInvestorAiRoutes } from './investorAiRoutes.js';
+import { registerSellerCrmRoutes } from './sellerCrmRoutes.js';
 import { registerGoogleCalendarRoutes } from './googleCalendarRoutes.js';
 import { registerSellerMcpRoutes } from './sellerMcpRoutes.js';
 import { startGoogleCalendarSync } from './services/googleCalendar.js';
@@ -234,6 +235,7 @@ app.use((req, res, next) => {
 registerIntelligenceIoProxy(app);
 registerAssistantRoutes(app);
 registerInvestorAiRoutes(app);
+registerSellerCrmRoutes(app, { getPrisma, resolveSession: resolveSellerCabinetSession });
 registerGoogleCalendarRoutes(app, { getPrisma, resolveSession: resolveSellerCabinetSession });
 registerSellerMcpRoutes(app, {
   getPrisma,

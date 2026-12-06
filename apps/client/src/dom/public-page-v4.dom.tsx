@@ -22,6 +22,7 @@ import {
   setNativeSessionSwitch,
 } from '../legacy/utils/nativeDomBridge'
 import { setAppVersion } from '../legacy/utils/appVersion'
+import { setNativeSellerCrmRequest } from '../legacy/services/sellerCrmApi'
 import { setNativeSellerCalendarRequest } from '../legacy/services/sellerCalendarApi'
 import { setNativeSellerMcpActions } from '../legacy/services/sellerMcpApi'
 import {
@@ -86,6 +87,7 @@ type PublicPageProps = {
   onProfileSavedVibration: () => Promise<void>
   onPublishSuccessVibration: (active: boolean) => Promise<void>
   onFirstFavoriteNotification: (input: { body: string }) => Promise<boolean>
+  onSellerCrm: (path: string, method: string, body: Record<string, unknown> | null) => Promise<{ status: number; data: unknown }>
   onSellerCalendar: (action: SellerCalendarAction, input?: SellerCalendarInput) => Promise<Record<string, unknown>>
   onSellerMcp: (action: SellerMcpAction, provider?: SellerMcpProvider) => Promise<SellerMcpResult>
   onOpenSellerPluginLink?: (url: string) => Promise<void>
@@ -232,6 +234,7 @@ export default function PublicPage({
   onProfileSavedVibration,
   onPublishSuccessVibration,
   onFirstFavoriteNotification,
+  onSellerCrm,
   onSellerCalendar,
   onSellerMcp,
   onOpenSellerPluginLink,
@@ -252,6 +255,10 @@ export default function PublicPage({
   useEffect(() => {
     void onReady()
   }, [onReady])
+  useLayoutEffect(() => {
+    setNativeSellerCrmRequest(onSellerCrm)
+    return () => setNativeSellerCrmRequest(undefined)
+  }, [onSellerCrm])
   useEffect(() => {
     setNativeSellerCalendarRequest(onSellerCalendar)
     return () => setNativeSellerCalendarRequest(undefined)

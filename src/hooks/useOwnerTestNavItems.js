@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   LayoutDashboard,
+  ContactRound,
   Building2,
   Car,
   CreditCard,
@@ -75,6 +76,13 @@ export function useOwnerTestNavItems(options = {}) {
         icon: LayoutDashboard,
         active: activeId === 'home',
         href: hrefMap.home,
+      },
+      {
+        id: 'crm',
+        label: t('ownerCrm.nav'),
+        icon: ContactRound,
+        active: activeId === 'crm',
+        href: hrefMap.crm,
       },
       {
         id: 'properties',

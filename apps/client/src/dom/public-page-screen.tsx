@@ -79,6 +79,26 @@ export function PublicPageScreen({ initialPath }: PublicPageScreenProps) {
     return { status: response.status, data: response.ok ? await response.json() : null }
   }, [])
 
+  const handleSellerCrm = useCallback(async (
+    path: string, method: string, body: Record<string, unknown> | null,
+  ) => {
+    const valid = (method === 'GET' && path === '')
+      || (method === 'POST' && /^\/(contacts|properties|deals|activities|inbound\/(booking|reservation|bid|winner|share|sale)\/[1-9]\d*)$/.test(path))
+      || (method === 'PATCH' && /^\/(contacts|properties|deals|activities)\/[1-9]\d*$/.test(path))
+    if (!valid) return { status: 400, data: null }
+    const token = await secureStorage.getItem('authToken')
+    if (!token) return { status: 401, data: null }
+    const response = await fetch(`${getApiBaseUrl()}/seller/crm${path}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+    return { status: response.status, data: response.ok ? await response.json() : null }
+  }, [])
+
   const handleSellerCalendar = useCallback(async (action: SellerCalendarAction, input?: SellerCalendarInput) => {
     const path = `${getApiBaseUrl()}/seller/plugins/google-calendar`
     const native = Platform.OS !== 'web'
@@ -211,6 +231,7 @@ export function PublicPageScreen({ initialPath }: PublicPageScreenProps) {
         onProfileSavedVibration={handleProfileSavedVibration}
         onPublishSuccessVibration={handlePublishSuccessVibration}
         onFirstFavoriteNotification={handleFirstFavoriteNotification}
+        onSellerCrm={handleSellerCrm}
         onSellerCalendar={handleSellerCalendar}
         onSellerMcp={handleSellerMcp}
         onOpenSellerPluginLink={Platform.OS === 'web' ? undefined : handleOpenSellerPluginLink}
