@@ -1,0 +1,470 @@
+.owner-plugins {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 472px;
+  overflow: clip;
+  padding: 37px 0 58px;
+  background: #fff;
+  color: #031e22;
+  text-align: center;
+}
+
+.owner-plugins::before {
+  position: absolute;
+  z-index: -1;
+  inset: 88px auto auto 50%;
+  width: min(200%, 780px);
+  height: 344px;
+  background:
+    radial-gradient(ellipse 50% 50% at center, transparent 12%, #fff7 56%, #fff 100%),
+    var(--oc-gradient-brand);
+  transform: translateX(-50%);
+  opacity: .94;
+  pointer-events: none;
+  content: "";
+}
+
+.owner-plugins h1 {
+  max-width: min(270px, calc(100% - 32px));
+  margin: 0 auto 48px;
+  font-size: clamp(30px, 8cqw, 34px);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+.owner-plugins__track {
+  --step: clamp(94px, 29.4cqw, 124px);
+  --pill-width: clamp(77px, 22.55cqw, 95px);
+  --selected-width: clamp(108px, 32.25cqw, 136px);
+  display: flex;
+  align-items: center;
+  width: min(100%, 422px);
+  height: 218px;
+  margin-block: -16px;
+  margin-inline: auto;
+  padding-inline: calc((min(100%, 422px) - var(--step)) / 2);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  user-select: none;
+}
+
+.owner-plugins__track::-webkit-scrollbar {
+  display: none;
+}
+
+.owner-plugins__track:focus-visible {
+  outline: none;
+}
+
+.owner-plugins__track[data-dragging] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+
+.owner-plugins__track[data-dragging] .owner-plugins__pill {
+  cursor: inherit;
+}
+
+.owner-plugins__slide {
+  --emphasis: 0;
+  --side-shift: 0px;
+  position: relative;
+  flex: 0 0 var(--step);
+  height: 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.owner-plugins__pill {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: calc(var(--pill-width) + (var(--selected-width) - var(--pill-width)) * var(--emphasis));
+  height: calc(122px + 64px * var(--emphasis));
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 7px 17px rgb(0 74 82 / 18%);
+  color: var(--oc-slate);
+  font: inherit;
+  transform: translate(calc(-50% + var(--side-shift)), -50%);
+  cursor: pointer;
+}
+
+.owner-plugins__track:focus-visible .owner-plugins__pill {
+  outline: 2px solid rgb(0 74 82 / var(--emphasis));
+  outline-offset: 3px;
+}
+
+.owner-plugins__badge {
+  position: absolute;
+  inset: calc(50% - 25px * var(--emphasis)) auto auto 50%;
+  width: calc(44px + 34px * var(--emphasis));
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 23%;
+  object-fit: cover;
+  transform: translate(-50%, -50%);
+}
+
+.owner-plugins__pill[data-provider="chatgpt"] .owner-plugins__badge {
+  transform: translate(-50%, -50%) scale(1.5);
+}
+
+.owner-plugins__label {
+  position: absolute;
+  inset: calc(50% + 30px * var(--emphasis)) 8px auto;
+  opacity: clamp(0, (var(--emphasis) - .55) * 2.22, 1);
+  font-size: clamp(16px, 5cqw, 19px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+
+.owner-plugins__hint {
+  margin: 19px 16px 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.owner-plugins__announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.owner-plugins__connect-trigger {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 24px auto 0;
+  padding: 6px 19px 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.owner-plugins__connect-trigger:hover {
+  background: #171717;
+}
+
+.owner-plugins__connect-trigger:focus-visible {
+  outline: 2px solid var(--oc-tiffany-dark);
+  outline-offset: 3px;
+}
+
+.owner-plugins__connect-trigger img {
+  flex: none;
+  border-radius: 7px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.owner-plugins__calendar-promo {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px clamp(10px, 3.7cqw, 36px);
+  width: min(744px, calc(100% - 32px));
+  min-height: 182px;
+  margin: 20px auto 0;
+  padding: 28px clamp(18px, 5cqw, 44px);
+  color: #efffff;
+  text-align: left;
+}
+
+.owner-plugins__calendar-promo::before {
+  --scallop: clamp(25px, 7cqw, 52px);
+  --edge: clamp(18px, 5cqw, 30px);
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 24px;
+  background:
+    linear-gradient(90deg, #004853e8, #005463c9 43%, #00576626 80%, #0057660a),
+    linear-gradient(112deg, #006b7a, #13a1af 36%, #78ddd9 54%, #139eac 72%, #007789);
+  background-size: 100% 100%, 175% 100%;
+  background-position: 0 0, 46% 0;
+  mask:
+    linear-gradient(#000 0 0) center / 100% calc(100% - var(--edge)) no-repeat,
+    radial-gradient(ellipse closest-side, #000 96%, transparent 100%) center top / var(--scallop) var(--edge) round no-repeat,
+    radial-gradient(ellipse closest-side, #000 96%, transparent 100%) center bottom / var(--scallop) var(--edge) round no-repeat;
+  animation: owner-plugins-calendar-shimmer 11s ease-in-out infinite alternate;
+  content: "";
+}
+
+@keyframes owner-plugins-calendar-shimmer {
+  from { background-position: 0 0, 16% 0; }
+  to { background-position: 0 0, 74% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owner-plugins__calendar-promo::before {
+    animation: none;
+  }
+}
+
+.owner-plugins__calendar-copy h2 {
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: clamp(20px, 5.35cqw, 32px);
+  font-weight: 750;
+  line-height: 1.04;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+.owner-plugins__calendar-copy p,
+.owner-plugins__calendar-description {
+  margin: 0;
+  font-size: clamp(13px, 3.4cqw, 16px);
+  line-height: 1.35;
+}
+
+.owner-plugins__calendar-button,
+.owner-plugins__calendar-connected {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  font-size: clamp(12px, 3.2cqw, 15px);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.owner-plugins__calendar-copy .owner-plugins__calendar-button {
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 13px;
+  padding-inline: 12px;
+}
+
+.owner-plugins__calendar-copy .owner-plugins__calendar-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.owner-plugins__calendar-button:not(:disabled) {
+  cursor: pointer;
+}
+
+.owner-plugins__calendar-button:hover:not(:disabled) {
+  background: #171717;
+}
+
+.owner-plugins__calendar-button:disabled {
+  cursor: wait;
+}
+
+.owner-plugins__calendar-connected {
+  background: #ebf8f2;
+  color: #17574a;
+}
+
+.owner-plugins__calendar-button svg,
+.owner-plugins__calendar-connected svg {
+  flex: none;
+}
+
+.owner-plugins__calendar-description {
+  grid-column: 1 / -1;
+  max-width: 54ch;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgb(0 58 68 / 56%);
+}
+
+.owner-plugins__calendar-art {
+  display: flex;
+  gap: clamp(6px, 2cqw, 22px);
+}
+
+.owner-plugins__calendar-tile {
+  display: grid;
+  width: clamp(48px, 14.5cqw, 112px);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 25%;
+  background: #fff;
+  box-shadow: 0 7px 15px rgb(8 84 92 / 22%);
+}
+
+.owner-plugins__calendar-tile svg,
+.owner-plugins__calendar-tile img {
+  display: block;
+  width: 66%;
+  height: auto;
+}
+
+.owner-plugins__calendar-tile img {
+  width: 100%;
+  border-radius: inherit;
+}
+
+.owner-plugins__mcp {
+  width: min(744px, calc(100% - 32px));
+  margin: clamp(40px, 8cqw, 64px) auto 0;
+}
+
+.owner-plugins__mcp-header {
+  max-width: 500px;
+  margin: 0 auto clamp(22px, 5cqw, 32px);
+}
+
+.owner-plugins__mcp-header h2 {
+  max-width: 19ch;
+  margin: 0 auto 8px;
+  font-size: clamp(28px, 7cqw, 46px);
+  font-weight: 750;
+  line-height: 1.04;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+
+.owner-plugins__mcp-header h2 span {
+  color: #007580;
+}
+
+.owner-plugins__mcp-header p {
+  max-width: 47ch;
+  margin: 0 auto;
+  color: #445b60;
+  font-size: clamp(13px, 3.3cqw, 16px);
+  line-height: 1.47;
+  text-wrap: pretty;
+}
+
+.owner-plugins__mcp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(9px, 2.5cqw, 16px);
+}
+
+.owner-plugins__mcp-card {
+  display: grid;
+  align-content: space-between;
+  gap: clamp(10px, 3cqw, 20px);
+  min-width: 0;
+  min-height: clamp(220px, 60cqw, 320px);
+  padding: clamp(13px, 4cqw, 26px);
+  overflow: hidden;
+  border-radius: clamp(16px, 4cqw, 24px);
+  color: #252327;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.owner-plugins__mcp-card[data-provider="claude"] {
+  background:
+    radial-gradient(ellipse at 12% 0%, #ffd2b1, transparent 70%),
+    linear-gradient(145deg, #f8b092 0%, #eb896b 51%, #d76a59 100%);
+}
+
+.owner-plugins__mcp-card[data-provider="chatgpt"] {
+  background:
+    radial-gradient(ellipse at 15% 0%, #fff4c5, transparent 72%),
+    linear-gradient(145deg, #ffe69a 0%, #ffd064 55%, #f6a13f 100%);
+}
+
+.owner-plugins__mcp-card[data-provider="gemini"] {
+  grid-column: 1 / -1;
+  grid-template:
+    "preview copy" 1fr
+    / minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(14px, 4cqw, 34px);
+  min-height: clamp(150px, 40cqw, 240px);
+  background:
+    radial-gradient(ellipse 90% 145% at 5% 0%, #8288f1, transparent 64%),
+    linear-gradient(128deg, #5651c5 0%, #3b57ce 52%, #29479d 100%);
+  color: #fff;
+}
+
+.owner-plugins__mcp-card[data-provider="gemini"] .owner-plugins__mcp-copy {
+  grid-area: copy;
+}
+
+.owner-plugins__mcp-card[data-provider="gemini"] .owner-plugins__mcp-preview {
+  grid-area: preview;
+}
+
+.owner-plugins__mcp-icon {
+  display: grid;
+  width: clamp(34px, 9cqw, 51px);
+  aspect-ratio: 1;
+  place-items: center;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 26%;
+  background: #fff;
+  box-shadow: 0 5px 14px rgb(20 32 40 / 12%);
+}
+
+.owner-plugins__mcp-icon img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.owner-plugins__mcp-card[data-provider="chatgpt"] .owner-plugins__mcp-icon img {
+  transform: scale(1.45);
+}
+
+.owner-plugins__mcp-copy h3 {
+  margin: 0 0 4px;
+  font-size: clamp(18px, 4.9cqw, 26px);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+
+.owner-plugins__mcp-copy p {
+  margin: 0;
+  font-size: clamp(12px, 3.2cqw, 16px);
+  line-height: 1.38;
+}
+
+.owner-plugins__mcp-preview {
+  min-width: 0;
+  align-self: center;
+}
+
+.owner-plugins__mcp-illustration {
+  display: block;
+  width: calc(100% + 10px);
+  max-width: none;
+  height: auto;
+  margin-inline: -5px;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}

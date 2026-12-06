@@ -1,11 +1,19 @@
 import { useCallback, useState } from 'react'
 import Constants from 'expo-constants'
 import { StatusBar } from 'expo-status-bar'
+import { openAuthSessionAsync } from 'expo-web-browser'
 import { useClerk } from '@clerk/expo'
 import { Redirect, useRouter } from 'expo-router'
-import { ActivityIndicator, Platform, StyleSheet, Vibration, View } from 'react-native'
+import { ActivityIndicator, Linking, Platform, StyleSheet, Vibration, View } from 'react-native'
 
-import PublicPage from './public-page-v4.dom'
+import PublicPage, {
+  type SellerCalendarAction,
+  type SellerCalendarInput,
+  type SellerMcpAction,
+  type SellerMcpProvider,
+} from './public-page-v4.dom'
+import { getApiBaseUrl } from '../api/client'
+import { secureStorage } from '../platform/storage'
 import { useAuth } from '../auth/session'
 import { scheduleFirstFavoriteNotification } from '../notifications/push'
 
@@ -52,6 +60,66 @@ export function PublicPageScreen({ initialPath }: PublicPageScreenProps) {
   const { signOut: clerkSignOut } = useClerk()
   const [domReady, setDomReady] = useState(false)
   const nativeAppVersion = Constants.expoConfig?.version || '0.0.0'
+  const handleOpenSellerPluginLink = useCallback(async (url: string) => {
+    const target = new URL(url)
+    if (['https:', 'http:'].includes(target.protocol) && !target.username && !target.password) {
+      await Linking.openURL(target.href)
+    }
+  }, [])
+
+  const handleSellerMcp = useCallback(async (action: SellerMcpAction, provider?: SellerMcpProvider) => {
+    const suffix = action === 'status' ? '/status' : provider ? `/personal/${encodeURIComponent(provider)}` : ''
+    const url = `${getApiBaseUrl()}/seller/plugins/mcp${suffix}`
+    const token = action === 'status' ? null : await secureStorage.getItem('authToken')
+    if (action !== 'status' && !token) return { status: 401, data: null }
+    const response = await fetch(url, {
+      method: (action === 'disconnect' || action === 'revokePersonal') ? 'DELETE' : action === 'createPersonal' ? 'PUT' : 'GET',
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    })
+    return { status: response.status, data: response.ok ? await response.json() : null }
+  }, [])
+
+  const handleSellerCalendar = useCallback(async (action: SellerCalendarAction, input?: SellerCalendarInput) => {
+    const path = `${getApiBaseUrl()}/seller/plugins/google-calendar`
+    const native = Platform.OS !== 'web'
+    try {
+      const token = await secureStorage.getItem('authToken')
+      if (!token) return { error: true }
+      const send = async (operation: SellerCalendarAction, payload?: SellerCalendarInput & { native?: boolean }) => {
+        const response = await fetch(payload ? `${path}/${operation}` : path, {
+          method: payload ? 'POST' : operation === 'disconnect' ? 'DELETE' : 'GET',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            ...(payload ? { 'Content-Type': 'application/json' } : {}),
+          },
+          body: payload ? JSON.stringify(payload) : undefined,
+        })
+        if (!response.ok) return { error: true }
+        return response.json()
+      }
+      if (action !== 'connect') return await send(action, action === 'complete' ? input : undefined)
+      const data = await send('connect', { locale: input?.locale, native })
+      if (data.error) return data
+
+      const consent = new URL(data.url)
+      if (consent.origin !== 'https://accounts.google.com') return { error: true }
+      if (!native) {
+        window.location.assign(consent.href)
+        return {}
+      }
+      const result = await openAuthSessionAsync(consent.href, 'sellyourbrick://owner-test/plugins')
+      if (result.type !== 'success') return { result: 'cancelled' }
+      const callback = new URL(result.url)
+      const grant = new URLSearchParams(callback.hash.slice(1))
+      const code = grant.get('calendarCode')
+      const state = grant.get('calendarState')
+      if (code && state) return await send('complete', { code, state })
+      return { result: callback.searchParams.get('calendar') || 'error' }
+    } catch {
+      return { error: true }
+    }
+  }, [])
+
   const handleNavigate = useCallback(
     async (target: string) => {
       router.push(normalizeLegacyPath(target) as never)
@@ -143,6 +211,9 @@ export function PublicPageScreen({ initialPath }: PublicPageScreenProps) {
         onProfileSavedVibration={handleProfileSavedVibration}
         onPublishSuccessVibration={handlePublishSuccessVibration}
         onFirstFavoriteNotification={handleFirstFavoriteNotification}
+        onSellerCalendar={handleSellerCalendar}
+        onSellerMcp={handleSellerMcp}
+        onOpenSellerPluginLink={Platform.OS === 'web' ? undefined : handleOpenSellerPluginLink}
         onReady={handleDomReady}
         nativeAppVersion={nativeAppVersion}
         nativeUser={

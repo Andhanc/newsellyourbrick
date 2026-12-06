@@ -1,5 +1,35 @@
 {
   "ownerPlugins": {
+    "mcpPromo": {
+      "title": "Votre espace vendeur dans l’IA avec <accent>MCP</accent>",
+      "description": "Connectez un assistant pour poser des questions sur vos annonces, enchères et réservations d’essais. L’accès est en lecture seule.",
+      "claude": {
+        "benefit": "Suivez les enchères pour vos biens.",
+        "prompt": "Quelles enchères ai-je reçues récemment ?"
+      },
+      "chatgpt": {
+        "benefit": "Consultez vos annonces et leur statut.",
+        "prompt": "Quelles annonces sont actives ?"
+      },
+      "gemini": {
+        "benefit": "Retrouvez vos réservations d’essais.",
+        "prompt": "Quelles réservations d’essais sont actives ?"
+      }
+    },
+    "calendarPromo": {
+      "stepAccount": "Sélectionnez « Connecter » et choisissez votre compte Google.",
+      "stepAccess": "Autorisez l’accès à l’agenda pour lancer la synchronisation.",
+      "caption": "Les nouvelles réservations d’essais apparaissent automatiquement dans votre agenda.",
+      "connect": "Connecter"
+    },
+    "pickerProviders": {
+      "calendar": "Google",
+      "chatgpt": "ChatGPT",
+      "claude": "Claude",
+      "gemini": "Gemini"
+    },
+    "pickerTitle": "Que souhaitez-vous connecter ?",
+    "pickerHint": "Faites défiler pour choisir un autre service",
     "ai": {
       "title": "Assistants IA",
       "description": "Consultez vos biens, vos enchères et vos réservations depuis une conversation.",
@@ -59,6 +89,28 @@
         "deny": "Refuser",
         "login": "Se connecter"
       }
+    },
+    "provider": "Google Agenda",
+    "nav": "Extensions",
+    "description": "Les nouvelles réservations de séjour d’essai apparaissent dans votre agenda Google principal. Le statut de l’événement se met à jour automatiquement lorsque vous confirmez une réservation.",
+    "connect": "Connecter Google Agenda",
+    "disconnect": "Déconnecter l’agenda",
+    "reconnect": "Reconnecter l’agenda",
+    "retry": "Réessayer",
+    "working": "Veuillez patienter…",
+    "connectError": "Impossible d’effectuer cette action. Veuillez réessayer.",
+    "cancelled": "Connexion annulée.",
+    "syncStarted": "Agenda connecté. Vos prochaines réservations apparaîtront sous peu.",
+    "testDrive": "Séjour d’essai",
+    "pending": "À confirmer",
+    "confirmed": "Confirmée",
+    "status": {
+      "loading": "Vérification de la connexion…",
+      "connected": "Connecté",
+      "disconnected": "Agenda déconnecté",
+      "reconnect": "La connexion a expiré",
+      "unavailable": "Connexion indisponible pour le moment",
+      "error": "Impossible de vérifier la connexion"
     }
   },
   "roleSwitch_operationInProgress": "Le changement est déjà en cours.",

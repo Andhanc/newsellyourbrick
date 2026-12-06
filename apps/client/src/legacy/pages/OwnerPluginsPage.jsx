@@ -1,0 +1,373 @@
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowUpRight, Check } from 'lucide-react'
+import { Trans, useTranslation } from 'react-i18next'
+import { GoogleIcon } from '../components/icons/ContactChannelIcons'
+import { OwnerAssistantPluginDrawer, OwnerMcpConsent, OwnerPluginDrawer } from '../components/OwnerAiPlugins'
+import { useOwnerCalendarConnection } from '../hooks/useOwnerCalendarConnection'
+import './OwnerPluginsPage.css'
+
+const LoginModal = lazy(() => import('../components/LoginModal'))
+
+const calendarProvider = {
+  id: 'calendar',
+  icon: 'calendar.jpg',
+  labelKey: 'ownerPlugins.provider',
+  shortLabelKey: 'ownerPlugins.pickerProviders.calendar',
+}
+
+const providers = [
+  calendarProvider,
+  { id: 'chatgpt', icon: 'chatgpt.png', labelKey: 'ownerPlugins.pickerProviders.chatgpt' },
+  { id: 'claude', icon: 'claude.jpg', labelKey: 'ownerPlugins.pickerProviders.claude' },
+  { id: 'gemini', icon: 'gemini.jpg', labelKey: 'ownerPlugins.pickerProviders.gemini' },
+]
+const count = providers.length
+const slides = [...providers, ...providers, ...providers]
+const initialIndex = count + 1
+
+function slideWidth(track) {
+  return track.firstElementChild.getBoundingClientRect().width
+}
+
+function scrollToSlide(track, index, behavior = 'instant') {
+  track.scrollTo({ left: index * slideWidth(track), behavior })
+}
+
+function selectSlide(track, index) {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  scrollToSlide(track, index, reducedMotion ? 'instant' : 'smooth')
+}
+
+function CalendarPluginDrawer({ calendar, onConnect, onClose }) {
+  const { t } = useTranslation()
+  const connectLabel = t(calendar.busy
+    ? 'ownerPlugins.working'
+    : calendar.status === 'reconnect' ? 'ownerPlugins.reconnect' : 'ownerPlugins.calendarPromo.connect')
+  const action = calendar.status === 'connected' ? (
+    <span className="owner-plugins__calendar-connected" role="status">
+      <Check size={15} aria-hidden="true" />
+      {t('ownerPlugins.status.connected')}
+    </span>
+  ) : (
+    <button
+      type="button"
+      className="owner-plugins__calendar-button"
+      disabled={calendar.busy || !calendar.isLoaded || calendar.status === 'loading'}
+      onClick={onConnect}
+    >
+      {connectLabel}
+      {!calendar.busy && <ArrowUpRight size={15} aria-hidden="true" />}
+    </button>
+  )
+
+  return (
+    <OwnerPluginDrawer
+      provider="calendar"
+      title={t('ownerPlugins.ai.connectTitle', { name: t('ownerPlugins.provider') })}
+      icon={<img src="/images/owner-plugins/calendar.jpg" alt="" width="68" height="68" />}
+      onClose={onClose}
+      footer={action}
+      promo
+    >
+      <p className="owner-ai-drawer__intro">{t('ownerPlugins.description')}</p>
+      <h3 className="owner-ai-drawer__subtitle">{t('ownerPlugins.ai.setup')}</h3>
+      <ol className="owner-ai-drawer__steps">
+        <li>{t('ownerPlugins.calendarPromo.stepAccount')}</li>
+        <li>{t('ownerPlugins.calendarPromo.stepAccess')}</li>
+      </ol>
+      {calendar.messageKey && <p className="owner-ai-drawer__note" role="status">{t(calendar.messageKey)}</p>}
+    </OwnerPluginDrawer>
+  )
+}
+
+function McpPromo() {
+  const { t } = useTranslation()
+
+  return (
+    <section className="owner-plugins__mcp" aria-labelledby="owner-plugins-mcp-title">
+      <header className="owner-plugins__mcp-header">
+        <h2 id="owner-plugins-mcp-title">
+          <Trans i18nKey="ownerPlugins.mcpPromo.title" components={{ accent: <span /> }} />
+        </h2>
+        <p>{t('ownerPlugins.mcpPromo.description')}</p>
+      </header>
+      <div className="owner-plugins__mcp-grid">
+        {['claude', 'chatgpt', 'gemini'].map((id) => {
+          const { icon, labelKey } = providers.find((provider) => provider.id === id)
+          return (
+            <article className="owner-plugins__mcp-card" data-provider={id} key={id}>
+              <div className="owner-plugins__mcp-copy">
+                <span className="owner-plugins__mcp-icon">
+                  <img src={`/images/owner-plugins/${icon}`} alt="" width="48" height="48" loading="lazy" />
+                </span>
+                <h3>{t(labelKey)}</h3>
+                <p>{t(`ownerPlugins.mcpPromo.${id}.benefit`)}</p>
+              </div>
+              <div className="owner-plugins__mcp-preview">
+                <img
+                  className="owner-plugins__mcp-illustration"
+                  src={`/images/owner-plugins/mcp-${id}.webp`}
+                  alt=""
+                  width="640"
+                  height="480"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </article>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+export default function OwnerPluginsPage() {
+  const { t } = useTranslation()
+  const trackRef = useRef(null)
+  const targetIndex = useRef(initialIndex)
+  const [activeProvider, setActiveProvider] = useState(providers[initialIndex % count])
+  const [connectionProvider, setConnectionProvider] = useState(null)
+  const [loginOpen, setLoginOpen] = useState(false)
+  const calendar = useOwnerCalendarConnection()
+
+  function openLogin() {
+    setConnectionProvider(null)
+    setLoginOpen(true)
+  }
+
+  function connectCalendar() {
+    if (calendar.hasSession) {
+      void calendar.act('connect')
+    } else {
+      openLogin()
+    }
+  }
+
+  useLayoutEffect(() => {
+    const track = trackRef.current
+    const items = Array.from(track.children)
+
+    let settleTimer
+    let frame
+    let lastWheel = -Infinity
+    let drag
+    let suppressClick = false
+
+    function paint() {
+      const position = track.scrollLeft / slideWidth(track)
+      for (const [index, item] of items.entries()) {
+        const distance = index - position
+        const magnitude = Math.abs(distance)
+        const emphasis = Math.max(0, 1 - magnitude)
+        const shift = -Math.sign(distance) * 19 * Math.min(1, Math.max(0, magnitude - 1))
+        item.style.setProperty('--emphasis', emphasis.toFixed(3))
+        item.style.setProperty('--side-shift', `${shift.toFixed(2)}px`)
+      }
+    }
+
+    function onScroll() {
+      window.cancelAnimationFrame(frame)
+      frame = window.requestAnimationFrame(paint)
+      window.clearTimeout(settleTimer)
+      settleTimer = window.setTimeout(() => {
+        if (drag?.active) return
+        const index = Math.round(track.scrollLeft / slideWidth(track))
+        const middleIndex = count + index % count
+        targetIndex.current = middleIndex
+        if (index !== middleIndex) {
+          scrollToSlide(track, middleIndex)
+          paint()
+        }
+        setActiveProvider(providers[middleIndex % count])
+      }, 140)
+    }
+
+    function onWheel(event) {
+      if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
+      event.preventDefault()
+      if (event.timeStamp - lastWheel > 160) {
+        moveTo(Math.round(track.scrollLeft / slideWidth(track)) + Math.sign(event.deltaY))
+      }
+      lastWheel = event.timeStamp
+    }
+
+    function onPointerDown(event) {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return
+      suppressClick = false
+      drag = { id: event.pointerId, x: event.clientX, left: track.scrollLeft, active: false }
+    }
+
+    function onPointerMove(event) {
+      if (drag?.id !== event.pointerId || !event.buttons) return
+      const delta = event.clientX - drag.x
+      if (!drag.active && Math.abs(delta) < 5) return
+      if (!drag.active) {
+        drag.active = true
+        track.setPointerCapture(event.pointerId)
+        track.dataset.dragging = 'true'
+      }
+      track.scrollLeft = drag.left - delta
+    }
+
+    function finishDrag(event) {
+      if (drag?.id !== event.pointerId) return
+      const wasDragging = drag.active
+      drag = undefined
+      if (!wasDragging) return
+      suppressClick = true
+      const index = Math.round(track.scrollLeft / slideWidth(track))
+      delete track.dataset.dragging
+      moveTo(index)
+    }
+
+    function onClickCapture(event) {
+      if (!suppressClick || event.detail === 0) return
+      suppressClick = false
+      event.stopPropagation()
+    }
+
+    function alignTrack() {
+      scrollToSlide(track, targetIndex.current)
+      paint()
+    }
+
+    alignTrack()
+    const resizeObserver = new ResizeObserver(alignTrack)
+    resizeObserver.observe(track)
+    track.addEventListener('scroll', onScroll, { passive: true })
+    track.addEventListener('wheel', onWheel, { passive: false })
+    track.addEventListener('pointerdown', onPointerDown)
+    track.addEventListener('pointermove', onPointerMove)
+    track.addEventListener('pointerup', finishDrag)
+    track.addEventListener('pointercancel', finishDrag)
+    track.addEventListener('click', onClickCapture, true)
+    return () => {
+      resizeObserver.disconnect()
+      track.removeEventListener('scroll', onScroll)
+      track.removeEventListener('wheel', onWheel)
+      track.removeEventListener('pointerdown', onPointerDown)
+      track.removeEventListener('pointermove', onPointerMove)
+      track.removeEventListener('pointerup', finishDrag)
+      track.removeEventListener('pointercancel', finishDrag)
+      track.removeEventListener('click', onClickCapture, true)
+      window.cancelAnimationFrame(frame)
+      window.clearTimeout(settleTimer)
+    }
+  }, [])
+
+  function moveTo(index) {
+    const boundedIndex = Math.max(0, Math.min(slides.length - 1, index))
+    targetIndex.current = boundedIndex
+    selectSlide(trackRef.current, boundedIndex)
+  }
+
+  function onKeyDown(event) {
+    const target = {
+      ArrowLeft: targetIndex.current - 1,
+      ArrowRight: targetIndex.current + 1,
+      Home: count,
+      End: 2 * count - 1,
+    }[event.key]
+    if (target === undefined || event.altKey || event.ctrlKey || event.metaKey) return
+    event.preventDefault()
+    moveTo(target)
+  }
+
+  return (
+    <main className="owner-plugins" aria-labelledby="owner-plugins-title">
+      <h1 id="owner-plugins-title">{t('ownerPlugins.pickerTitle')}</h1>
+      <OwnerMcpConsent />
+      <div
+        ref={trackRef}
+        className="owner-plugins__track"
+        role="group"
+        aria-labelledby="owner-plugins-title"
+        aria-describedby="owner-plugins-hint"
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+      >
+        {slides.map(({ id, icon, labelKey, shortLabelKey = labelKey }, index) => {
+          const duplicate = index < count || index >= 2 * count
+          return (
+            <div className="owner-plugins__slide" key={index}>
+              <button
+                type="button"
+                className="owner-plugins__pill"
+                data-provider={id}
+                tabIndex={-1}
+                aria-hidden={duplicate || undefined}
+                aria-label={t(labelKey)}
+                aria-pressed={id === activeProvider.id}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  trackRef.current.focus({ preventScroll: true })
+                  moveTo(index)
+                }}
+              >
+                <img className="owner-plugins__badge" src={`/images/owner-plugins/${icon}`} alt="" draggable={false} />
+                <span className="owner-plugins__label" aria-hidden="true">{t(shortLabelKey)}</span>
+              </button>
+            </div>
+          )
+        })}
+      </div>
+      <p className="owner-plugins__hint" id="owner-plugins-hint">{t('ownerPlugins.pickerHint')}</p>
+      <button
+        type="button"
+        className="owner-plugins__connect-trigger"
+        aria-haspopup="dialog"
+        aria-label={t('ownerPlugins.ai.connectTitle', { name: t(activeProvider.labelKey) })}
+        onClick={() => setConnectionProvider(activeProvider)}
+      >
+        <img src={`/images/owner-plugins/${activeProvider.icon}`} alt="" width="26" height="26" />
+        {t('ownerPlugins.calendarPromo.connect')}
+      </button>
+      <section className="owner-plugins__calendar-promo" aria-labelledby="owner-plugins-calendar-title">
+        <div className="owner-plugins__calendar-copy">
+          <h2 id="owner-plugins-calendar-title">{t('ownerPlugins.provider')}</h2>
+          <p>{t('ownerPlugins.calendarPromo.caption')}</p>
+          <button
+            type="button"
+            className="owner-plugins__calendar-button"
+            aria-haspopup="dialog"
+            onClick={() => setConnectionProvider(calendarProvider)}
+          >
+            {t('ownerPlugins.calendarPromo.connect')}
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="owner-plugins__calendar-art" aria-hidden="true">
+          <span className="owner-plugins__calendar-tile"><GoogleIcon /></span>
+          <span className="owner-plugins__calendar-tile">
+            <img src="/images/owner-plugins/calendar.jpg" alt="" width="192" height="192" />
+          </span>
+        </div>
+        {calendar.messageKey && (
+          <p className="owner-plugins__calendar-description" role="status">{t(calendar.messageKey)}</p>
+        )}
+      </section>
+      <McpPromo />
+      <p className="owner-plugins__announcement" role="status">
+        {t(activeProvider.labelKey)}
+      </p>
+      {connectionProvider?.id === 'calendar' && (
+        <CalendarPluginDrawer calendar={calendar} onConnect={connectCalendar} onClose={() => setConnectionProvider(null)} />
+      )}
+      {connectionProvider && connectionProvider.id !== 'calendar' && (
+        <OwnerAssistantPluginDrawer
+          key={connectionProvider.id}
+          provider={connectionProvider.id}
+          icon={<img src={`/images/owner-plugins/${connectionProvider.icon}`} alt="" width="68" height="68" />}
+          onClose={() => setConnectionProvider(null)}
+          onSignIn={openLogin}
+        />
+      )}
+      {loginOpen && (
+        <Suspense fallback={null}>
+          <LoginModal isOpen authEntryVariant="default" onClose={() => setLoginOpen(false)} />
+        </Suspense>
+      )}
+    </main>
+  )
+}

@@ -10,6 +10,7 @@ import RoleSwitchArrival, { useRoleSwitchArrival } from '../components/RoleSwitc
 
 const MainOwnerTestPage = lazyWithRetry(() => import('./MainOwnerTestPage'))
 const OwnerPropertiesTestPage = lazyWithRetry(() => import('./OwnerPropertiesTestPage'))
+const OwnerPluginsPage = lazyWithRetry(() => import('./OwnerPluginsPage'))
 const OwnerPropertyAnalyticsTestPage = lazyWithRetry(() => import('./OwnerPropertyAnalyticsTestPage'))
 const OwnerTestDrivePage = lazyWithRetry(() => import('./OwnerTestDrivePage'))
 const OwnerSubscriptionsTestPage = lazyWithRetry(() => import('./OwnerSubscriptionsTestPage'))
@@ -29,6 +30,8 @@ function OwnerTestViewRouter() {
   switch (view) {
     case OWNER_VIEWS.PROPERTIES:
       return <OwnerPropertiesTestPage />
+    case OWNER_VIEWS.PLUGINS:
+      return <OwnerPluginsPage />
     case OWNER_VIEWS.PROPERTY_ANALYTICS:
       return <OwnerPropertyAnalyticsTestPage />
     case OWNER_VIEWS.TEST_DRIVE:

@@ -1,5 +1,35 @@
 {
   "ownerPlugins": {
+    "mcpPromo": {
+      "title": "Tu cuenta de vendedor en la IA con <accent>MCP</accent>",
+      "description": "Conecta un asistente para hacer preguntas sobre tus anuncios, pujas y reservas de pruebas de conducción. El acceso es de solo lectura.",
+      "claude": {
+        "benefit": "Consulta las pujas por tus inmuebles.",
+        "prompt": "¿Qué pujas he recibido últimamente?"
+      },
+      "chatgpt": {
+        "benefit": "Revisa tus anuncios y su estado.",
+        "prompt": "¿Cuáles de mis anuncios están activos?"
+      },
+      "gemini": {
+        "benefit": "Consulta tus reservas de pruebas de conducción.",
+        "prompt": "¿Qué reservas de pruebas de conducción tengo activas?"
+      }
+    },
+    "calendarPromo": {
+      "stepAccount": "Selecciona «Conectar» y elige tu cuenta de Google.",
+      "stepAccess": "Permite el acceso al calendario para iniciar la sincronización.",
+      "caption": "Las nuevas reservas de pruebas de conducción aparecen automáticamente en tu calendario.",
+      "connect": "Conectar"
+    },
+    "pickerProviders": {
+      "calendar": "Google",
+      "chatgpt": "ChatGPT",
+      "claude": "Claude",
+      "gemini": "Gemini"
+    },
+    "pickerTitle": "¿Qué quieres conectar?",
+    "pickerHint": "Desliza para elegir otro servicio",
     "ai": {
       "title": "Asistentes de IA",
       "description": "Consulta tus inmuebles, pujas y reservas desde un chat.",
@@ -59,6 +89,28 @@
         "deny": "Rechazar",
         "login": "Iniciar sesión"
       }
+    },
+    "provider": "Google Calendar",
+    "nav": "Complementos",
+    "description": "Las nuevas reservas de estancias de prueba aparecerán en tu calendario principal de Google. El estado del evento se actualizará automáticamente cuando confirmes una reserva.",
+    "connect": "Conectar Google Calendar",
+    "disconnect": "Desconectar calendario",
+    "reconnect": "Volver a conectar",
+    "retry": "Reintentar",
+    "working": "Espera un momento…",
+    "connectError": "No se pudo completar la acción. Inténtalo de nuevo.",
+    "cancelled": "Conexión cancelada.",
+    "syncStarted": "Calendario conectado. Tus próximas reservas aparecerán en breve.",
+    "testDrive": "Estancia de prueba",
+    "pending": "Pendiente de confirmación",
+    "confirmed": "Confirmada",
+    "status": {
+      "loading": "Comprobando la conexión…",
+      "connected": "Conectado",
+      "disconnected": "Calendario sin conectar",
+      "reconnect": "La conexión ha caducado",
+      "unavailable": "La conexión no está disponible por el momento",
+      "error": "No se pudo comprobar la conexión"
     }
   },
   "roleSwitch_operationInProgress": "El cambio ya está en curso.",

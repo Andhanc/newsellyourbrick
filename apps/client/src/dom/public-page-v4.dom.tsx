@@ -3,7 +3,7 @@
 // Versioned entry: changing this file path gives Android WebView a fresh bundled URL.
 
 import './storage-polyfill'
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 
 import '../legacy/i18n/config'
@@ -22,6 +22,8 @@ import {
   setNativeSessionSwitch,
 } from '../legacy/utils/nativeDomBridge'
 import { setAppVersion } from '../legacy/utils/appVersion'
+import { setNativeSellerCalendarRequest } from '../legacy/services/sellerCalendarApi'
+import { setNativeSellerMcpActions } from '../legacy/services/sellerMcpApi'
 import {
   setNativeClerkSignOut,
   setNativeClerkUser,
@@ -70,6 +72,12 @@ const LegacyHistoryRedirect = lazy(() =>
   })),
 )
 
+export type SellerCalendarAction = 'status' | 'connect' | 'disconnect' | 'complete'
+export type SellerCalendarInput = { locale?: string; code?: string; state?: string }
+export type SellerMcpAction = 'status' | 'connections' | 'disconnect' | 'personal' | 'createPersonal' | 'revokePersonal'
+export type SellerMcpProvider = 'claude' | 'chatgpt' | 'gemini'
+type SellerMcpResult = { status: number; data: Record<string, unknown> | null }
+
 type PublicPageProps = {
   initialPath: string
   onNavigate: (path: string) => Promise<void>
@@ -78,6 +86,9 @@ type PublicPageProps = {
   onProfileSavedVibration: () => Promise<void>
   onPublishSuccessVibration: (active: boolean) => Promise<void>
   onFirstFavoriteNotification: (input: { body: string }) => Promise<boolean>
+  onSellerCalendar: (action: SellerCalendarAction, input?: SellerCalendarInput) => Promise<Record<string, unknown>>
+  onSellerMcp: (action: SellerMcpAction, provider?: SellerMcpProvider) => Promise<SellerMcpResult>
+  onOpenSellerPluginLink?: (url: string) => Promise<void>
   onReady: () => Promise<void>
   nativeAppVersion: string
   nativeUser: (NativeClerkUser & { role?: string }) | null
@@ -221,6 +232,9 @@ export default function PublicPage({
   onProfileSavedVibration,
   onPublishSuccessVibration,
   onFirstFavoriteNotification,
+  onSellerCalendar,
+  onSellerMcp,
+  onOpenSellerPluginLink,
   onReady,
   nativeAppVersion,
   nativeUser,
@@ -238,6 +252,14 @@ export default function PublicPage({
   useEffect(() => {
     void onReady()
   }, [onReady])
+  useEffect(() => {
+    setNativeSellerCalendarRequest(onSellerCalendar)
+    return () => setNativeSellerCalendarRequest(undefined)
+  }, [onSellerCalendar])
+  useLayoutEffect(() => {
+    setNativeSellerMcpActions({ request: onSellerMcp, open: onOpenSellerPluginLink })
+    return () => setNativeSellerMcpActions(undefined)
+  }, [onSellerMcp, onOpenSellerPluginLink])
   return (
     <MemoryRouter initialEntries={[initialPath]}>
       <PublicRoutes initialPath={initialPath} onNavigate={onNavigate} />

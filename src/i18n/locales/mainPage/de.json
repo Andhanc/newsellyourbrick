@@ -1,5 +1,35 @@
 {
   "ownerPlugins": {
+    "mcpPromo": {
+      "title": "Ihr Verkäuferkonto in der KI mit <accent>MCP</accent>",
+      "description": "Verbinden Sie einen Assistenten für Fragen zu Ihren Inseraten, Geboten und Probefahrtbuchungen. Der Zugriff ist schreibgeschützt.",
+      "claude": {
+        "benefit": "Behalten Sie Gebote für Ihre Immobilien im Blick.",
+        "prompt": "Welche Gebote sind zuletzt eingegangen?"
+      },
+      "chatgpt": {
+        "benefit": "Prüfen Sie Ihre Inserate und deren Status.",
+        "prompt": "Welche meiner Inserate sind aktiv?"
+      },
+      "gemini": {
+        "benefit": "Behalten Sie Ihre Probefahrtbuchungen im Blick.",
+        "prompt": "Welche meiner Probefahrtbuchungen sind aktiv?"
+      }
+    },
+    "calendarPromo": {
+      "stepAccount": "Wählen Sie „Verbinden“ und dann Ihr Google-Konto.",
+      "stepAccess": "Erlauben Sie den Kalenderzugriff, um die Synchronisierung zu starten.",
+      "caption": "Neue Probefahrtbuchungen erscheinen automatisch im Kalender.",
+      "connect": "Verbinden"
+    },
+    "pickerProviders": {
+      "calendar": "Google",
+      "chatgpt": "ChatGPT",
+      "claude": "Claude",
+      "gemini": "Gemini"
+    },
+    "pickerTitle": "Was möchten Sie verbinden?",
+    "pickerHint": "Scrollen, um einen anderen Dienst zu wählen",
     "ai": {
       "title": "KI-Assistenten",
       "description": "Fragen Sie im Chat nach Ihren Immobilien, Geboten und Buchungen.",
@@ -59,6 +89,28 @@
         "deny": "Ablehnen",
         "login": "Anmelden"
       }
+    },
+    "provider": "Google Kalender",
+    "nav": "Plugins",
+    "description": "Neue Probebuchungen erscheinen in Ihrem Hauptkalender bei Google. Sobald Sie eine Buchung bestätigen, wird der Terminstatus automatisch aktualisiert.",
+    "connect": "Google Kalender verbinden",
+    "disconnect": "Kalender trennen",
+    "reconnect": "Kalender erneut verbinden",
+    "retry": "Erneut versuchen",
+    "working": "Bitte warten…",
+    "connectError": "Die Aktion konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
+    "cancelled": "Verbindung abgebrochen.",
+    "syncStarted": "Kalender verbunden. Ihre anstehenden Buchungen erscheinen in Kürze.",
+    "testDrive": "Probewohnen",
+    "pending": "Bestätigung erforderlich",
+    "confirmed": "Bestätigt",
+    "status": {
+      "loading": "Verbindung wird geprüft…",
+      "connected": "Verbunden",
+      "disconnected": "Kalender nicht verbunden",
+      "reconnect": "Verbindung abgelaufen",
+      "unavailable": "Verbindung derzeit nicht verfügbar",
+      "error": "Verbindung konnte nicht geprüft werden"
     }
   },
   "roleSwitch_operationInProgress": "Der Wechsel läuft bereits.",

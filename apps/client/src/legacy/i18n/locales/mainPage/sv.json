@@ -1,5 +1,35 @@
 {
   "ownerPlugins": {
+    "mcpPromo": {
+      "title": "Ditt säljarkonto i AI med <accent>MCP</accent>",
+      "description": "Anslut en assistent för att fråga om dina annonser, bud och provkörningsbokningar. Åtkomsten är skrivskyddad.",
+      "claude": {
+        "benefit": "Håll koll på buden för dina objekt.",
+        "prompt": "Vilka bud har kommit in nyligen?"
+      },
+      "chatgpt": {
+        "benefit": "Kontrollera dina annonser och deras status.",
+        "prompt": "Vilka av mina annonser är aktiva?"
+      },
+      "gemini": {
+        "benefit": "Håll koll på dina provkörningsbokningar.",
+        "prompt": "Vilka av mina provkörningsbokningar är aktiva?"
+      }
+    },
+    "calendarPromo": {
+      "stepAccount": "Välj Anslut och sedan ditt Google-konto.",
+      "stepAccess": "Ge åtkomst till kalendern för att starta synkroniseringen.",
+      "caption": "Nya provkörningsbokningar visas automatiskt i din kalender.",
+      "connect": "Anslut"
+    },
+    "pickerProviders": {
+      "calendar": "Google",
+      "chatgpt": "ChatGPT",
+      "claude": "Claude",
+      "gemini": "Gemini"
+    },
+    "pickerTitle": "Vad vill du ansluta?",
+    "pickerHint": "Svep för att välja en annan tjänst",
     "ai": {
       "title": "AI-assistenter",
       "description": "Fråga om dina objekt, bud och bokningar i en chatt.",
@@ -59,6 +89,28 @@
         "deny": "Avvisa",
         "login": "Logga in"
       }
+    },
+    "provider": "Google Kalender",
+    "nav": "Tillägg",
+    "description": "Nya bokningar för provboende visas i din primära Google Kalender. Händelsens status uppdateras automatiskt när du bekräftar en bokning.",
+    "connect": "Anslut Google Kalender",
+    "disconnect": "Koppla från kalendern",
+    "reconnect": "Anslut kalendern igen",
+    "retry": "Försök igen",
+    "working": "Vänta…",
+    "connectError": "Åtgärden kunde inte slutföras. Försök igen.",
+    "cancelled": "Anslutningen avbröts.",
+    "syncStarted": "Kalendern är ansluten. Dina kommande bokningar visas snart.",
+    "testDrive": "Provboende",
+    "pending": "Behöver bekräftas",
+    "confirmed": "Bekräftad",
+    "status": {
+      "loading": "Kontrollerar anslutningen…",
+      "connected": "Ansluten",
+      "disconnected": "Kalendern är inte ansluten",
+      "reconnect": "Anslutningen har upphört",
+      "unavailable": "Det går inte att ansluta just nu",
+      "error": "Det gick inte att kontrollera anslutningen"
     }
   },
   "roleSwitch_operationInProgress": "Ett byte pågår redan.",

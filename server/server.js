@@ -74,6 +74,9 @@ import { registerWhatsAppDigitsSender, registerWhatsAppManagerDigitsGetter, getW
 import { registerIntelligenceIoProxy } from './intelligenceIoProxy.js';
 import { registerAssistantRoutes } from './assistant/routes.js';
 import { registerInvestorAiRoutes } from './investorAiRoutes.js';
+import { registerGoogleCalendarRoutes } from './googleCalendarRoutes.js';
+import { registerSellerMcpRoutes } from './sellerMcpRoutes.js';
+import { startGoogleCalendarSync } from './services/googleCalendar.js';
 import { getActiveAiProvider, isAiConfigured } from './aiChatConfig.js';
 import { registerNewsRoutes } from './newsRoutes.js';
 import { registerSeoRedirects } from './seoRedirects.js';
@@ -127,6 +130,7 @@ import {
 } from './services/pushNotifications.js';
 import {
   authenticateMobileRequest,
+  bearerTokenFromRequest,
   issueMobileAuthSession,
   revokeMobileAuthSession,
 } from './services/mobileAuthSessions.js';
@@ -230,6 +234,13 @@ app.use((req, res, next) => {
 registerIntelligenceIoProxy(app);
 registerAssistantRoutes(app);
 registerInvestorAiRoutes(app);
+registerGoogleCalendarRoutes(app, { getPrisma, resolveSession: resolveSellerCabinetSession });
+registerSellerMcpRoutes(app, {
+  getPrisma,
+  resolveSession: resolveSellerCabinetSession,
+  frontendBase: process.env.NODE_ENV !== 'production' || process.env.FRONTEND_URL
+    ? resolvePublicFrontendBase() : undefined,
+});
 registerNewsRoutes(app);
 registerSeoRedirects(app);
 registerSeoSitemap(app);
@@ -6548,6 +6559,30 @@ async function verifyClerkSessionToken(clerkToken, secretKey) {
   }
   const verified = await jwtVerify(clerkToken, clerkPublicJwks, { issuer });
   return verified.payload;
+}
+
+async function resolveSellerCabinetSession(req) {
+  const token = bearerTokenFromRequest(req);
+  if (!token) return null;
+
+  // Mobile and password/OTP web logins use an opaque application session.
+  if (!token.includes('.')) {
+    const session = await authenticateMobileRequest(req);
+    if (!session) return null;
+    return { user: await userQueries.getById(session.userId) };
+  }
+
+  // Link Clerk sessions using the verified email from Clerk's Backend API.
+  const secretKey = String(process.env.CLERK_SECRET_KEY || '').trim();
+  if (!secretKey) throw Object.assign(new Error('Clerk Backend API key is missing'), { code: 'clerk_not_configured' });
+  const claims = await verifyClerkSessionToken(token, secretKey).catch(() => null);
+  if (!claims?.sub) return null;
+  const clerkUser = await createClerkClient({ secretKey }).users.getUser(claims.sub);
+  const email = clerkUser.emailAddresses?.find((item) =>
+    item.id === clerkUser.primaryEmailAddressId && item.verification?.status === 'verified',
+  )?.emailAddress;
+  const users = email ? await userQueries.getAllByEmail(email) : [];
+  return { user: usersForCabinetRole(users, 'seller')[0] };
 }
 
 function isLocalClerkFallbackRequest(req) {
@@ -18082,6 +18117,8 @@ const server = app.listen(PORT, '0.0.0.0', () => {
   }
   
   console.log('✅ Событийная система отслеживания объектов без ставок активирована');
+
+  startGoogleCalendarSync(getPrisma);
 
   try {
     const ops = getOpsStatus();

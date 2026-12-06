@@ -1,5 +1,35 @@
 {
   "ownerPlugins": {
+    "mcpPromo": {
+      "title": "Your seller account in AI with <accent>MCP</accent>",
+      "description": "Connect an assistant to ask about your listings, bids, and test-drive bookings. Access is read-only.",
+      "claude": {
+        "benefit": "Keep track of bids on your properties.",
+        "prompt": "What bids have I received recently?"
+      },
+      "chatgpt": {
+        "benefit": "Check your listings and their status.",
+        "prompt": "Which of my listings are active?"
+      },
+      "gemini": {
+        "benefit": "Keep track of your test-drive bookings.",
+        "prompt": "Which of my test-drive bookings are active?"
+      }
+    },
+    "calendarPromo": {
+      "stepAccount": "Select Connect and choose your Google account.",
+      "stepAccess": "Allow calendar access to start syncing.",
+      "caption": "New test-drive bookings appear in your calendar automatically.",
+      "connect": "Connect"
+    },
+    "pickerProviders": {
+      "calendar": "Google",
+      "chatgpt": "ChatGPT",
+      "claude": "Claude",
+      "gemini": "Gemini"
+    },
+    "pickerTitle": "What would you like to connect?",
+    "pickerHint": "Scroll to choose another service",
     "ai": {
       "title": "AI assistants",
       "description": "Ask about your properties, bids and bookings from a chat.",
@@ -59,6 +89,28 @@
         "deny": "Decline",
         "login": "Sign in"
       }
+    },
+    "provider": "Google Calendar",
+    "nav": "Plugins",
+    "description": "New test-drive bookings appear in your primary Google Calendar. The event status updates automatically when you confirm a booking.",
+    "connect": "Connect Google Calendar",
+    "disconnect": "Disconnect calendar",
+    "reconnect": "Reconnect calendar",
+    "retry": "Try again",
+    "working": "Please wait…",
+    "connectError": "Could not complete the action. Please try again.",
+    "cancelled": "Connection cancelled.",
+    "syncStarted": "Calendar connected. Your upcoming bookings will appear shortly.",
+    "testDrive": "Test drive",
+    "pending": "Needs confirmation",
+    "confirmed": "Confirmed",
+    "status": {
+      "loading": "Checking connection…",
+      "connected": "Connected",
+      "disconnected": "Calendar disconnected",
+      "reconnect": "Connection expired",
+      "unavailable": "Connection is currently unavailable",
+      "error": "Could not check the connection"
     }
   },
   "roleSwitch_operationInProgress": "A switch is already in progress.",

@@ -1,5 +1,35 @@
 {
   "ownerPlugins": {
+    "mcpPromo": {
+      "title": "Twój panel sprzedawcy w AI dzięki <accent>MCP</accent>",
+      "description": "Połącz asystenta, by pytać o swoje ogłoszenia, oferty i rezerwacje jazd próbnych. Dostęp tylko do odczytu.",
+      "claude": {
+        "benefit": "Śledź oferty złożone na Twoje nieruchomości.",
+        "prompt": "Jakie oferty ostatnio wpłynęły?"
+      },
+      "chatgpt": {
+        "benefit": "Sprawdzaj ogłoszenia i ich status.",
+        "prompt": "Które z moich ogłoszeń są aktywne?"
+      },
+      "gemini": {
+        "benefit": "Sprawdzaj rezerwacje jazd próbnych.",
+        "prompt": "Które rezerwacje jazd próbnych są aktywne?"
+      }
+    },
+    "calendarPromo": {
+      "stepAccount": "Wybierz „Połącz”, a następnie swoje konto Google.",
+      "stepAccess": "Zezwól na dostęp do kalendarza, aby rozpocząć synchronizację.",
+      "caption": "Nowe rezerwacje jazd próbnych automatycznie pojawią się w kalendarzu.",
+      "connect": "Połącz"
+    },
+    "pickerProviders": {
+      "calendar": "Google",
+      "chatgpt": "ChatGPT",
+      "claude": "Claude",
+      "gemini": "Gemini"
+    },
+    "pickerTitle": "Co chcesz połączyć?",
+    "pickerHint": "Przewiń, aby wybrać inną usługę",
     "ai": {
       "title": "Asystenci AI",
       "description": "Pytaj na czacie o swoje nieruchomości, oferty aukcyjne i rezerwacje.",
@@ -59,6 +89,28 @@
         "deny": "Odrzuć",
         "login": "Zaloguj się"
       }
+    },
+    "provider": "Kalendarz Google",
+    "nav": "Wtyczki",
+    "description": "Nowe rezerwacje pobytów próbnych pojawią się w Twoim głównym Kalendarzu Google. Status wydarzenia zmieni się automatycznie po potwierdzeniu rezerwacji.",
+    "connect": "Połącz Kalendarz Google",
+    "disconnect": "Odłącz kalendarz",
+    "reconnect": "Połącz ponownie",
+    "retry": "Spróbuj ponownie",
+    "working": "Proszę czekać…",
+    "connectError": "Nie udało się wykonać tej czynności. Spróbuj ponownie.",
+    "cancelled": "Połączenie anulowane.",
+    "syncStarted": "Kalendarz jest połączony. Nadchodzące rezerwacje pojawią się wkrótce.",
+    "testDrive": "Pobyt próbny",
+    "pending": "Wymaga potwierdzenia",
+    "confirmed": "Potwierdzona",
+    "status": {
+      "loading": "Sprawdzamy połączenie…",
+      "connected": "Połączony",
+      "disconnected": "Kalendarz nie jest połączony",
+      "reconnect": "Połączenie wygasło",
+      "unavailable": "Połączenie jest obecnie niedostępne",
+      "error": "Nie udało się sprawdzić połączenia"
     }
   },
   "roleSwitch_operationInProgress": "Przełączanie już trwa.",

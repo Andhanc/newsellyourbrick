@@ -7,6 +7,7 @@ import {
   CreditCard,
   MessageSquare,
   Settings,
+  Plug,
   Home,
   Briefcase,
   Bot,
@@ -103,6 +104,13 @@ export function useOwnerTestNavItems(options = {}) {
         icon: MessageSquare,
         badge: 3,
         action: 'managerChat',
+      },
+      {
+        id: 'plugins',
+        label: t('ownerPlugins.nav'),
+        icon: Plug,
+        active: activeId === 'plugins',
+        href: hrefMap.plugins,
       },
       {
         id: 'settings',
