@@ -2,7 +2,7 @@
   "ownerPlugins": {
     "mcpPromo": {
       "title": "Tu cuenta de vendedor en la IA con <accent>MCP</accent>",
-      "description": "Conecta un asistente para hacer preguntas sobre tus anuncios, pujas y reservas de pruebas de conducción. El acceso es de solo lectura.",
+      "description": "Conecta un asistente para hacer preguntas sobre tus anuncios, pujas y reservas de estancias de prueba en tus inmuebles. El acceso es de solo lectura.",
       "claude": {
         "benefit": "Consulta las pujas por tus inmuebles.",
         "prompt": "¿Qué pujas he recibido últimamente?"
@@ -12,14 +12,14 @@
         "prompt": "¿Cuáles de mis anuncios están activos?"
       },
       "gemini": {
-        "benefit": "Consulta tus reservas de pruebas de conducción.",
-        "prompt": "¿Qué reservas de pruebas de conducción tengo activas?"
+        "benefit": "Consulta tus reservas de estancias de prueba.",
+        "prompt": "¿Qué reservas de estancias de prueba tengo activas?"
       }
     },
     "calendarPromo": {
       "stepAccount": "Selecciona «Conectar» y elige tu cuenta de Google.",
       "stepAccess": "Permite el acceso al calendario para iniciar la sincronización.",
-      "caption": "Las nuevas reservas de pruebas de conducción aparecen automáticamente en tu calendario.",
+      "caption": "Las nuevas reservas de estancias de prueba aparecen automáticamente en tu calendario.",
       "connect": "Conectar"
     },
     "pickerProviders": {
@@ -29,7 +29,7 @@
       "gemini": "Gemini"
     },
     "pickerTitle": "¿Qué quieres conectar?",
-    "pickerHint": "Desliza para elegir otro servicio",
+    "pickerHint": "Desplázate para elegir otro servicio",
     "ai": {
       "title": "Asistentes de IA",
       "description": "Consulta tus inmuebles, pujas y reservas desde un chat.",

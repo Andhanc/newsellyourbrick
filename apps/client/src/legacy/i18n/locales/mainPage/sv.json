@@ -2,7 +2,7 @@
   "ownerPlugins": {
     "mcpPromo": {
       "title": "Ditt säljarkonto i AI med <accent>MCP</accent>",
-      "description": "Anslut en assistent för att fråga om dina annonser, bud och provkörningsbokningar. Åtkomsten är skrivskyddad.",
+      "description": "Anslut en assistent för att fråga om dina annonser, bud och bokningar för provboende i dina bostäder. Åtkomsten är skrivskyddad.",
       "claude": {
         "benefit": "Håll koll på buden för dina objekt.",
         "prompt": "Vilka bud har kommit in nyligen?"
@@ -12,14 +12,14 @@
         "prompt": "Vilka av mina annonser är aktiva?"
       },
       "gemini": {
-        "benefit": "Håll koll på dina provkörningsbokningar.",
-        "prompt": "Vilka av mina provkörningsbokningar är aktiva?"
+        "benefit": "Håll koll på dina bokningar för provboende.",
+        "prompt": "Vilka av mina bokningar för provboende är aktiva?"
       }
     },
     "calendarPromo": {
       "stepAccount": "Välj Anslut och sedan ditt Google-konto.",
       "stepAccess": "Ge åtkomst till kalendern för att starta synkroniseringen.",
-      "caption": "Nya provkörningsbokningar visas automatiskt i din kalender.",
+      "caption": "Nya bokningar för provboende visas automatiskt i din kalender.",
       "connect": "Anslut"
     },
     "pickerProviders": {
@@ -29,7 +29,7 @@
       "gemini": "Gemini"
     },
     "pickerTitle": "Vad vill du ansluta?",
-    "pickerHint": "Svep för att välja en annan tjänst",
+    "pickerHint": "Bläddra för att välja en annan tjänst",
     "ai": {
       "title": "AI-assistenter",
       "description": "Fråga om dina objekt, bud och bokningar i en chatt.",

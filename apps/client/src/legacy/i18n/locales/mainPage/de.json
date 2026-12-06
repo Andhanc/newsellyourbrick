@@ -2,7 +2,7 @@
   "ownerPlugins": {
     "mcpPromo": {
       "title": "Ihr Verkäuferkonto in der KI mit <accent>MCP</accent>",
-      "description": "Verbinden Sie einen Assistenten für Fragen zu Ihren Inseraten, Geboten und Probefahrtbuchungen. Der Zugriff ist schreibgeschützt.",
+      "description": "Verbinden Sie einen Assistenten für Fragen zu Ihren Inseraten, Geboten und Buchungen zum Probewohnen. Der Zugriff ist schreibgeschützt.",
       "claude": {
         "benefit": "Behalten Sie Gebote für Ihre Immobilien im Blick.",
         "prompt": "Welche Gebote sind zuletzt eingegangen?"
@@ -12,14 +12,14 @@
         "prompt": "Welche meiner Inserate sind aktiv?"
       },
       "gemini": {
-        "benefit": "Behalten Sie Ihre Probefahrtbuchungen im Blick.",
-        "prompt": "Welche meiner Probefahrtbuchungen sind aktiv?"
+        "benefit": "Behalten Sie Ihre Buchungen zum Probewohnen im Blick.",
+        "prompt": "Welche meiner Buchungen zum Probewohnen sind aktiv?"
       }
     },
     "calendarPromo": {
       "stepAccount": "Wählen Sie „Verbinden“ und dann Ihr Google-Konto.",
       "stepAccess": "Erlauben Sie den Kalenderzugriff, um die Synchronisierung zu starten.",
-      "caption": "Neue Probefahrtbuchungen erscheinen automatisch im Kalender.",
+      "caption": "Neue Buchungen zum Probewohnen erscheinen automatisch im Kalender.",
       "connect": "Verbinden"
     },
     "pickerProviders": {
@@ -92,7 +92,7 @@
     },
     "provider": "Google Kalender",
     "nav": "Plugins",
-    "description": "Neue Probebuchungen erscheinen in Ihrem Hauptkalender bei Google. Sobald Sie eine Buchung bestätigen, wird der Terminstatus automatisch aktualisiert.",
+    "description": "Neue Buchungen zum Probewohnen erscheinen in Ihrem Hauptkalender bei Google. Sobald Sie eine Buchung bestätigen, wird der Terminstatus automatisch aktualisiert.",
     "connect": "Google Kalender verbinden",
     "disconnect": "Kalender trennen",
     "reconnect": "Kalender erneut verbinden",

@@ -2,7 +2,7 @@
   "ownerPlugins": {
     "mcpPromo": {
       "title": "Twój panel sprzedawcy w AI dzięki <accent>MCP</accent>",
-      "description": "Połącz asystenta, by pytać o swoje ogłoszenia, oferty i rezerwacje jazd próbnych. Dostęp tylko do odczytu.",
+      "description": "Połącz asystenta, by pytać o swoje ogłoszenia, oferty i rezerwacje pobytów próbnych w Twoich nieruchomościach. Dostęp tylko do odczytu.",
       "claude": {
         "benefit": "Śledź oferty złożone na Twoje nieruchomości.",
         "prompt": "Jakie oferty ostatnio wpłynęły?"
@@ -12,14 +12,14 @@
         "prompt": "Które z moich ogłoszeń są aktywne?"
       },
       "gemini": {
-        "benefit": "Sprawdzaj rezerwacje jazd próbnych.",
-        "prompt": "Które rezerwacje jazd próbnych są aktywne?"
+        "benefit": "Sprawdzaj rezerwacje pobytów próbnych.",
+        "prompt": "Które rezerwacje pobytów próbnych są aktywne?"
       }
     },
     "calendarPromo": {
       "stepAccount": "Wybierz „Połącz”, a następnie swoje konto Google.",
       "stepAccess": "Zezwól na dostęp do kalendarza, aby rozpocząć synchronizację.",
-      "caption": "Nowe rezerwacje jazd próbnych automatycznie pojawią się w kalendarzu.",
+      "caption": "Nowe rezerwacje pobytów próbnych automatycznie pojawią się w kalendarzu.",
       "connect": "Połącz"
     },
     "pickerProviders": {

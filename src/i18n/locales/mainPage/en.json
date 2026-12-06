@@ -2,7 +2,7 @@
   "ownerPlugins": {
     "mcpPromo": {
       "title": "Your seller account in AI with <accent>MCP</accent>",
-      "description": "Connect an assistant to ask about your listings, bids, and test-drive bookings. Access is read-only.",
+      "description": "Connect an assistant to ask about your listings, bids, and bookings for trial stays at your properties. Access is read-only.",
       "claude": {
         "benefit": "Keep track of bids on your properties.",
         "prompt": "What bids have I received recently?"
@@ -12,14 +12,14 @@
         "prompt": "Which of my listings are active?"
       },
       "gemini": {
-        "benefit": "Keep track of your test-drive bookings.",
-        "prompt": "Which of my test-drive bookings are active?"
+        "benefit": "Keep track of your trial-stay bookings.",
+        "prompt": "Which of my trial-stay bookings are active?"
       }
     },
     "calendarPromo": {
       "stepAccount": "Select Connect and choose your Google account.",
       "stepAccess": "Allow calendar access to start syncing.",
-      "caption": "New test-drive bookings appear in your calendar automatically.",
+      "caption": "New bookings for trial stays appear in your calendar automatically.",
       "connect": "Connect"
     },
     "pickerProviders": {
@@ -92,7 +92,7 @@
     },
     "provider": "Google Calendar",
     "nav": "Plugins",
-    "description": "New test-drive bookings appear in your primary Google Calendar. The event status updates automatically when you confirm a booking.",
+    "description": "New bookings for trial stays at your properties appear in your primary Google Calendar. The event status updates automatically when you confirm a booking.",
     "connect": "Connect Google Calendar",
     "disconnect": "Disconnect calendar",
     "reconnect": "Reconnect calendar",

@@ -2,7 +2,7 @@
   "ownerPlugins": {
     "mcpPromo": {
       "title": "Votre espace vendeur dans l’IA avec <accent>MCP</accent>",
-      "description": "Connectez un assistant pour poser des questions sur vos annonces, enchères et réservations d’essais. L’accès est en lecture seule.",
+      "description": "Connectez un assistant pour poser des questions sur vos annonces, vos enchères et les réservations de séjours d’essai dans vos biens. L’accès est en lecture seule.",
       "claude": {
         "benefit": "Suivez les enchères pour vos biens.",
         "prompt": "Quelles enchères ai-je reçues récemment ?"
@@ -12,14 +12,14 @@
         "prompt": "Quelles annonces sont actives ?"
       },
       "gemini": {
-        "benefit": "Retrouvez vos réservations d’essais.",
-        "prompt": "Quelles réservations d’essais sont actives ?"
+        "benefit": "Retrouvez vos réservations de séjours d’essai.",
+        "prompt": "Quelles réservations de séjours d’essai sont actives ?"
       }
     },
     "calendarPromo": {
       "stepAccount": "Sélectionnez « Connecter » et choisissez votre compte Google.",
       "stepAccess": "Autorisez l’accès à l’agenda pour lancer la synchronisation.",
-      "caption": "Les nouvelles réservations d’essais apparaissent automatiquement dans votre agenda.",
+      "caption": "Les nouvelles réservations de séjours d’essai apparaissent automatiquement dans votre agenda.",
       "connect": "Connecter"
     },
     "pickerProviders": {
