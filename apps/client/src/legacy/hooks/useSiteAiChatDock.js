@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useUser } from '@clerk/clerk-react'
+import { useAuth, useUser } from '@clerk/clerk-react'
 import { getUserData, isAuthenticated, getStoredNumericUserId } from '../services/authService'
 import { syncAssistantLead } from '../services/assistantLeadService'
 import { askPropertyAssistant, detectManagerContactIntent } from '../services/aiService'
+import { askSellerAssistantTeam } from '../services/sellerAssistantTeamApi'
+import { requestSellerValuation } from '../services/sellerValuationApi'
+import { sellerValuationIntent } from '../utils/ownerValuationIntent'
 import {
   invalidateAssistantUserContext,
   loadAssistantUserContext,
@@ -53,9 +56,13 @@ const EMPTY_ASSISTANT_PREFERENCES = {
 export function useSiteAiChatDock({
   recommendationProperties = EMPTY_RECOMMENDATION_PROPERTIES,
   initialOpen = false,
+  standalone = false,
+  sellerTeam = false,
+  sellerValuation = false,
 } = {}) {
   const { t, i18n } = useTranslation()
   const { user, isLoaded: userLoaded } = useUser()
+  const { getToken } = useAuth()
   const dbUserId = getStoredNumericUserId()
 
   const [isChatOpen, setIsChatOpen] = useState(() => Boolean(initialOpen))
@@ -63,7 +70,9 @@ export function useSiteAiChatDock({
   const [chatMessages, setChatMessages] = useState([])
   const [chatInput, setChatInput] = useState('')
   const [isLoadingAI, setIsLoadingAI] = useState(false)
+  const [isValuationLoading, setIsValuationLoading] = useState(false)
   const [isSlowAIResponse, setIsSlowAIResponse] = useState(false)
+  const [teamProgress, setTeamProgress] = useState(null)
   const [pendingAttachments, setPendingAttachments] = useState([])
   const [attachmentError, setAttachmentError] = useState('')
   const [catalogProperties, setCatalogProperties] = useState(() => {
@@ -78,12 +87,16 @@ export function useSiteAiChatDock({
   const [chatSessions, setChatSessions] = useState([])
 
   const slowResponseTimerRef = useRef(null)
+  const activeTeamRef = useRef(null)
+  const valuationRef = useRef(null)
   const chatMessagesRef = useRef(null)
   const lastMessageRef = useRef(null)
   const chatHistoryLoadedRef = useRef(false)
   const lastChatUserIdRef = useRef(null)
 
   const isLoggedIn = isAuthenticated() || (user && userLoaded)
+
+  useEffect(() => () => activeTeamRef.current?.abort(), [])
 
   useEffect(() => {
     if (Array.isArray(recommendationProperties) && recommendationProperties.length > 0) {
@@ -217,14 +230,16 @@ export function useSiteAiChatDock({
   }, [])
 
   useEffect(() => {
+    if (standalone) return undefined
     const onManagerState = (event) => {
       setIsManagerChatOpen(Boolean(event.detail?.isOpen))
     }
     window.addEventListener('managerChatStateChange', onManagerState)
     return () => window.removeEventListener('managerChatStateChange', onManagerState)
-  }, [])
+  }, [standalone])
 
   useEffect(() => {
+    if (standalone) return undefined
     const onOpenAI = () => {
       window.dispatchEvent(new CustomEvent('closeManagerChat'))
       setIsChatOpen(true)
@@ -236,7 +251,7 @@ export function useSiteAiChatDock({
       window.removeEventListener('openAIChat', onOpenAI)
       window.removeEventListener('closeAIChat', onCloseAI)
     }
-  }, [])
+  }, [standalone])
 
   useEffect(() => {
     if (isLoggedIn) {
@@ -256,7 +271,7 @@ export function useSiteAiChatDock({
       try {
         const historyKey = `aiChatHistory_${chatUserId}`
         const preferencesKey = `aiChatPreferences_${chatUserId}`
-        const savedChatHistory = localStorage.getItem(historyKey)
+        const savedChatHistory = standalone ? null : localStorage.getItem(historyKey)
 
         if (savedChatHistory) {
           const parsed = readAssistantCache(savedChatHistory)
@@ -283,7 +298,7 @@ export function useSiteAiChatDock({
           setChatMessages([createAssistantIntroMessage(introText)])
         }
 
-        const savedPreferences = localStorage.getItem(preferencesKey)
+        const savedPreferences = standalone ? null : localStorage.getItem(preferencesKey)
         if (savedPreferences) {
           setUserPreferences(JSON.parse(savedPreferences))
         }
@@ -318,10 +333,10 @@ export function useSiteAiChatDock({
       })
       return changed ? next : prev
     })
-  }, [getChatUserId, t])
+  }, [getChatUserId, standalone, t])
 
   useEffect(() => {
-    if (chatHistoryLoadedRef.current && chatMessages.length > 0) {
+    if (!standalone && chatHistoryLoadedRef.current && chatMessages.length > 0) {
       try {
         const historyKey = `aiChatHistory_${getChatUserId}`
         localStorage.setItem(historyKey, JSON.stringify(createAssistantCacheEnvelope(chatMessages)))
@@ -329,16 +344,16 @@ export function useSiteAiChatDock({
         console.error('Failed to save chat history:', error)
       }
     }
-  }, [chatMessages, getChatUserId])
+  }, [chatMessages, getChatUserId, standalone])
 
   useEffect(() => {
-    if (!isChatOpen || !chatHistoryLoadedRef.current || chatMessages.length === 0) return
+    if (!isChatOpen || !chatHistoryLoadedRef.current || chatMessages.length === 0 || standalone) return
     const userData = getUserData()
     syncAssistantLead(getChatUserId, chatMessages, userPreferences, userData?.isLoggedIn ? userData : null)
-  }, [isChatOpen, chatMessages, userPreferences, getChatUserId])
+  }, [isChatOpen, chatMessages, userPreferences, getChatUserId, standalone])
 
   useEffect(() => {
-    if (chatHistoryLoadedRef.current) {
+    if (!standalone && chatHistoryLoadedRef.current) {
       try {
         const preferencesKey = `aiChatPreferences_${getChatUserId}`
         localStorage.setItem(preferencesKey, JSON.stringify(userPreferences))
@@ -346,22 +361,23 @@ export function useSiteAiChatDock({
         console.error('Failed to save chat preferences:', error)
       }
     }
-  }, [userPreferences, getChatUserId])
+  }, [userPreferences, getChatUserId, standalone])
 
   useEffect(() => {
-    if (!chatMessagesRef.current || !isChatOpen) return
+    if (!chatMessagesRef.current || !isChatOpen || isValuationLoading) return
     const last = chatMessages[chatMessages.length - 1]
     if (last?.sender === 'bot' && lastMessageRef.current) {
       lastMessageRef.current.scrollIntoView({ block: 'start', behavior: 'smooth' })
     } else {
       chatMessagesRef.current.scrollTop = chatMessagesRef.current.scrollHeight
     }
-  }, [chatMessages, isChatOpen])
+  }, [chatMessages, isChatOpen, isValuationLoading, teamProgress])
 
   useEffect(() => {
+    if (standalone) return
     window.isChatOpen = isChatOpen
     window.dispatchEvent(new CustomEvent('aiChatStateChange', { detail: { isOpen: isChatOpen } }))
-  }, [isChatOpen])
+  }, [isChatOpen, standalone])
 
   const refreshChatSessions = useCallback(() => {
     setChatSessions(readAssistantChatSessions(getChatUserId))
@@ -398,6 +414,7 @@ export function useSiteAiChatDock({
     setUserPreferences({ ...EMPTY_ASSISTANT_PREFERENCES })
     setChatInput('')
     setPendingAttachments([])
+    valuationRef.current = null
     setAttachmentError('')
     setIsSlowAIResponse(false)
     setIsChatHistoryOpen(false)
@@ -483,8 +500,107 @@ export function useSiteAiChatDock({
     await handleChatSubmit(null, promptText, { assistantMode: nextMode })
   }
 
+  function startSellerValuation(text = t('ownerOrbitTest.shortcuts.valuationPrompt')) {
+    if (!sellerValuation || activeTeamRef.current) return
+    valuationRef.current = { history: [], propertyRef: undefined, awaiting: true }
+    const timestamp = new Date()
+    setChatMessages((previous) => [...previous,
+      { id: Date.now(), sender: 'user', timestamp, text, sellerValuation: true },
+      { id: Date.now() + 1, sender: 'bot', timestamp, text: t('ownerValuation.welcome'), sellerValuation: true, valuationOffer: true },
+    ])
+  }
+
+  const sendTeamTurn = async (userMessage, attachments, valuation = null) => {
+    const controller = new AbortController()
+    activeTeamRef.current = controller
+    setIsLoadingAI(true)
+    setIsValuationLoading(Boolean(valuation))
+    setTeamProgress(null)
+    setChatMessages((prev) => [...prev, valuation ? { ...userMessage, sellerValuation: true } : userMessage])
+
+    let latestProgress = null
+    const appendReply = (reply, progress) => {
+      setChatMessages((prev) => [...prev, {
+        id: Date.now() + 1,
+        sender: 'bot',
+        timestamp: new Date(),
+        ...reply,
+        teamProgress: progress,
+        ...(valuation ? { sellerValuation: true } : {}),
+      }])
+    }
+    try {
+      const locale = detectAssistantInputLanguage(userMessage.text) || normalizeAssistantLanguage(i18n.resolvedLanguage || i18n.language)
+      const progressOptions = {
+        getToken,
+        signal: controller.signal,
+        onProgress: (progress) => {
+          latestProgress = progress
+          setTeamProgress(progress)
+        },
+      }
+      if (valuation) {
+        const answer = await requestSellerValuation({
+          locale, messages: valuation.history, propertyRef: valuation.propertyRef,
+        }, progressOptions)
+        if (controller.signal.aborted) return
+        valuationRef.current = {
+          ...valuation,
+          history: [...valuation.history, { role: 'assistant', content: answer.message }].slice(-11),
+          awaiting: answer.verifiedCount == null || !answer.estimate,
+        }
+        appendReply({
+          text: answer.message, valuationResult: answer,
+          valuationOffer: answer.verifiedCount == null && !valuation.propertyRef,
+        }, latestProgress)
+        return
+      }
+      const answer = await askSellerAssistantTeam({
+        locale,
+        messages: [...chatMessages, userMessage].filter((message) => !message.isIntro && !message.teamError && !message.sellerValuation)
+          .slice(-14).map(({ sender, text }) => ({ sender: sender === 'user' ? 'user' : 'assistant', text })),
+        attachments,
+      }, progressOptions)
+      if (!controller.signal.aborted) appendReply(answer, latestProgress)
+    } catch (error) {
+      if (controller.signal.aborted) return
+      const authPrompt = error?.code === 'team_auth_required'
+      const copy = {
+        team_auth_required: 'ownerAssistantTeam.errors.auth',
+        team_forbidden: 'ownerAssistantTeam.errors.forbidden',
+        team_rate_limited: 'ownerAssistantTeam.errors.rate',
+        team_review_failed: 'ownerAssistantTeam.errors.review',
+      }
+      const failed = latestProgress && {
+        phase: 'failed',
+        agents: latestProgress.agents.map((agent) =>
+          ['running', 'waiting'].includes(agent.status) ? { ...agent, status: 'failed' } : agent),
+      }
+      appendReply({
+        text: t(valuation ? ({
+          valuation_auth_required: 'ownerValuation.error.auth',
+          valuation_forbidden: 'ownerValuation.error.forbidden',
+          valuation_rate_limited: 'ownerValuation.error.rateLimit',
+          valuation_property_unavailable: 'ownerValuation.properties.unavailable',
+          valuation_invalid_input: 'ownerValuation.error.input',
+        })[error?.code] || 'ownerValuation.error.unavailable' : copy[error?.code] || 'ownerAssistantTeam.errors.unavailable'),
+        authPrompt: !valuation && authPrompt,
+        valuationAuth: Boolean(valuation && error?.code === 'valuation_auth_required'),
+        teamError: true,
+      }, failed)
+    } finally {
+      if (activeTeamRef.current === controller) {
+        activeTeamRef.current = null
+        setTeamProgress(null)
+        setIsLoadingAI(false)
+        setIsValuationLoading(false)
+      }
+    }
+  }
+
   const handleChatSubmit = async (e, buttonText = null, options = {}) => {
     if (e) e.preventDefault()
+    if (sellerTeam && activeTeamRef.current) return
 
     const { contactPref } = options || {}
     const requestAttachments = pendingAttachments
@@ -515,6 +631,25 @@ export function useSiteAiChatDock({
       timestamp: new Date(),
       attachments: requestAttachments.map(({ name, mimeType, size }) => ({ name, mimeType, size })),
     }
+
+    if (sellerValuation && !contactPref && (!requestAttachments.length || options.valuationProperty)) {
+      const property = options.valuationProperty
+      const intent = !property && sellerValuationIntent(userMessage)
+      const current = valuationRef.current
+      if (intent && !intent.draft) return startSellerValuation(userMessage)
+      if (property || intent || current?.awaiting) {
+        const active = !property && current?.awaiting ? current : null
+        const text = property ? t('ownerValuation.properties.request') : userMessage
+        const valuation = {
+          propertyRef: property?.ref || active?.propertyRef,
+          history: [...(active?.history || []), { role: 'user', content: text.slice(0, 2400) }].slice(-11),
+        }
+        valuationRef.current = { ...valuation, awaiting: true }
+        return sendTeamTurn({ ...userMessageObj, attachments: [] }, [], valuation)
+      }
+    }
+
+    if (sellerTeam && !contactPref) return sendTeamTurn(userMessageObj, requestAttachments)
 
     if (!isLoggedIn && !contactPref && isGuestAssistantLimitReached(getChatUserId)) {
       setChatMessages((prev) => {
@@ -840,7 +975,12 @@ export function useSiteAiChatDock({
     userDisplayName: user?.firstName || user?.fullName || '',
     chatMessages,
     chatInput,
+    setChatInput,
+    startSellerValuation,
+    selectSellerValuationProperty: (property) => handleChatSubmit(null, property.title, { valuationProperty: property }),
     isLoadingAI,
+    isValuationLoading,
+    teamProgress,
     isSlowAIResponse,
     pendingAttachments,
     attachmentError,

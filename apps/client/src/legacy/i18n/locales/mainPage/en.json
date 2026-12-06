@@ -1,4 +1,151 @@
 {
+  "ownerAssistantTeam": {
+    "phase": {
+      "planning": "Planning the request",
+      "working": "Team at work",
+      "drafting": "Drafting the answer",
+      "reviewing": "Reviewing the answer",
+      "revising": "Revising the answer",
+      "finished": "Answer reviewed",
+      "failed": "Team run interrupted"
+    },
+    "task": {
+      "plan": "Plans the work",
+      "platform": "Checks platform guidance",
+      "catalog": "Searches the public catalog",
+      "materials": "Reviews attached files",
+      "request": "Analyzes the request",
+      "draft": "Writes the draft",
+      "revise": "Applies review feedback",
+      "review": "Checks facts and coverage",
+      "localListings": "Finds listings in the neighborhood",
+      "nearbyListings": "Searches other listing sites",
+      "neighborhood": "Researches transport and local amenities",
+      "livePages": "Opens and checks the original listings"
+    },
+    "status": {
+      "waiting": "Queued",
+      "running": "In progress",
+      "done": "Done",
+      "failed": "Interrupted"
+    },
+    "active_one": "{{count}} agent active",
+    "active_other": "{{count}} agents active",
+    "completed_one": "{{count}} agent finished",
+    "completed_other": "{{count}} agents finished",
+    "errors": {
+      "auth": "Sign in to your seller account to use the AI team.",
+      "forbidden": "The AI team is available from a seller account.",
+      "rate": "The team is busy or has reached its request limit. Try again in a few minutes.",
+      "review": "The draft did not pass review. Try rephrasing your request.",
+      "unavailable": "The AI team is currently unavailable. Please try again later."
+    },
+    "active_few": "{{count}} agents active",
+    "active_many": "{{count}} agents active",
+    "completed_few": "{{count}} agents finished",
+    "completed_many": "{{count}} agents finished"
+  },
+  "ownerOrbitTest": {
+    "shortcuts": {
+      "valuation": "Estimate property value",
+      "presentation": "Generate a presentation",
+      "data": "Manage your data",
+      "questions": "Questions and answers",
+      "valuationPrompt": "Help me estimate the market value of my property. What information do you need?",
+      "presentationPrompt": "Help me prepare a presentation for my property. What materials do you need?"
+    },
+    "continue": "Continue",
+    "assistantGreeting": "Hi, I’m SYB!",
+    "nav": "AI agent",
+    "title": "Every home",
+    "accent": "has a story",
+    "pause": "Pause animation",
+    "resume": "Resume animation"
+  },
+  "ownerValuation": {
+    "recommendedPrice": "Recommended price",
+    "searchingListings": "Finding comparable listings",
+    "preview": {
+      "title": "What shall we do today?",
+      "apartment": "Value an apartment",
+      "house": "Value a house",
+      "compare": "Find similar properties",
+      "suggestions": "Valuation suggestions",
+      "voice": "Voice input"
+    },
+    "nav": "Property valuation",
+    "title": "What is your property worth?",
+    "agent": "AI valuation agent",
+    "intro": "Describe your property. A team of agents finds comparable listings, researches the neighborhood and estimates a price range.",
+    "chatTitle": "Chat with the agent",
+    "newChat": "New chat",
+    "welcome": "Hello! Tell me what you’re selling. Include the city, neighborhood, property type and floor area. If you know them, add the condition, floor and whether there’s a lift, terrace or parking.",
+    "you": "You",
+    "working": "The team is finding and checking comparable listings. This can take a few minutes.",
+    "cancelled": "Search stopped.",
+    "retry": "Retry request",
+    "signIn": "Sign in as a seller",
+    "stop": "Stop search",
+    "send": "Send message",
+    "inputLabel": "Property description or follow-up",
+    "placeholder": "Describe the property or add a detail…",
+    "inputHint": "The neighborhood is enough for the search. An exact address and personal details are unnecessary.",
+    "examples": {
+      "apartment": "Apartment example",
+      "house": "House example",
+      "apartmentText": "Apartment in Ruzafa, Valencia, Spain. 82 m², two bedrooms, third floor with a lift. In good condition, with a balcony and no parking.",
+      "houseText": "House in La Cañada, Paterna, Spain. 155 m², three bedrooms and a 480 m² plot. Renovated, with a garden and garage, no pool."
+    },
+    "methodTitle": "How the valuation works",
+    "method": {
+      "search": "Find comparable listings",
+      "searchDetail": "Agents search for properties for sale and research the neighborhood.",
+      "compare": "Compare with your property",
+      "compareDetail": "We check location, size, condition and amenities.",
+      "estimate": "Explain the price",
+      "estimateDetail": "We show a range and explain which differences affect the price."
+    },
+    "estimateTitle": "Indicative price",
+    "estimateRange": "Range: {{low}} – {{high}}",
+    "estimateNote": "Preliminary estimate based on asking prices. The final sale price may differ.",
+    "pricePerArea": "Price per m²",
+    "confidenceLabel": "Confidence",
+    "confidence": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "areaValue": "{{area}} m²",
+    "comparablesTitle": "Comparable properties",
+    "comparablesIntro": "Open a card to view the original listing on the source website.",
+    "adjustmentsTitle": "What affects the price",
+    "sourcesTitle": "Sources",
+    "openOriginal": "Open original listing in a new tab",
+    "error": {
+      "auth": "Sign in to your seller account in this tab to continue with this description.",
+      "forbidden": "Valuations are available in the seller account. Switch to your seller account and try again.",
+      "rateLimit": "You’ve reached the request limit. Try again shortly.",
+      "configuration": "The valuation service is currently unavailable. Try again later.",
+      "input": "Check your property description and submit it again.",
+      "unavailable": "The agent couldn’t respond. Try the request again."
+    },
+    "properties": {
+      "choose": "Choose my property",
+      "loading": "Loading your properties…",
+      "empty": "There are no residential properties in your account to value yet.",
+      "more": "Show more",
+      "remove": "Remove",
+      "placeholder": "Add details such as the neighborhood or condition.",
+      "request": "Value my selected property.",
+      "unavailable": "This property is no longer available for valuation."
+    },
+    "voice": {
+      "start": "Dictate",
+      "stop": "Stop dictation",
+      "error": "Dictation is unavailable. You can type your message."
+    },
+    "noEstimate": "There are too few verified comparable listings to give a reliable price range."
+  },
   "ownerPlugins": {
     "mcpPromo": {
       "title": "Your seller account in AI with <accent>MCP</accent>",

@@ -24,6 +24,7 @@ import {
 import { setAppVersion } from '../legacy/utils/appVersion'
 import { setNativeSellerCalendarRequest } from '../legacy/services/sellerCalendarApi'
 import { setNativeSellerMcpActions } from '../legacy/services/sellerMcpApi'
+import { publishNativeSellerValuationProgress, setNativeSellerValuationActions } from '../legacy/services/sellerValuationApi'
 import {
   setNativeClerkSignOut,
   setNativeClerkUser,
@@ -78,6 +79,14 @@ export type SellerMcpAction = 'status' | 'connections' | 'disconnect' | 'persona
 export type SellerMcpProvider = 'claude' | 'chatgpt' | 'gemini'
 type SellerMcpResult = { status: number; data: Record<string, unknown> | null }
 
+export type SellerValuationInput = {
+  locale: string
+  messages: { role: 'user' | 'assistant'; content: string }[]
+  propertyRef?: string
+} | { operation: 'properties'; offset: number }
+
+export type SellerValuationProgress = { requestId: string; progress: Record<string, unknown> }
+
 type PublicPageProps = {
   initialPath: string
   onNavigate: (path: string) => Promise<void>
@@ -88,6 +97,9 @@ type PublicPageProps = {
   onFirstFavoriteNotification: (input: { body: string }) => Promise<boolean>
   onSellerCalendar: (action: SellerCalendarAction, input?: SellerCalendarInput) => Promise<Record<string, unknown>>
   onSellerMcp: (action: SellerMcpAction, provider?: SellerMcpProvider) => Promise<SellerMcpResult>
+  onSellerValuation: (requestId: string, input: SellerValuationInput) => Promise<Record<string, unknown>>
+  sellerValuationProgress: SellerValuationProgress | null
+  onCancelSellerValuation: (requestId: string) => Promise<void>
   onOpenSellerPluginLink?: (url: string) => Promise<void>
   onReady: () => Promise<void>
   nativeAppVersion: string
@@ -234,6 +246,9 @@ export default function PublicPage({
   onFirstFavoriteNotification,
   onSellerCalendar,
   onSellerMcp,
+  onSellerValuation,
+  sellerValuationProgress,
+  onCancelSellerValuation,
   onOpenSellerPluginLink,
   onReady,
   nativeAppVersion,
@@ -260,6 +275,19 @@ export default function PublicPage({
     setNativeSellerMcpActions({ request: onSellerMcp, open: onOpenSellerPluginLink })
     return () => setNativeSellerMcpActions(undefined)
   }, [onSellerMcp, onOpenSellerPluginLink])
+  useEffect(() => {
+    setNativeSellerValuationActions({
+      run: onSellerValuation,
+      cancel: onCancelSellerValuation,
+      openLink: onOpenSellerPluginLink,
+    })
+    return () => setNativeSellerValuationActions(undefined)
+  }, [onSellerValuation, onCancelSellerValuation, onOpenSellerPluginLink])
+  useEffect(() => {
+    if (sellerValuationProgress) {
+      publishNativeSellerValuationProgress(sellerValuationProgress.requestId, sellerValuationProgress.progress)
+    }
+  }, [sellerValuationProgress])
   return (
     <MemoryRouter initialEntries={[initialPath]}>
       <PublicRoutes initialPath={initialPath} onNavigate={onNavigate} />

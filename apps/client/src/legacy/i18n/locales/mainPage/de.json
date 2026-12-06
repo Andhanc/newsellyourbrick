@@ -1,4 +1,151 @@
 {
+  "ownerAssistantTeam": {
+    "phase": {
+      "planning": "Anfrage planen",
+      "working": "Team arbeitet",
+      "drafting": "Antwort entwerfen",
+      "reviewing": "Antwort prüfen",
+      "revising": "Antwort überarbeiten",
+      "finished": "Antwort geprüft",
+      "failed": "Teamarbeit unterbrochen"
+    },
+    "task": {
+      "plan": "Plant die Arbeit",
+      "platform": "Prüft die Plattformhinweise",
+      "catalog": "Sucht im öffentlichen Katalog",
+      "materials": "Prüft die Anhänge",
+      "request": "Analysiert die Anfrage",
+      "draft": "Schreibt den Entwurf",
+      "revise": "Arbeitet Hinweise ein",
+      "review": "Prüft Fakten und Vollständigkeit",
+      "localListings": "Sucht Angebote im Stadtviertel",
+      "nearbyListings": "Durchsucht weitere Immobilienportale",
+      "neighborhood": "Prüft Verkehrsanbindung und Infrastruktur",
+      "livePages": "Öffnet und prüft die Originalanzeigen"
+    },
+    "status": {
+      "waiting": "Wartet",
+      "running": "In Arbeit",
+      "done": "Fertig",
+      "failed": "Unterbrochen"
+    },
+    "active_one": "{{count}} Agent aktiv",
+    "active_other": "{{count}} Agenten aktiv",
+    "completed_one": "{{count}} Agent fertig",
+    "completed_other": "{{count}} Agenten fertig",
+    "errors": {
+      "auth": "Melden Sie sich mit Ihrem Verkäuferkonto an, um das KI-Team zu nutzen.",
+      "forbidden": "Das KI-Team ist über ein Verkäuferkonto verfügbar.",
+      "rate": "Das Team ist ausgelastet oder hat das Anfragelimit erreicht. Versuchen Sie es in ein paar Minuten erneut.",
+      "review": "Der Entwurf hat die Prüfung nicht bestanden. Formulieren Sie die Anfrage genauer.",
+      "unavailable": "Das KI-Team ist derzeit nicht verfügbar. Versuchen Sie es später erneut."
+    },
+    "active_few": "{{count}} Agenten aktiv",
+    "active_many": "{{count}} Agenten aktiv",
+    "completed_few": "{{count}} Agenten fertig",
+    "completed_many": "{{count}} Agenten fertig"
+  },
+  "ownerOrbitTest": {
+    "shortcuts": {
+      "valuation": "Immobilienwert ermitteln",
+      "presentation": "Präsentation erstellen",
+      "data": "Daten verwalten",
+      "questions": "Fragen und Antworten",
+      "valuationPrompt": "Hilf mir, den Marktwert meiner Immobilie einzuschätzen. Welche Angaben brauchst du?",
+      "presentationPrompt": "Hilf mir, eine Präsentation für meine Immobilie vorzubereiten. Welche Unterlagen brauchst du?"
+    },
+    "continue": "Weiter",
+    "assistantGreeting": "Hallo, ich bin SYB!",
+    "nav": "KI-Agent",
+    "title": "Jedes Zuhause",
+    "accent": "hat eine Geschichte",
+    "pause": "Animation anhalten",
+    "resume": "Animation fortsetzen"
+  },
+  "ownerValuation": {
+    "recommendedPrice": "Empfohlener Preis",
+    "searchingListings": "Vergleichsangebote werden gesucht",
+    "preview": {
+      "title": "Was machen wir heute?",
+      "apartment": "Wohnung bewerten",
+      "house": "Haus bewerten",
+      "compare": "Ähnliche Immobilien finden",
+      "suggestions": "Vorschläge zur Bewertung",
+      "voice": "Spracheingabe"
+    },
+    "nav": "Immobilienbewertung",
+    "title": "Was ist Ihre Immobilie wert?",
+    "agent": "KI-Agent für Immobilienbewertung",
+    "intro": "Beschreiben Sie Ihre Immobilie. Ein Team aus KI-Agenten sucht vergleichbare Angebote, untersucht das Viertel und schätzt eine Preisspanne.",
+    "chatTitle": "Chat mit dem Agenten",
+    "newChat": "Neuer Chat",
+    "welcome": "Hallo! Was möchten Sie verkaufen? Nennen Sie Stadt, Viertel, Art der Immobilie und Fläche. Wenn möglich, ergänzen Sie Zustand, Etage und Angaben zu Aufzug, Terrasse oder Stellplatz.",
+    "you": "Sie",
+    "working": "Das Team sucht und prüft vergleichbare Angebote. Das kann einige Minuten dauern.",
+    "cancelled": "Suche gestoppt.",
+    "retry": "Anfrage wiederholen",
+    "signIn": "Als Verkäufer anmelden",
+    "stop": "Suche stoppen",
+    "send": "Nachricht senden",
+    "inputLabel": "Immobilienbeschreibung oder Ergänzung",
+    "placeholder": "Beschreiben Sie die Immobilie oder ergänzen Sie ein Detail …",
+    "inputHint": "Für die Suche reicht das Viertel aus. Genaue Adresse und persönliche Daten sind nicht erforderlich.",
+    "examples": {
+      "apartment": "Beispielwohnung",
+      "house": "Beispielhaus",
+      "apartmentText": "Wohnung in Ruzafa, Valencia, Spanien. 82 m², zwei Schlafzimmer, dritter Stock mit Aufzug. Guter Zustand, mit Balkon und ohne Stellplatz.",
+      "houseText": "Haus in La Cañada, Paterna, Spanien. 155 m², drei Schlafzimmer und 480 m² Grundstück. Renoviert, mit Garten und Garage, ohne Pool."
+    },
+    "methodTitle": "So läuft die Bewertung ab",
+    "method": {
+      "search": "Vergleichbare Angebote finden",
+      "searchDetail": "Die Agenten suchen Verkaufsangebote und recherchieren zum Viertel.",
+      "compare": "Mit Ihrer Immobilie vergleichen",
+      "compareDetail": "Wir prüfen Lage, Fläche, Zustand und Ausstattung.",
+      "estimate": "Den Preis erklären",
+      "estimateDetail": "Wir zeigen eine Spanne und erklären, welche Unterschiede den Preis beeinflussen."
+    },
+    "estimateTitle": "Preisorientierung",
+    "estimateRange": "Spanne: {{low}} – {{high}}",
+    "estimateNote": "Vorläufige Schätzung anhand von Angebotspreisen. Der tatsächliche Verkaufspreis kann abweichen.",
+    "pricePerArea": "Preis pro m²",
+    "confidenceLabel": "Schätzsicherheit",
+    "confidence": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch"
+    },
+    "areaValue": "{{area}} m²",
+    "comparablesTitle": "Vergleichbare Immobilien",
+    "comparablesIntro": "Öffnen Sie eine Karte, um die Originalanzeige auf der Quellwebsite anzusehen.",
+    "adjustmentsTitle": "Was den Preis beeinflusst",
+    "sourcesTitle": "Quellen",
+    "openOriginal": "Originalanzeige in einem neuen Tab öffnen",
+    "error": {
+      "auth": "Melden Sie sich in diesem Tab mit Ihrem Verkäuferkonto an, um mit dieser Beschreibung fortzufahren.",
+      "forbidden": "Die Bewertung ist im Verkäuferkonto verfügbar. Wechseln Sie zu Ihrem Verkäuferkonto und versuchen Sie es erneut.",
+      "rateLimit": "Das Anfragelimit ist erreicht. Versuchen Sie es in Kürze erneut.",
+      "configuration": "Der Bewertungsdienst ist derzeit nicht verfügbar. Versuchen Sie es später erneut.",
+      "input": "Prüfen Sie Ihre Immobilienbeschreibung und senden Sie sie erneut.",
+      "unavailable": "Der Agent konnte nicht antworten. Wiederholen Sie die Anfrage."
+    },
+    "properties": {
+      "choose": "Meine Immobilie auswählen",
+      "loading": "Ihre Immobilien werden geladen…",
+      "empty": "In Ihrem Konto gibt es noch keine Wohnimmobilien zur Bewertung.",
+      "more": "Mehr anzeigen",
+      "remove": "Entfernen",
+      "placeholder": "Ergänzen Sie Details wie Stadtviertel oder Zustand.",
+      "request": "Bewerte die ausgewählte Immobilie.",
+      "unavailable": "Diese Immobilie steht für die Bewertung nicht mehr zur Verfügung."
+    },
+    "voice": {
+      "start": "Diktieren",
+      "stop": "Diktat beenden",
+      "error": "Die Diktierfunktion ist nicht verfügbar. Sie können Ihre Nachricht eingeben."
+    },
+    "noEstimate": "Für eine verlässliche Preisspanne gibt es zu wenige bestätigte Vergleichsangebote."
+  },
   "ownerPlugins": {
     "mcpPromo": {
       "title": "Ihr Verkäuferkonto in der KI mit <accent>MCP</accent>",

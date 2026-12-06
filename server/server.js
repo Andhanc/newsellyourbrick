@@ -73,6 +73,9 @@ import { sendTestDriveSurveyInviteEmail, sendTestDriveSurveyInviteWhatsApp } fro
 import { registerWhatsAppDigitsSender, registerWhatsAppManagerDigitsGetter, getWhatsAppManagerDigits, buildWhatsAppChatUrl } from './whatsappOutbound.js';
 import { registerIntelligenceIoProxy } from './intelligenceIoProxy.js';
 import { registerAssistantRoutes } from './assistant/routes.js';
+import { registerSellerAssistantTeamRoutes } from './assistant/sellerTeamRoutes.js';
+import { registerSellerValuationRoutes } from './sellerValuationRoutes.js';
+import { analyzeSellerValuation } from './services/sellerValuation.js';
 import { registerInvestorAiRoutes } from './investorAiRoutes.js';
 import { registerGoogleCalendarRoutes } from './googleCalendarRoutes.js';
 import { registerSellerMcpRoutes } from './sellerMcpRoutes.js';
@@ -233,6 +236,12 @@ app.use((req, res, next) => {
 
 registerIntelligenceIoProxy(app);
 registerAssistantRoutes(app);
+registerSellerAssistantTeamRoutes(app, { resolveSession: resolveSellerCabinetSession });
+registerSellerValuationRoutes(app, {
+  resolveSession: resolveSellerCabinetSession,
+  analyze: analyzeSellerValuation,
+  getPrisma,
+});
 registerInvestorAiRoutes(app);
 registerGoogleCalendarRoutes(app, { getPrisma, resolveSession: resolveSellerCabinetSession });
 registerSellerMcpRoutes(app, {

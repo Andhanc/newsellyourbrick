@@ -1,4 +1,151 @@
 {
+  "ownerAssistantTeam": {
+    "phase": {
+      "planning": "Planowanie odpowiedzi",
+      "working": "Zespół pracuje",
+      "drafting": "Tworzenie odpowiedzi",
+      "reviewing": "Sprawdzanie odpowiedzi",
+      "revising": "Poprawianie odpowiedzi",
+      "finished": "Odpowiedź sprawdzona",
+      "failed": "Praca zespołu została przerwana"
+    },
+    "task": {
+      "plan": "Planuje pracę",
+      "platform": "Sprawdza instrukcje platformy",
+      "catalog": "Przeszukuje katalog publiczny",
+      "materials": "Sprawdza załączniki",
+      "request": "Analizuje pytanie",
+      "draft": "Pisze szkic",
+      "revise": "Uwzględnia uwagi",
+      "review": "Sprawdza fakty i kompletność",
+      "localListings": "Szuka ogłoszeń w dzielnicy",
+      "nearbyListings": "Sprawdza inne serwisy ogłoszeniowe",
+      "neighborhood": "Sprawdza transport i lokalną infrastrukturę",
+      "livePages": "Otwiera i sprawdza oryginalne ogłoszenia"
+    },
+    "status": {
+      "waiting": "W kolejce",
+      "running": "W trakcie",
+      "done": "Gotowe",
+      "failed": "Przerwano"
+    },
+    "active_one": "{{count}} aktywny agent",
+    "active_other": "{{count}} aktywnych agentów",
+    "completed_one": "{{count}} agent zakończył pracę",
+    "completed_other": "{{count}} agentów zakończyło pracę",
+    "errors": {
+      "auth": "Zaloguj się na konto sprzedawcy, aby użyć zespołu AI.",
+      "forbidden": "Zespół AI jest dostępny na koncie sprzedawcy.",
+      "rate": "Zespół jest zajęty lub osiągnął limit zapytań. Spróbuj ponownie za kilka minut.",
+      "review": "Szkic nie przeszedł weryfikacji. Spróbuj zmienić treść pytania.",
+      "unavailable": "Zespół AI jest teraz niedostępny. Spróbuj ponownie później."
+    },
+    "active_many": "{{count}} aktywnych agentów",
+    "completed_many": "{{count}} agentów zakończyło pracę",
+    "active_few": "{{count}} aktywni agenci",
+    "completed_few": "{{count}} agenci zakończyli pracę"
+  },
+  "ownerOrbitTest": {
+    "shortcuts": {
+      "valuation": "Oszacuj wartość nieruchomości",
+      "presentation": "Wygeneruj prezentację",
+      "data": "Zarządzaj danymi",
+      "questions": "Pytania i odpowiedzi",
+      "valuationPrompt": "Pomóż mi oszacować wartość rynkową mojej nieruchomości. Jakich danych potrzebujesz?",
+      "presentationPrompt": "Pomóż mi przygotować prezentację mojej nieruchomości. Jakich materiałów potrzebujesz?"
+    },
+    "continue": "Dalej",
+    "assistantGreeting": "Cześć, jestem SYB!",
+    "nav": "Agent AI",
+    "title": "Każdy dom",
+    "accent": "ma swoją historię",
+    "pause": "Wstrzymaj animację",
+    "resume": "Wznów animację"
+  },
+  "ownerValuation": {
+    "recommendedPrice": "Sugerowana cena",
+    "searchingListings": "Wyszukiwanie podobnych ogłoszeń",
+    "preview": {
+      "title": "Co dziś zrobimy?",
+      "apartment": "Wyceń mieszkanie",
+      "house": "Wyceń dom",
+      "compare": "Znajdź podobne nieruchomości",
+      "suggestions": "Podpowiedzi do wyceny",
+      "voice": "Wprowadzanie głosowe"
+    },
+    "nav": "Wycena nieruchomości",
+    "title": "Ile jest warta Twoja nieruchomość?",
+    "agent": "Agent AI do wyceny",
+    "intro": "Opisz swoją nieruchomość. Zespół agentów wyszuka porównywalne oferty, przeanalizuje okolicę i oszacuje przedział cenowy.",
+    "chatTitle": "Czat z agentem",
+    "newChat": "Nowy czat",
+    "welcome": "Dzień dobry! Opowiedz, co chcesz sprzedać. Podaj miasto, dzielnicę, rodzaj nieruchomości i metraż. Jeśli wiesz, dodaj informacje o stanie, piętrze, windzie, tarasie i parkingu.",
+    "you": "Ty",
+    "working": "Zespół wyszukuje i sprawdza porównywalne oferty. Może to potrwać kilka minut.",
+    "cancelled": "Wyszukiwanie zatrzymane.",
+    "retry": "Ponów zapytanie",
+    "signIn": "Zaloguj się jako sprzedawca",
+    "stop": "Zatrzymaj wyszukiwanie",
+    "send": "Wyślij wiadomość",
+    "inputLabel": "Opis nieruchomości lub dodatkowe informacje",
+    "placeholder": "Opisz nieruchomość lub dodaj szczegóły…",
+    "inputHint": "Do wyszukiwania wystarczy dzielnica. Nie trzeba podawać dokładnego adresu ani danych osobowych.",
+    "examples": {
+      "apartment": "Przykładowe mieszkanie",
+      "house": "Przykładowy dom",
+      "apartmentText": "Mieszkanie w dzielnicy Ruzafa, Walencja, Hiszpania. 82 m², dwie sypialnie, trzecie piętro z windą. Dobry stan, balkon, bez miejsca parkingowego.",
+      "houseText": "Dom w La Cañada, Paterna, Hiszpania. 155 m², trzy sypialnie, działka o powierzchni 480 m². Po remoncie, z ogrodem i garażem, bez basenu."
+    },
+    "methodTitle": "Jak przebiega wycena",
+    "method": {
+      "search": "Szukamy podobnych ofert",
+      "searchDetail": "Agenci wyszukują nieruchomości na sprzedaż i zbierają informacje o okolicy.",
+      "compare": "Porównujemy z Twoją nieruchomością",
+      "compareDetail": "Sprawdzamy lokalizację, metraż, stan i wyposażenie.",
+      "estimate": "Wyjaśniamy cenę",
+      "estimateDetail": "Podajemy przedział cenowy i wyjaśniamy, które różnice mają wpływ na cenę."
+    },
+    "estimateTitle": "Cena orientacyjna",
+    "estimateRange": "Przedział: {{low}} – {{high}}",
+    "estimateNote": "Wstępna wycena na podstawie cen ofertowych. Ostateczna cena sprzedaży może być inna.",
+    "pricePerArea": "Cena za m²",
+    "confidenceLabel": "Poziom pewności",
+    "confidence": {
+      "low": "Niski",
+      "medium": "Średni",
+      "high": "Wysoki"
+    },
+    "areaValue": "{{area}} m²",
+    "comparablesTitle": "Porównywalne nieruchomości",
+    "comparablesIntro": "Otwórz kartę, aby zobaczyć oryginalne ogłoszenie na stronie źródłowej.",
+    "adjustmentsTitle": "Co wpływa na cenę",
+    "sourcesTitle": "Źródła",
+    "openOriginal": "Otwórz oryginalne ogłoszenie w nowej karcie",
+    "error": {
+      "auth": "Zaloguj się na konto sprzedawcy w tej karcie, aby kontynuować z tym opisem.",
+      "forbidden": "Wycena jest dostępna na koncie sprzedawcy. Przełącz się na to konto i spróbuj ponownie.",
+      "rateLimit": "Osiągnięto limit zapytań. Spróbuj ponownie za chwilę.",
+      "configuration": "Usługa wyceny jest teraz niedostępna. Spróbuj ponownie później.",
+      "input": "Sprawdź opis nieruchomości i wyślij go ponownie.",
+      "unavailable": "Agent nie mógł odpowiedzieć. Ponów zapytanie."
+    },
+    "properties": {
+      "choose": "Wybierz moją nieruchomość",
+      "loading": "Wczytywanie Twoich nieruchomości…",
+      "empty": "Na Twoim koncie nie ma jeszcze nieruchomości mieszkalnych do wyceny.",
+      "more": "Pokaż więcej",
+      "remove": "Usuń",
+      "placeholder": "Dodaj szczegóły, na przykład dzielnicę lub stan nieruchomości.",
+      "request": "Wyceń wybraną nieruchomość.",
+      "unavailable": "Ta nieruchomość nie jest już dostępna do wyceny."
+    },
+    "voice": {
+      "start": "Dyktuj",
+      "stop": "Zakończ dyktowanie",
+      "error": "Dyktowanie jest niedostępne. Możesz wpisać wiadomość."
+    },
+    "noEstimate": "Zbyt mało zweryfikowanych, porównywalnych ogłoszeń, by podać wiarygodny przedział cenowy."
+  },
   "ownerPlugins": {
     "mcpPromo": {
       "title": "Twój panel sprzedawcy w AI dzięki <accent>MCP</accent>",

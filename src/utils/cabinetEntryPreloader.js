@@ -1,4 +1,5 @@
 import { resolveSellerMcpAfterLogin } from './ownerMcpConsent.js'
+import { resolveOwnerValuationAfterLogin } from './ownerValuationResume.js'
 
 export const CABINET_ENTRY_PENDING_KEY = 'syb_cabinet_entry_pending'
 export const CABINET_ENTRY_SHOWN_KEY = 'syb_cabinet_entry_shown_at'
@@ -123,7 +124,8 @@ export function claimCabinetEntry(storage = defaultStorage(), now = Date.now()) 
 }
 
 export function openCabinetAfterAuth(navigate, path, { replace = false, hard = false, storage, now } = {}) {
-  const target = resolveSellerMcpAfterLogin(String(path || '/profile'))
+  const next = resolveSellerMcpAfterLogin(String(path || '/profile'))
+  const target = resolveOwnerValuationAfterLogin(next)
   if (isUserCabinetPath(target)) {
     markCabinetEntry(storage, { defer: Boolean(hard), now })
   }

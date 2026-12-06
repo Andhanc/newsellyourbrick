@@ -1,5 +1,6 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Constants from 'expo-constants'
+import { fetch as streamFetch } from 'expo/fetch'
 import { StatusBar } from 'expo-status-bar'
 import { openAuthSessionAsync } from 'expo-web-browser'
 import { useClerk } from '@clerk/expo'
@@ -11,11 +12,14 @@ import PublicPage, {
   type SellerCalendarInput,
   type SellerMcpAction,
   type SellerMcpProvider,
+  type SellerValuationInput,
+  type SellerValuationProgress,
 } from './public-page-v4.dom'
 import { getApiBaseUrl } from '../api/client'
 import { secureStorage } from '../platform/storage'
 import { useAuth } from '../auth/session'
 import { scheduleFirstFavoriteNotification } from '../notifications/push'
+import { readSellerProgressResponse } from '../legacy/utils/readSellerProgressResponse'
 
 type PublicPageScreenProps = {
   initialPath: string
@@ -59,7 +63,61 @@ export function PublicPageScreen({ initialPath }: PublicPageScreenProps) {
   const { user, loading, logout, adoptSession } = useAuth()
   const { signOut: clerkSignOut } = useClerk()
   const [domReady, setDomReady] = useState(false)
+  const [sellerValuationProgress, setSellerValuationProgress] = useState<SellerValuationProgress | null>(null)
+  const valuationRequests = useRef(new Map<string, AbortController>())
   const nativeAppVersion = Constants.expoConfig?.version || '0.0.0'
+
+  useEffect(() => {
+    const requests = valuationRequests.current
+    return () => {
+      for (const controller of requests.values()) controller.abort()
+      requests.clear()
+    }
+  }, [user?.id])
+
+  const handleSellerValuation = useCallback(async (requestId: string, input: SellerValuationInput) => {
+    const requests = valuationRequests.current
+    if (requests.has(requestId)) return { success: false, code: 'valuation_rate_limited' }
+    const controller = new AbortController()
+    requests.set(requestId, controller)
+    const timeout = setTimeout(() => controller.abort(), 155_000)
+    try {
+      const token = await secureStorage.getItem('authToken')
+      if (!token) return { success: false, code: 'valuation_auth_required' }
+      const listingPage = 'operation' in input ? `/properties?offset=${input.offset}` : ''
+      const response = await streamFetch(`${getApiBaseUrl()}/seller/valuation${listingPage}`, {
+        method: listingPage ? 'GET' : 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+          Accept: listingPage ? 'application/json' : 'application/x-ndjson',
+        },
+        body: listingPage ? undefined : JSON.stringify(input),
+        signal: controller.signal,
+      })
+      if (response.ok && response.headers.get('content-type')?.includes('application/x-ndjson')) {
+        return await readSellerProgressResponse(response, {
+          unavailableCode: 'valuation_unavailable',
+          isAnswer: (answer: Record<string, unknown> | null) => typeof answer?.message === 'string',
+          onProgress: (progress: Record<string, unknown>) => {
+            if (!controller.signal.aborted) setSellerValuationProgress({ requestId, progress })
+          },
+        })
+      }
+      return await response.json()
+    } catch (error) {
+      const code = error && typeof error === 'object' && 'code' in error ? error.code : null
+      return { success: false, code: typeof code === 'string' && code.startsWith('valuation_') ? code : 'valuation_unavailable' }
+    } finally {
+      clearTimeout(timeout)
+      requests.delete(requestId)
+    }
+  }, [])
+
+  const handleCancelSellerValuation = useCallback(async (requestId: string) => {
+    valuationRequests.current.get(requestId)?.abort()
+  }, [])
+
   const handleOpenSellerPluginLink = useCallback(async (url: string) => {
     const target = new URL(url)
     if (['https:', 'http:'].includes(target.protocol) && !target.username && !target.password) {
@@ -213,6 +271,9 @@ export function PublicPageScreen({ initialPath }: PublicPageScreenProps) {
         onFirstFavoriteNotification={handleFirstFavoriteNotification}
         onSellerCalendar={handleSellerCalendar}
         onSellerMcp={handleSellerMcp}
+        onSellerValuation={handleSellerValuation}
+        sellerValuationProgress={sellerValuationProgress}
+        onCancelSellerValuation={handleCancelSellerValuation}
         onOpenSellerPluginLink={Platform.OS === 'web' ? undefined : handleOpenSellerPluginLink}
         onReady={handleDomReady}
         nativeAppVersion={nativeAppVersion}

@@ -1,0 +1,232 @@
+.syb-valuation-price {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  width: fit-content;
+  margin: 0 0 12px;
+  color: #e3fffa;
+  white-space: normal;
+}
+
+.syb-valuation-price > span {
+  color: #bbf6ea;
+  font-size: 13px;
+  font-weight: 640;
+}
+
+.syb-valuation-price > strong {
+  color: #bfffee;
+  font-size: clamp(34px, 10vw, 52px);
+  font-weight: 730;
+  line-height: 1;
+  letter-spacing: -.06em;
+  text-shadow: 0 0 25px #94ffdc40;
+}
+
+.syb-valuation-price > small { color: #daefed; font-size: 12px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .syb-valuation-price > strong {
+      background-image: linear-gradient(108deg, #bfffee 41%, #ecfff9 48%, #fff 52%, #bfffee 60%);
+      background-size: 260% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: syb-valuation-price-shine 5.5s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes syb-valuation-price-shine {
+  0%, 8% { background-position: 100% 50%; }
+  53%, 100% { background-position: 0% 50%; }
+}
+
+@media (forced-colors: active) {
+  .syb-valuation-price > strong {
+    background: none;
+    color: CanvasText;
+    animation: none;
+  }
+}
+
+.syb-valuation-sources {
+  margin-top: 9px;
+  color: #d2f2eb;
+  font-size: 12px;
+  white-space: normal;
+}
+
+.syb-valuation-sources summary { cursor: pointer; }
+.syb-valuation-sources ul { margin: 5px 0 0; padding-inline-start: 17px; }
+.syb-valuation-sources a { color: inherit; text-underline-offset: 3px; }
+
+.syb-valuation-stage {
+  z-index: 2;
+  position: relative;
+  flex: none;
+  min-width: 0;
+  margin-block-end: 7px;
+}
+
+.syb-valuation-loading {
+  flex: none;
+  min-width: 0;
+  margin-block: auto;
+  padding-block: 18px 8px;
+  animation: owner-assistant-rise 420ms cubic-bezier(.2,.7,.22,1) both;
+}
+
+.syb-valuation-rail {
+  display: flex;
+  gap: var(--syb-card-gap);
+  min-width: 0;
+  padding: 5px 4px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
+}
+
+.syb-valuation-rail::-webkit-scrollbar { display: none; }
+
+.syb-valuation-rail--skeleton {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 152px));
+  justify-content: center;
+  overflow: hidden;
+}
+
+.syb-valuation-listing {
+  box-sizing: border-box;
+  position: relative;
+  height: var(--syb-card-height);
+  overflow: hidden;
+  border: 1px solid rgb(228 255 251 / 42%);
+  border-radius: var(--syb-card-radius);
+  box-shadow: 0 7px 17px rgb(2 42 48 / 19%);
+}
+
+.syb-valuation-skeleton {
+  height: var(--syb-card-height);
+  border-radius: var(--syb-card-radius);
+  background: linear-gradient(112deg, #bbbfc7 24%, #d8dbe0 43%, #f3f4f6 51%, #d8dbe0 61%, #bbbfc7 78%);
+  background-size: 260% 100%;
+  animation: syb-valuation-card-shimmer 2.25s ease-in-out infinite;
+}
+
+.syb-valuation-skeleton:nth-child(2) { animation-delay: 125ms; }
+.syb-valuation-skeleton:nth-child(3) { animation-delay: 250ms; }
+
+.syb-valuation-tasks {
+  display: grid;
+  justify-items: center;
+  min-height: 82px;
+  margin-top: 8px;
+  color: #effffb;
+  text-shadow: 0 1px 9px #03343d;
+}
+
+.syb-valuation-tasks__status { margin: 0 0 6px; font-size: 13px; font-weight: 660; }
+
+.syb-valuation-tasks__list {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 6px;
+  min-width: min(246px, 95%);
+  min-height: 43px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.syb-valuation-tasks__list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.3;
+  animation: owner-assistant-rise 270ms ease-out both;
+}
+
+.syb-valuation-tasks__list svg { flex: none; color: #a4fbe4; }
+.syb-valuation-tasks__list span {
+  background: linear-gradient(110deg, #f5fffe 30%, #84f5d8 50%, #f5fffe 72%);
+  background-size: 230% 100%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: seller-team-shimmer 2.3s ease-in-out infinite;
+}
+
+.syb-valuation-listing {
+  display: grid;
+  flex: 0 0 var(--syb-card-width);
+  min-width: 0;
+  place-items: center;
+  color: #f4fffb;
+  background: #28616b;
+  text-decoration: none;
+  scroll-snap-align: start;
+}
+
+.syb-valuation-listing::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #041e27bd, transparent 70%);
+  pointer-events: none;
+  content: '';
+}
+
+.syb-valuation-listing > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.syb-valuation-listing__placeholder { color: #afefe5; }
+
+.syb-valuation-listing__price {
+  position: absolute;
+  z-index: 1;
+  inset: auto auto 8px 8px;
+  max-width: calc(100% - 16px);
+  padding: 5px 8px;
+  border: 1px solid #e1e9e8;
+  border-radius: 999px;
+  background: #fff;
+  color: #123e45;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.syb-valuation-listing:focus-visible { outline-offset: -4px; }
+
+@media (max-height: 450px) {
+  .syb-valuation-loading { padding-block-start: 8px; }
+  .syb-valuation-skeleton { height: min(var(--syb-card-height), 24dvh); }
+  .syb-valuation-tasks { min-height: 62px; margin-top: 3px; }
+}
+
+@keyframes syb-valuation-card-shimmer {
+  from { background-position: 100% 50%; }
+  to { background-position: -100% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .syb-valuation-loading,
+  .syb-valuation-skeleton,
+  .syb-valuation-tasks__list li,
+  .syb-valuation-tasks__list span {
+    animation: none;
+  }
+
+  .syb-valuation-tasks__list span { background: none; -webkit-text-fill-color: currentColor; }
+}

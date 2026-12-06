@@ -1,4 +1,151 @@
 {
+  "ownerAssistantTeam": {
+    "phase": {
+      "planning": "Planificación de la solicitud",
+      "working": "Equipo en marcha",
+      "drafting": "Redactando la respuesta",
+      "reviewing": "Revisando la respuesta",
+      "revising": "Ajustando la respuesta",
+      "finished": "Respuesta revisada",
+      "failed": "Trabajo del equipo interrumpido"
+    },
+    "task": {
+      "plan": "Planifica el trabajo",
+      "platform": "Consulta la guía de la plataforma",
+      "catalog": "Busca en el catálogo público",
+      "materials": "Revisa los archivos adjuntos",
+      "request": "Analiza la solicitud",
+      "draft": "Escribe el borrador",
+      "revise": "Aplica las observaciones",
+      "review": "Comprueba los datos y la cobertura",
+      "localListings": "Busca anuncios en el barrio",
+      "nearbyListings": "Busca en otros portales inmobiliarios",
+      "neighborhood": "Investiga el transporte y los servicios de la zona",
+      "livePages": "Abre y comprueba los anuncios originales"
+    },
+    "status": {
+      "waiting": "En cola",
+      "running": "En curso",
+      "done": "Listo",
+      "failed": "Interrumpido"
+    },
+    "active_one": "{{count}} agente activo",
+    "active_other": "{{count}} agentes activos",
+    "completed_one": "{{count}} agente ha terminado",
+    "completed_other": "{{count}} agentes han terminado",
+    "errors": {
+      "auth": "Inicia sesión en tu cuenta de vendedor para usar el equipo de IA.",
+      "forbidden": "El equipo de IA está disponible desde una cuenta de vendedor.",
+      "rate": "El equipo está ocupado o ha alcanzado el límite de solicitudes. Vuelve a intentarlo en unos minutos.",
+      "review": "El borrador no pasó la revisión. Prueba a reformular la solicitud.",
+      "unavailable": "El equipo de IA no está disponible en este momento. Vuelve a intentarlo más tarde."
+    },
+    "active_few": "{{count}} agentes activos",
+    "active_many": "{{count}} agentes activos",
+    "completed_few": "{{count}} agentes han terminado",
+    "completed_many": "{{count}} agentes han terminado"
+  },
+  "ownerOrbitTest": {
+    "shortcuts": {
+      "valuation": "Estimar el valor del inmueble",
+      "presentation": "Generar una presentación",
+      "data": "Gestionar datos",
+      "questions": "Preguntas y respuestas",
+      "valuationPrompt": "Ayúdame a estimar el valor de mercado de mi inmueble. ¿Qué datos necesitas?",
+      "presentationPrompt": "Ayúdame a preparar una presentación de mi inmueble. ¿Qué materiales necesitas?"
+    },
+    "continue": "Continuar",
+    "assistantGreeting": "¡Hola, soy SYB!",
+    "nav": "Agente de IA",
+    "title": "Cada hogar",
+    "accent": "tiene su historia",
+    "pause": "Pausar la animación",
+    "resume": "Reanudar la animación"
+  },
+  "ownerValuation": {
+    "recommendedPrice": "Precio recomendado",
+    "searchingListings": "Buscando anuncios comparables",
+    "preview": {
+      "title": "¿Qué hacemos hoy?",
+      "apartment": "Valorar un piso",
+      "house": "Valorar una casa",
+      "compare": "Buscar inmuebles similares",
+      "suggestions": "Ideas para la valoración",
+      "voice": "Entrada de voz"
+    },
+    "nav": "Valoración de inmuebles",
+    "title": "¿Cuánto vale tu inmueble?",
+    "agent": "Agente de valoración con IA",
+    "intro": "Describe tu inmueble. Un equipo de agentes encuentra anuncios comparables, analiza el barrio y estima un rango de precios.",
+    "chatTitle": "Chat con el agente",
+    "newChat": "Nuevo chat",
+    "welcome": "¡Hola! Cuéntame qué quieres vender. Indica la ciudad, el barrio, el tipo de inmueble y la superficie. Si lo sabes, añade el estado, la planta y si dispone de ascensor, terraza o aparcamiento.",
+    "you": "Tú",
+    "working": "El equipo está buscando y comprobando anuncios comparables. Esto puede llevar unos minutos.",
+    "cancelled": "Búsqueda detenida.",
+    "retry": "Reintentar la solicitud",
+    "signIn": "Iniciar sesión como vendedor",
+    "stop": "Detener la búsqueda",
+    "send": "Enviar mensaje",
+    "inputLabel": "Descripción del inmueble o información adicional",
+    "placeholder": "Describe el inmueble o añade algún detalle…",
+    "inputHint": "Con el barrio basta para buscar. No hace falta indicar la dirección exacta ni datos personales.",
+    "examples": {
+      "apartment": "Ejemplo de piso",
+      "house": "Ejemplo de casa",
+      "apartmentText": "Piso en Russafa, Valencia, España. 82 m², dos dormitorios, tercera planta con ascensor. En buen estado, con balcón y sin plaza de aparcamiento.",
+      "houseText": "Casa en La Cañada, Paterna, España. 155 m², tres dormitorios y parcela de 480 m². Reformada, con jardín y garaje, sin piscina."
+    },
+    "methodTitle": "Cómo hacemos la valoración",
+    "method": {
+      "search": "Buscamos anuncios comparables",
+      "searchDetail": "Los agentes buscan inmuebles en venta e investigan el barrio.",
+      "compare": "Comparamos con tu inmueble",
+      "compareDetail": "Revisamos la ubicación, la superficie, el estado y el equipamiento.",
+      "estimate": "Explicamos el precio",
+      "estimateDetail": "Mostramos un rango y explicamos qué diferencias afectan al precio."
+    },
+    "estimateTitle": "Precio orientativo",
+    "estimateRange": "Rango: {{low}} – {{high}}",
+    "estimateNote": "Estimación preliminar basada en los precios de los anuncios. El precio final de venta puede variar.",
+    "pricePerArea": "Precio por m²",
+    "confidenceLabel": "Confianza",
+    "confidence": {
+      "low": "Baja",
+      "medium": "Media",
+      "high": "Alta"
+    },
+    "areaValue": "{{area}} m²",
+    "comparablesTitle": "Inmuebles comparables",
+    "comparablesIntro": "Abre una tarjeta para ver el anuncio original en el sitio de la fuente.",
+    "adjustmentsTitle": "Qué influye en el precio",
+    "sourcesTitle": "Fuentes",
+    "openOriginal": "Abrir el anuncio original en una nueva pestaña",
+    "error": {
+      "auth": "Inicia sesión con tu cuenta de vendedor en esta pestaña para continuar con esta descripción.",
+      "forbidden": "Las valoraciones están disponibles desde la cuenta de vendedor. Cambia a esa cuenta y vuelve a intentarlo.",
+      "rateLimit": "Has alcanzado el límite de solicitudes. Inténtalo de nuevo en unos minutos.",
+      "configuration": "El servicio de valoración no está disponible ahora. Inténtalo más tarde.",
+      "input": "Revisa la descripción de tu inmueble y vuelve a enviarla.",
+      "unavailable": "El agente no ha podido responder. Vuelve a intentarlo."
+    },
+    "properties": {
+      "choose": "Elegir mi inmueble",
+      "loading": "Cargando tus inmuebles…",
+      "empty": "Aún no hay viviendas en tu cuenta para valorar.",
+      "more": "Ver más",
+      "remove": "Quitar",
+      "placeholder": "Añade datos como el barrio o el estado de la vivienda.",
+      "request": "Valora el inmueble seleccionado.",
+      "unavailable": "Este inmueble ya no está disponible para la valoración."
+    },
+    "voice": {
+      "start": "Dictar",
+      "stop": "Detener el dictado",
+      "error": "El dictado no está disponible. Puedes escribir tu mensaje."
+    },
+    "noEstimate": "Hay muy pocos anuncios comparables verificados para dar un rango de precios fiable."
+  },
   "ownerPlugins": {
     "mcpPromo": {
       "title": "Tu cuenta de vendedor en la IA con <accent>MCP</accent>",

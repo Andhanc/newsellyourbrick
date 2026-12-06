@@ -3,7 +3,7 @@ import { OwnerTestNavigationProvider, useOwnerTestNav } from '../context/OwnerTe
 import OwnerTestCabinetChrome from '../components/OwnerTestCabinetChrome'
 import OwnerCabinetWelcomeHost from '../components/OwnerCabinetWelcomeHost'
 import OwnerTestCabinetPageFallback from '../components/OwnerTestCabinetPageFallback'
-import { OWNER_VIEWS, VIEW_PAGE_ACTIVE } from '../utils/ownerTestNav'
+import { isTabbarView, OWNER_VIEWS, VIEW_PAGE_ACTIVE } from '../utils/ownerTestNav'
 import { lazyWithRetry } from '../utils/lazyWithRetry'
 import SellerPurchasedPropertyArrivalDrawer from '../components/SellerPurchasedPropertyArrivalDrawer'
 import RoleSwitchArrival, { useRoleSwitchArrival } from '../components/RoleSwitchArrival'
@@ -11,6 +11,8 @@ import RoleSwitchArrival, { useRoleSwitchArrival } from '../components/RoleSwitc
 const MainOwnerTestPage = lazyWithRetry(() => import('./MainOwnerTestPage'))
 const OwnerPropertiesTestPage = lazyWithRetry(() => import('./OwnerPropertiesTestPage'))
 const OwnerPluginsPage = lazyWithRetry(() => import('./OwnerPluginsPage'))
+const OwnerOrbitTestPage = lazyWithRetry(() => import('./OwnerOrbitTestPage'))
+const OwnerAssistantTestPage = lazyWithRetry(() => import('./OwnerAssistantTestPage'))
 const OwnerPropertyAnalyticsTestPage = lazyWithRetry(() => import('./OwnerPropertyAnalyticsTestPage'))
 const OwnerTestDrivePage = lazyWithRetry(() => import('./OwnerTestDrivePage'))
 const OwnerSubscriptionsTestPage = lazyWithRetry(() => import('./OwnerSubscriptionsTestPage'))
@@ -32,6 +34,12 @@ function OwnerTestViewRouter() {
       return <OwnerPropertiesTestPage />
     case OWNER_VIEWS.PLUGINS:
       return <OwnerPluginsPage />
+    case OWNER_VIEWS.TEST:
+      return <OwnerOrbitTestPage />
+    case OWNER_VIEWS.TEST_ASSISTANT:
+      return <OwnerAssistantTestPage />
+    case OWNER_VIEWS.VALUATION:
+      return <OwnerAssistantTestPage key="valuation" initialValuation />
     case OWNER_VIEWS.PROPERTY_ANALYTICS:
       return <OwnerPropertyAnalyticsTestPage />
     case OWNER_VIEWS.TEST_DRIVE:
@@ -59,7 +67,7 @@ function OwnerTestPageContent() {
     </Suspense>
   )
 
-  if (view === OWNER_VIEWS.ADD_PROPERTY) {
+  if (!isTabbarView(view)) {
     return (
       <OwnerCabinetWelcomeHost>
         {viewTree}

@@ -1,4 +1,151 @@
 {
+  "ownerAssistantTeam": {
+    "phase": {
+      "planning": "Planerar arbetet",
+      "working": "Teamet arbetar",
+      "drafting": "Skriver svaret",
+      "reviewing": "Granskar svaret",
+      "revising": "Förbättrar svaret",
+      "finished": "Svaret är granskat",
+      "failed": "Teamets arbete avbröts"
+    },
+    "task": {
+      "plan": "Planerar uppgiften",
+      "platform": "Kontrollerar plattformens vägledning",
+      "catalog": "Söker i den öppna katalogen",
+      "materials": "Granskar bilagorna",
+      "request": "Analyserar frågan",
+      "draft": "Skriver utkastet",
+      "revise": "Bearbetar granskarens synpunkter",
+      "review": "Kontrollerar fakta och täckning",
+      "localListings": "Söker annonser i stadsdelen",
+      "nearbyListings": "Söker på andra bostadssajter",
+      "neighborhood": "Undersöker kollektivtrafik och närservice",
+      "livePages": "Öppnar och kontrollerar originalannonserna"
+    },
+    "status": {
+      "waiting": "I kö",
+      "running": "Pågår",
+      "done": "Klar",
+      "failed": "Avbruten"
+    },
+    "active_one": "{{count}} aktiv agent",
+    "active_other": "{{count}} aktiva agenter",
+    "completed_one": "{{count}} agent är klar",
+    "completed_other": "{{count}} agenter är klara",
+    "errors": {
+      "auth": "Logga in på ditt säljarkonto för att använda AI-teamet.",
+      "forbidden": "AI-teamet är tillgängligt från ett säljarkonto.",
+      "rate": "Teamet är upptaget eller har nått gränsen för antalet frågor. Försök igen om några minuter.",
+      "review": "Utkastet klarade inte granskningen. Försök formulera om frågan.",
+      "unavailable": "AI-teamet är inte tillgängligt just nu. Försök igen senare."
+    },
+    "active_few": "{{count}} aktiva agenter",
+    "active_many": "{{count}} aktiva agenter",
+    "completed_few": "{{count}} agenter är klara",
+    "completed_many": "{{count}} agenter är klara"
+  },
+  "ownerOrbitTest": {
+    "shortcuts": {
+      "valuation": "Uppskatta bostadens värde",
+      "presentation": "Skapa en presentation",
+      "data": "Hantera mina uppgifter",
+      "questions": "Frågor och svar",
+      "valuationPrompt": "Hjälp mig att uppskatta marknadsvärdet på min bostad. Vilka uppgifter behöver du?",
+      "presentationPrompt": "Hjälp mig att förbereda en presentation av min bostad. Vilket material behöver du?"
+    },
+    "continue": "Fortsätt",
+    "assistantGreeting": "Hej, jag är SYB!",
+    "nav": "AI-agent",
+    "title": "Varje hem",
+    "accent": "har sin historia",
+    "pause": "Pausa animationen",
+    "resume": "Återuppta animationen"
+  },
+  "ownerValuation": {
+    "recommendedPrice": "Rekommenderat pris",
+    "searchingListings": "Söker efter jämförbara annonser",
+    "preview": {
+      "title": "Vad ska vi göra i dag?",
+      "apartment": "Värdera en lägenhet",
+      "house": "Värdera ett hus",
+      "compare": "Hitta liknande bostäder",
+      "suggestions": "Förslag för värdering",
+      "voice": "Röstinmatning"
+    },
+    "nav": "Bostadsvärdering",
+    "title": "Vad är din bostad värd?",
+    "agent": "AI-agent för bostadsvärdering",
+    "intro": "Beskriv din bostad. Ett team av agenter hittar jämförbara annonser, undersöker området och uppskattar ett prisintervall.",
+    "chatTitle": "Chatta med agenten",
+    "newChat": "Ny chatt",
+    "welcome": "Hej! Berätta vad du säljer. Ange stad, stadsdel, bostadstyp och yta. Lägg gärna till skick, våningsplan och om det finns hiss, terrass eller parkering.",
+    "you": "Du",
+    "working": "Teamet söker efter och granskar jämförbara annonser. Det kan ta några minuter.",
+    "cancelled": "Sökningen har stoppats.",
+    "retry": "Försök igen",
+    "signIn": "Logga in som säljare",
+    "stop": "Stoppa sökningen",
+    "send": "Skicka meddelande",
+    "inputLabel": "Beskrivning av bostaden eller komplettering",
+    "placeholder": "Beskriv bostaden eller lägg till en uppgift…",
+    "inputHint": "Stadsdelen räcker för sökningen. Du behöver inte ange exakt adress eller personuppgifter.",
+    "examples": {
+      "apartment": "Exempel på lägenhet",
+      "house": "Exempel på hus",
+      "apartmentText": "Lägenhet i Ruzafa, Valencia, Spanien. 82 m², två sovrum, tredje våningen med hiss. I gott skick, med balkong och utan parkering.",
+      "houseText": "Hus i La Cañada, Paterna, Spanien. 155 m², tre sovrum och en tomt på 480 m². Renoverat, med trädgård och garage, utan pool."
+    },
+    "methodTitle": "Så fungerar värderingen",
+    "method": {
+      "search": "Hittar jämförbara annonser",
+      "searchDetail": "Agenterna söker efter bostäder till salu och undersöker området.",
+      "compare": "Jämför med din bostad",
+      "compareDetail": "Vi kontrollerar läge, yta, skick och utrustning.",
+      "estimate": "Förklarar priset",
+      "estimateDetail": "Vi visar ett prisintervall och förklarar vilka skillnader som påverkar priset."
+    },
+    "estimateTitle": "Uppskattat pris",
+    "estimateRange": "Intervall: {{low}} – {{high}}",
+    "estimateNote": "Preliminär uppskattning utifrån annonserade priser. Slutpriset kan bli ett annat.",
+    "pricePerArea": "Pris per m²",
+    "confidenceLabel": "Bedömd säkerhet",
+    "confidence": {
+      "low": "Låg",
+      "medium": "Medelhög",
+      "high": "Hög"
+    },
+    "areaValue": "{{area}} m²",
+    "comparablesTitle": "Jämförbara bostäder",
+    "comparablesIntro": "Öppna ett kort för att se originalannonsen på källans webbplats.",
+    "adjustmentsTitle": "Vad som påverkar priset",
+    "sourcesTitle": "Källor",
+    "openOriginal": "Öppna originalannonsen i en ny flik",
+    "error": {
+      "auth": "Logga in på ditt säljarkonto i den här fliken för att fortsätta med den här beskrivningen.",
+      "forbidden": "Värderingar är tillgängliga på säljarkontot. Växla till ditt säljarkonto och försök igen.",
+      "rateLimit": "Du har nått gränsen för antal förfrågningar. Försök igen om en stund.",
+      "configuration": "Värderingstjänsten är för närvarande otillgänglig. Försök igen senare.",
+      "input": "Kontrollera bostadsbeskrivningen och skicka in den igen.",
+      "unavailable": "Agenten kunde inte svara. Försök igen."
+    },
+    "properties": {
+      "choose": "Välj min bostad",
+      "loading": "Läser in dina bostäder…",
+      "empty": "Det finns ännu inga bostäder att värdera på ditt konto.",
+      "more": "Visa fler",
+      "remove": "Ta bort",
+      "placeholder": "Lägg till detaljer som stadsdel eller bostadens skick.",
+      "request": "Värdera den valda bostaden.",
+      "unavailable": "Den här bostaden kan inte längre värderas."
+    },
+    "voice": {
+      "start": "Diktera",
+      "stop": "Avsluta diktering",
+      "error": "Diktering är inte tillgänglig. Du kan skriva ditt meddelande."
+    },
+    "noEstimate": "Det finns för få verifierade jämförbara annonser för ett tillförlitligt prisintervall."
+  },
   "ownerPlugins": {
     "mcpPromo": {
       "title": "Ditt säljarkonto i AI med <accent>MCP</accent>",

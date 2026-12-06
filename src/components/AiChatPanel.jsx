@@ -88,6 +88,15 @@ function formatFileSize(size) {
 export default function AiChatPanel({
   chat,
   inDrawer = false,
+  showHeader = true,
+  welcomeContent = null,
+  welcomeActions = null,
+  composerInputRef,
+  renderTeamProgress,
+  renderMessageLead,
+  renderMessageExtras,
+  pendingContent,
+  beforeComposer,
   onClose,
   recommendationProperties = [],
   resolveRecommendationProperty,
@@ -101,6 +110,9 @@ export default function AiChatPanel({
   const catalog = chat.catalogProperties || recommendationProperties || []
   const titleId = inDrawer ? 'ai-chat-drawer-title' : 'ai-chat-dock-title'
   const hasStarted = chat.chatMessages.some((message) => message.sender === 'user')
+  const visibleMessages = welcomeContent == null
+    ? chat.chatMessages
+    : chat.chatMessages.filter((message) => !message.isIntro)
   const currentLocale = i18n.resolvedLanguage || i18n.language || 'ru'
 
   const findRecommendation = (recId) => {
@@ -232,9 +244,9 @@ export default function AiChatPanel({
           : 'chat-widget--manager-dock chat-widget--ai-dock'
       }${hasStarted ? ' chat-widget--started' : ' chat-widget--welcome'}`}
       role={inDrawer ? undefined : 'dialog'}
-      aria-labelledby={inDrawer ? undefined : titleId}
+      aria-labelledby={inDrawer || !showHeader ? undefined : titleId}
     >
-      <div className="chat-widget__header">
+      {showHeader && <div className="chat-widget__header">
         <div className="chat-widget__header-info">
           <div className="chat-widget__avatar chat-widget__avatar--ai" aria-hidden>AI</div>
           <div className="chat-widget__header-text">
@@ -272,7 +284,7 @@ export default function AiChatPanel({
             </button>
           ) : null}
         </div>
-      </div>
+      </div>}
 
       {chat.isChatHistoryOpen ? (
         <div className="assistant-chat-history" role="region" aria-label={t('assistantChatHistory')}>
@@ -320,16 +332,19 @@ export default function AiChatPanel({
         ref={chat.chatMessagesRef}
         aria-live="polite"
       >
-        {chat.chatMessages.map((message, idx) => (
+        {visibleMessages.map((message, idx) => (
             <div
               key={message.id}
-              ref={idx === chat.chatMessages.length - 1 ? chat.lastMessageRef : null}
+              ref={idx === visibleMessages.length - 1 ? chat.lastMessageRef : null}
               className={`chat-widget__message ${
                 message.sender === 'user' ? 'chat-widget__message--user' : 'chat-widget__message--bot'
               }${message.navigation?.length || message.actions?.length || message.sources?.length || message.languageSuggestion || message.authPrompt ? ' chat-widget__message--rich' : ''}${message.isIntro ? ' chat-widget__message--intro' : ''}`}
             >
+              {message.teamProgress && renderTeamProgress?.(message.teamProgress, message)}
               <div className="chat-widget__message-content">
+                {renderMessageLead?.(message)}
                 {message.text}
+                {renderMessageExtras?.(message)}
                 {message.attachments?.length ? (
                   <div className="assistant-message-files">
                     {message.attachments.map((file) => (
@@ -464,7 +479,7 @@ export default function AiChatPanel({
               </div>
             </div>
           ))}
-          {chat.isLoadingAI ? (
+          {chat.isLoadingAI && (pendingContent ?? (chat.teamProgress && renderTeamProgress ? renderTeamProgress(chat.teamProgress) : (
             <div className="chat-widget__message chat-widget__message--bot">
               <div className="chat-widget__message-content">
                 <div className="chat-widget__typing" aria-hidden><span /><span /><span /></div>
@@ -473,8 +488,8 @@ export default function AiChatPanel({
                 </div>
               </div>
             </div>
-          ) : null}
-          {!hasStarted ? (
+          )))}
+          {!hasStarted && (welcomeContent ?? (
             <section className="assistant-welcome assistant-welcome--inline" aria-labelledby="assistant-welcome-title">
               <div className="assistant-welcome__intro">
                 <h2 id="assistant-welcome-title">{t('assistantStartTitle')}</h2>
@@ -504,8 +519,11 @@ export default function AiChatPanel({
                 ))}
               </div>
             </section>
-          ) : null}
+          ))}
         </div>
+
+      {!hasStarted && welcomeActions}
+      {beforeComposer}
 
       <form className="chat-widget__input-form" onSubmit={chat.handleChatSubmit}>
         {chat.pendingAttachments.length ? (
@@ -535,7 +553,7 @@ export default function AiChatPanel({
           <button type="button" className="chat-widget__attach" onClick={() => fileInputRef.current?.click()} aria-label={t('assistantAttachFile')} disabled={chat.isLoadingAI || chat.pendingAttachments.length >= 2}>
             <FiPlus aria-hidden />
           </button>
-          <input type="text" className="chat-widget__input" placeholder={chat.isLoadingAI ? t('chatWaitingReply') : t('chatPlaceholder')} value={chat.chatInput} onChange={chat.handleChatInputChange} disabled={chat.isLoadingAI} />
+          <input ref={composerInputRef} type="text" className="chat-widget__input" aria-label={t('chatPlaceholder')} placeholder={chat.isLoadingAI ? t('chatWaitingReply') : t('chatPlaceholder')} value={chat.chatInput} onChange={chat.handleChatInputChange} disabled={chat.isLoadingAI} />
           <button type="submit" className="chat-widget__send" aria-label={t('sendMessage')} disabled={chat.isLoadingAI || (!chat.chatInput.trim() && !chat.pendingAttachments.length)}>
             {chat.isLoadingAI ? <span className="assistant-send-loader" aria-hidden /> : <FiSend size={18} />}
           </button>
@@ -548,7 +566,7 @@ export default function AiChatPanel({
               {t('assistantGuestLimitCta')}
             </button>
           </p>
-        ) : !hasStarted ? (
+        ) : !hasStarted && welcomeContent == null ? (
           <p className="assistant-composer-hint"><FiCheck aria-hidden />{t('assistantComposerHint')}</p>
         ) : chat.guestRepliesRemaining != null && chat.guestRepliesRemaining > 0 && chat.guestRepliesRemaining <= 1 ? (
           <p className="assistant-composer-hint">

@@ -5,7 +5,10 @@ export const OWNER_TEST_STANDALONE_HREF_MAP = {
   home: OWNER_TEST_PATH,
   properties: `${OWNER_TEST_PATH}/properties`,
   plugins: `${OWNER_TEST_PATH}/plugins`,
+  valuation: `${OWNER_TEST_PATH}/valuation`,
   sales: OWNER_TEST_PATH,
+  test: `${OWNER_TEST_PATH}/test`,
+  testAssistant: `${OWNER_TEST_PATH}/test-assistant`,
   testdrive: `${OWNER_TEST_PATH}/test-drive`,
   wallet: `${OWNER_TEST_PATH}/wallet`,
   subscriptions: `${OWNER_TEST_PATH}/subscriptions`,
@@ -15,8 +18,11 @@ export const OWNER_TEST_STANDALONE_HREF_MAP = {
 export const OWNER_VIEWS = {
   HOME: 'home',
   PROPERTIES: 'properties',
+  VALUATION: 'valuation',
   PLUGINS: 'plugins',
   PROPERTY_ANALYTICS: 'property-analytics',
+  TEST: 'test',
+  TEST_ASSISTANT: 'test-assistant',
   TEST_DRIVE: 'test-drive',
   SUBSCRIPTIONS: 'subscriptions',
   SALES: 'sales',
@@ -30,8 +36,11 @@ const VALID_VIEWS = new Set(Object.values(OWNER_VIEWS))
 export const VIEW_PAGE_ACTIVE = {
   [OWNER_VIEWS.HOME]: 'mot-page-active',
   [OWNER_VIEWS.PROPERTIES]: 'op-page-active',
+  [OWNER_VIEWS.VALUATION]: 'owner-valuation-page-active',
   [OWNER_VIEWS.PLUGINS]: 'owner-plugins-page-active',
   [OWNER_VIEWS.PROPERTY_ANALYTICS]: 'opa-page-active',
+  [OWNER_VIEWS.TEST]: 'owner-orbit-page-active',
+  [OWNER_VIEWS.TEST_ASSISTANT]: 'owner-assistant-test-page-active',
   [OWNER_VIEWS.TEST_DRIVE]: 'otd-page-active',
   [OWNER_VIEWS.SUBSCRIPTIONS]: 'ost-page-active',
   [OWNER_VIEWS.SALES]: 'osl-page-active',
@@ -43,23 +52,28 @@ export const VIEW_PAGE_ACTIVE = {
 export const NAV_ID_TO_VIEW = {
   home: OWNER_VIEWS.HOME,
   properties: OWNER_VIEWS.PROPERTIES,
+  valuation: OWNER_VIEWS.VALUATION,
   plugins: OWNER_VIEWS.PLUGINS,
   sales: OWNER_VIEWS.SALES,
   wallet: OWNER_VIEWS.WALLET,
+  test: OWNER_VIEWS.TEST,
   testdrive: OWNER_VIEWS.TEST_DRIVE,
   subscriptions: OWNER_VIEWS.SUBSCRIPTIONS,
   settings: OWNER_VIEWS.PROFILE,
 }
 
 export function isTabbarView(view) {
-  return view !== OWNER_VIEWS.ADD_PROPERTY
+  return view !== OWNER_VIEWS.ADD_PROPERTY && view !== OWNER_VIEWS.TEST_ASSISTANT
 }
 
 const STANDALONE_VIEW_HREF = {
   [OWNER_VIEWS.HOME]: OWNER_TEST_STANDALONE_HREF_MAP.home,
   [OWNER_VIEWS.PROPERTIES]: OWNER_TEST_STANDALONE_HREF_MAP.properties,
+  [OWNER_VIEWS.VALUATION]: OWNER_TEST_STANDALONE_HREF_MAP.valuation,
   [OWNER_VIEWS.PLUGINS]: OWNER_TEST_STANDALONE_HREF_MAP.plugins,
   [OWNER_VIEWS.PROPERTY_ANALYTICS]: OWNER_TEST_STANDALONE_HREF_MAP.properties,
+  [OWNER_VIEWS.TEST]: OWNER_TEST_STANDALONE_HREF_MAP.test,
+  [OWNER_VIEWS.TEST_ASSISTANT]: OWNER_TEST_STANDALONE_HREF_MAP.testAssistant,
   [OWNER_VIEWS.TEST_DRIVE]: OWNER_TEST_STANDALONE_HREF_MAP.testdrive,
   [OWNER_VIEWS.SUBSCRIPTIONS]: OWNER_TEST_STANDALONE_HREF_MAP.subscriptions,
   [OWNER_VIEWS.SALES]: OWNER_TEST_STANDALONE_HREF_MAP.sales,
@@ -225,6 +239,7 @@ export function isTabItemActive(tabId, view, { aiChatOpen = false, menuOpen = fa
       view === OWNER_VIEWS.SUBSCRIPTIONS ||
       view === OWNER_VIEWS.WALLET ||
       view === OWNER_VIEWS.PLUGINS ||
+      view === OWNER_VIEWS.TEST ||
       view === OWNER_VIEWS.TEST_DRIVE
     )
   }
