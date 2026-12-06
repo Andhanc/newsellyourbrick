@@ -1,4 +1,66 @@
 {
+  "ownerPlugins": {
+    "ai": {
+      "title": "AI-assistenter",
+      "description": "Fråga om dina objekt, bud och bokningar i en chatt.",
+      "properties": "Objekt",
+      "bids": "Bud",
+      "bookings": "Bokningar för provboende",
+      "setup": "Så ansluter du",
+      "connectTitle": "Anslut {{name}}",
+      "endpoint": "MCP-serverns adress",
+      "copy": "Kopiera adressen",
+      "copied": "Adressen har kopierats",
+      "copyManually": "Adressen är markerad. Kopiera den manuellt.",
+      "loading": "Hämtar MCP-adressen…",
+      "unavailable": "MCP är inte tillgängligt just nu.",
+      "example": "Prova att fråga ”Hur många aktiva bokningar för provboende har jag?”",
+      "openSettings": "Öppna inställningar för {{name}}",
+      "linkError": "Det gick inte att öppna länken.",
+      "disconnectAll": "Koppla från alla AI-assistenter",
+      "disconnected": "AI-assistenternas åtkomst har återkallats.",
+      "disconnectError": "Det gick inte att återkalla åtkomsten. Försök igen.",
+      "authorizeStep": "Logga in på SellYourBrick som säljare och ge läsbehörighet.",
+      "personal": {
+        "create": "Skapa personlig länk",
+        "label": "Personlig MCP-länk",
+        "paste": "Klistra in länken nedan i assistentens inställningar. Om du får frågan om autentisering väljer du alternativet utan inloggning.",
+        "expires": "Länken gäller till {{date}}.",
+        "private": "Klistra bara in länken i inställningarna för en assistent du litar på. Länken ger läsbehörighet till dina objekt, bud och bokningar.",
+        "revoke": "Återkalla länken",
+        "revoked": "Länken har återkallats.",
+        "failed": "Det gick inte att läsa in eller uppdatera länken. Försök igen.",
+        "oauth": "Anslut med OAuth"
+      },
+      "claude": {
+        "setup": "Öppna Customize → Connectors, välj ”+” och lägg till en egen anslutning.",
+        "paste": "Klistra in MCP-adressen. Välj OAuth och automatisk registrering (DCR)."
+      },
+      "chatgpt": {
+        "setup": "Öppna Plugins, välj ”+” och sedan Add custom MCP server.",
+        "paste": "Klistra in MCP-adressen och slutför anslutningen med OAuth.",
+        "availability": "Egna MCP-servrar har läsåtkomst med Pro och är tillgängliga i Business eller Enterprise/Edu med administratörens godkännande."
+      },
+      "gemini": {
+        "setup": "Öppna Connected Apps och välj Add a custom app.",
+        "paste": "Klistra in MCP-adressen, välj Next och slutför anslutningen.",
+        "availability": "Google anger att alternativet är tillgängligt för personliga konton i USA med engelskt gränssnitt.",
+        "cli": "Anslut med Gemini CLI"
+      },
+      "consent": {
+        "title": "Åtkomst till säljarpanelen",
+        "ready": "{{provider}} begär läsbehörighet för dina objekt, bud och bokningar för provboende. Du kan återkalla åtkomsten under Tillägg.",
+        "signIn": "Logga in på SellYourBrick för att fortsätta.",
+        "sellerOnly": "Anslutningen är tillgänglig för säljare. Logga in med ett säljarkonto.",
+        "expired": "Begäran har löpt ut. Starta om anslutningen i din assistent.",
+        "loading": "Kontrollerar begäran…",
+        "failed": "Det gick inte att kontrollera eller bekräfta begäran. Försök igen.",
+        "allow": "Tillåt läsning",
+        "deny": "Avvisa",
+        "login": "Logga in"
+      }
+    }
+  },
   "roleSwitch_operationInProgress": "Ett byte pågår redan.",
   "roleSwitch_switchTimeout": "Bytet tog för lång tid. Försök igen. Ditt nuvarande konto är fortfarande aktivt.",
   "roleSwitch_sessionChanged": "Din session har ändrats. Öppna kontoväljaren och försök igen.",

@@ -1,4 +1,66 @@
 {
+  "ownerPlugins": {
+    "ai": {
+      "title": "Assistants IA",
+      "description": "Consultez vos biens, vos enchères et vos réservations depuis une conversation.",
+      "properties": "Biens",
+      "bids": "Enchères",
+      "bookings": "Réservations de séjours d’essai",
+      "setup": "Comment connecter",
+      "connectTitle": "Connecter {{name}}",
+      "endpoint": "URL du serveur MCP",
+      "copy": "Copier l’URL",
+      "copied": "URL copiée",
+      "copyManually": "L’URL est sélectionnée. Copiez-la manuellement.",
+      "loading": "Chargement de l’URL MCP…",
+      "unavailable": "MCP est actuellement indisponible.",
+      "example": "Essayez « Combien de réservations actives de séjours d’essai ai-je ? »",
+      "openSettings": "Ouvrir les paramètres de {{name}}",
+      "linkError": "Impossible d’ouvrir le lien.",
+      "disconnectAll": "Déconnecter tous les assistants IA",
+      "disconnected": "L’accès des assistants IA a été révoqué.",
+      "disconnectError": "Impossible de révoquer l’accès. Réessayez.",
+      "authorizeStep": "Connectez-vous à SellYourBrick en tant que vendeur et autorisez l’accès en lecture.",
+      "personal": {
+        "create": "Créer un lien personnel",
+        "label": "Lien MCP personnel",
+        "paste": "Collez le lien ci-dessous dans les paramètres de l’assistant. Si une méthode d’authentification est demandée, choisissez l’option sans connexion.",
+        "expires": "Le lien est valable jusqu’au {{date}}.",
+        "private": "Collez ce lien uniquement dans les paramètres d’un assistant de confiance. Il donne accès en lecture à vos biens, enchères et réservations.",
+        "revoke": "Révoquer le lien",
+        "revoked": "Le lien a été révoqué.",
+        "failed": "Impossible de charger ou de mettre à jour le lien. Réessayez.",
+        "oauth": "Connecter via OAuth"
+      },
+      "claude": {
+        "setup": "Ouvrez Customize → Connectors, cliquez sur « + » et ajoutez un connecteur personnalisé.",
+        "paste": "Collez l’URL MCP, puis choisissez OAuth et l’enregistrement automatique (DCR)."
+      },
+      "chatgpt": {
+        "setup": "Ouvrez Plugins, cliquez sur « + » et choisissez Add custom MCP server.",
+        "paste": "Collez l’URL MCP et terminez la connexion avec OAuth.",
+        "availability": "Les serveurs MCP personnalisés sont accessibles en lecture avec Pro et sur Business ou Enterprise/Edu avec les droits d’administration requis."
+      },
+      "gemini": {
+        "setup": "Ouvrez Connected Apps et choisissez Add a custom app.",
+        "paste": "Collez l’URL MCP, cliquez sur Next et terminez la connexion.",
+        "availability": "Google indique que cette option est réservée aux comptes personnels aux États-Unis avec l’interface en anglais.",
+        "cli": "Connecter avec Gemini CLI"
+      },
+      "consent": {
+        "title": "Accès à l’espace vendeur",
+        "ready": "{{provider}} demande un accès en lecture à vos biens, enchères et réservations de séjours d’essai. Vous pouvez le révoquer dans Plugins.",
+        "signIn": "Connectez-vous à SellYourBrick pour continuer.",
+        "sellerOnly": "Cette connexion est réservée aux vendeurs. Connectez-vous à un compte vendeur.",
+        "expired": "Cette demande a expiré. Relancez la connexion dans votre assistant.",
+        "loading": "Vérification de la demande…",
+        "failed": "Impossible de vérifier ou de confirmer la demande. Réessayez.",
+        "allow": "Autoriser la lecture",
+        "deny": "Refuser",
+        "login": "Se connecter"
+      }
+    }
+  },
   "roleSwitch_operationInProgress": "Le changement est déjà en cours.",
   "roleSwitch_switchTimeout": "Le changement a pris trop de temps. Réessayez : votre espace actuel reste actif.",
   "roleSwitch_sessionChanged": "Votre session a changé. Ouvrez le sélecteur d’espaces et réessayez.",

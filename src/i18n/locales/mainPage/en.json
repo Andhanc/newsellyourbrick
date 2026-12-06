@@ -1,4 +1,66 @@
 {
+  "ownerPlugins": {
+    "ai": {
+      "title": "AI assistants",
+      "description": "Ask about your properties, bids and bookings from a chat.",
+      "properties": "Properties",
+      "bids": "Bids",
+      "bookings": "Test-drive bookings",
+      "setup": "How to connect",
+      "connectTitle": "Connect {{name}}",
+      "endpoint": "MCP server URL",
+      "copy": "Copy URL",
+      "copied": "URL copied",
+      "copyManually": "URL selected. Copy it manually.",
+      "loading": "Loading the MCP URL…",
+      "unavailable": "MCP is currently unavailable.",
+      "example": "Try asking “How many active test-drive bookings do I have?”",
+      "openSettings": "Open {{name}} settings",
+      "linkError": "Could not open the link.",
+      "disconnectAll": "Disconnect all AI assistants",
+      "disconnected": "AI assistant access revoked.",
+      "disconnectError": "Could not revoke access. Try again.",
+      "authorizeStep": "Sign in to SellYourBrick as a seller and allow read access.",
+      "personal": {
+        "create": "Create personal link",
+        "label": "Personal MCP link",
+        "paste": "Paste your link below into the assistant’s settings. If asked for an authentication method, choose No sign-in.",
+        "expires": "Link expires on {{date}}.",
+        "private": "Paste the link only into a trusted assistant’s settings. It grants read access to your properties, bids and bookings.",
+        "revoke": "Revoke link",
+        "revoked": "Link revoked.",
+        "failed": "Could not load or update the link. Try again.",
+        "oauth": "Connect with OAuth"
+      },
+      "claude": {
+        "setup": "Open Customize → Connectors, select “+” and add a custom connector.",
+        "paste": "Paste the MCP URL. Choose OAuth and automatic registration (DCR) as the sign-in method."
+      },
+      "chatgpt": {
+        "setup": "Open Plugins, select “+” and choose Add custom MCP server.",
+        "paste": "Paste the MCP URL and complete the OAuth connection.",
+        "availability": "Custom MCP servers are available for reading on Pro and with admin permissions on Business or Enterprise/Edu."
+      },
+      "gemini": {
+        "setup": "Open Connected Apps and choose Add a custom app.",
+        "paste": "Paste the MCP URL, select Next and finish connecting.",
+        "availability": "Google lists this option for personal accounts in the US using the English interface.",
+        "cli": "Connect with Gemini CLI"
+      },
+      "consent": {
+        "title": "Access to the seller dashboard",
+        "ready": "{{provider}} is requesting read access to your properties, bids and test-drive bookings. You can revoke access in Plugins.",
+        "signIn": "Sign in to SellYourBrick to continue.",
+        "sellerOnly": "This connection is available to sellers. Sign in with a seller account.",
+        "expired": "This request has expired. Start the connection again in your assistant.",
+        "loading": "Checking the request…",
+        "failed": "Could not verify or confirm the request. Try again.",
+        "allow": "Allow read access",
+        "deny": "Decline",
+        "login": "Sign in"
+      }
+    }
+  },
   "roleSwitch_operationInProgress": "A switch is already in progress.",
   "roleSwitch_switchTimeout": "The switch timed out. Try again — your current account is still active.",
   "roleSwitch_sessionChanged": "Your session has changed. Open the account selector and try again.",

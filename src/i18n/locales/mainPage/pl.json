@@ -1,4 +1,66 @@
 {
+  "ownerPlugins": {
+    "ai": {
+      "title": "Asystenci AI",
+      "description": "Pytaj na czacie o swoje nieruchomości, oferty aukcyjne i rezerwacje.",
+      "properties": "Nieruchomości",
+      "bids": "Oferty aukcyjne",
+      "bookings": "Rezerwacje pobytów próbnych",
+      "setup": "Jak połączyć",
+      "connectTitle": "Połącz {{name}}",
+      "endpoint": "Adres serwera MCP",
+      "copy": "Skopiuj adres",
+      "copied": "Skopiowano adres",
+      "copyManually": "Adres został zaznaczony. Skopiuj go ręcznie.",
+      "loading": "Wczytujemy adres MCP…",
+      "unavailable": "MCP jest obecnie niedostępny.",
+      "example": "Zapytaj na przykład „Ile mam aktywnych rezerwacji pobytów próbnych?”",
+      "openSettings": "Otwórz ustawienia {{name}}",
+      "linkError": "Nie udało się otworzyć linku.",
+      "disconnectAll": "Odłącz wszystkich asystentów AI",
+      "disconnected": "Cofnięto dostęp asystentów AI.",
+      "disconnectError": "Nie udało się cofnąć dostępu. Spróbuj ponownie.",
+      "authorizeStep": "Zaloguj się do SellYourBrick jako sprzedawca i zezwól na odczyt danych.",
+      "personal": {
+        "create": "Utwórz osobisty link",
+        "label": "Osobisty link MCP",
+        "paste": "Wklej poniższy link w ustawieniach asystenta. Jeśli pojawi się pytanie o metodę uwierzytelniania, wybierz opcję bez logowania.",
+        "expires": "Link jest ważny do {{date}}.",
+        "private": "Wklejaj link tylko w ustawieniach zaufanego asystenta. Umożliwia on odczyt Twoich nieruchomości, ofert aukcyjnych i rezerwacji.",
+        "revoke": "Unieważnij link",
+        "revoked": "Link został unieważniony.",
+        "failed": "Nie udało się wczytać lub zaktualizować linku. Spróbuj ponownie.",
+        "oauth": "Połącz przez OAuth"
+      },
+      "claude": {
+        "setup": "Otwórz Customize → Connectors, wybierz „+” i dodaj własny konektor.",
+        "paste": "Wklej adres MCP. Wybierz OAuth i automatyczną rejestrację (DCR)."
+      },
+      "chatgpt": {
+        "setup": "Otwórz Plugins, wybierz „+”, a następnie Add custom MCP server.",
+        "paste": "Wklej adres MCP i dokończ połączenie przez OAuth.",
+        "availability": "Własne serwery MCP są dostępne do odczytu w planie Pro oraz za zgodą administratora w Business lub Enterprise/Edu."
+      },
+      "gemini": {
+        "setup": "Otwórz Connected Apps i wybierz Add a custom app.",
+        "paste": "Wklej adres MCP, wybierz Next i dokończ połączenie.",
+        "availability": "Google udostępnia tę opcję dla kont osobistych w USA z interfejsem w języku angielskim.",
+        "cli": "Połącz przez Gemini CLI"
+      },
+      "consent": {
+        "title": "Dostęp do panelu sprzedawcy",
+        "ready": "{{provider}} prosi o dostęp do odczytu Twoich nieruchomości, ofert aukcyjnych i rezerwacji pobytów próbnych. Możesz go cofnąć w sekcji Wtyczki.",
+        "signIn": "Zaloguj się do SellYourBrick, aby kontynuować.",
+        "sellerOnly": "To połączenie jest dostępne dla sprzedawców. Zaloguj się na konto sprzedawcy.",
+        "expired": "Żądanie wygasło. Rozpocznij połączenie ponownie w asystencie.",
+        "loading": "Sprawdzamy żądanie…",
+        "failed": "Nie udało się sprawdzić lub potwierdzić żądania. Spróbuj ponownie.",
+        "allow": "Zezwól na odczyt",
+        "deny": "Odrzuć",
+        "login": "Zaloguj się"
+      }
+    }
+  },
   "roleSwitch_operationInProgress": "Przełączanie już trwa.",
   "roleSwitch_switchTimeout": "Przełączanie trwało zbyt długo. Spróbuj ponownie. Obecne konto pozostaje aktywne.",
   "roleSwitch_sessionChanged": "Sesja się zmieniła. Otwórz wybór konta i spróbuj ponownie.",

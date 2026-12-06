@@ -1,4 +1,66 @@
 {
+  "ownerPlugins": {
+    "ai": {
+      "title": "KI-Assistenten",
+      "description": "Fragen Sie im Chat nach Ihren Immobilien, Geboten und Buchungen.",
+      "properties": "Immobilien",
+      "bids": "Gebote",
+      "bookings": "Probewohnbuchungen",
+      "setup": "Verbindung einrichten",
+      "connectTitle": "{{name}} verbinden",
+      "endpoint": "URL des MCP-Servers",
+      "copy": "URL kopieren",
+      "copied": "URL kopiert",
+      "copyManually": "Die URL ist markiert. Kopieren Sie sie manuell.",
+      "loading": "MCP-URL wird geladen…",
+      "unavailable": "MCP ist derzeit nicht verfügbar.",
+      "example": "Fragen Sie zum Beispiel „Wie viele aktive Probewohnbuchungen habe ich?“",
+      "openSettings": "Einstellungen für {{name}} öffnen",
+      "linkError": "Der Link konnte nicht geöffnet werden.",
+      "disconnectAll": "Alle KI-Assistenten trennen",
+      "disconnected": "Der Zugriff der KI-Assistenten wurde widerrufen.",
+      "disconnectError": "Der Zugriff konnte nicht widerrufen werden. Versuchen Sie es erneut.",
+      "authorizeStep": "Melden Sie sich bei SellYourBrick als Verkäufer an und erlauben Sie den Lesezugriff.",
+      "personal": {
+        "create": "Persönlichen Link erstellen",
+        "label": "Persönlicher MCP-Link",
+        "paste": "Fügen Sie den Link unten in die Einstellungen des Assistenten ein. Wenn Sie nach der Anmeldemethode gefragt werden, wählen Sie „Keine Anmeldung“.",
+        "expires": "Der Link ist bis {{date}} gültig.",
+        "private": "Verwenden Sie den Link nur in den Einstellungen eines vertrauenswürdigen Assistenten. Er gewährt Lesezugriff auf Ihre Immobilien, Gebote und Buchungen.",
+        "revoke": "Link widerrufen",
+        "revoked": "Der Link wurde widerrufen.",
+        "failed": "Der Link konnte nicht geladen oder aktualisiert werden. Versuchen Sie es erneut.",
+        "oauth": "Über OAuth verbinden"
+      },
+      "claude": {
+        "setup": "Öffnen Sie Customize → Connectors, klicken Sie auf „+“ und fügen Sie einen benutzerdefinierten Connector hinzu.",
+        "paste": "Fügen Sie die MCP-URL ein und wählen Sie OAuth sowie die automatische Registrierung (DCR)."
+      },
+      "chatgpt": {
+        "setup": "Öffnen Sie Plugins, klicken Sie auf „+“ und wählen Sie Add custom MCP server.",
+        "paste": "Fügen Sie die MCP-URL ein und schließen Sie die Verbindung über OAuth ab.",
+        "availability": "Benutzerdefinierte MCP-Server können mit Pro zum Lesen und mit Administratorberechtigung in Business oder Enterprise/Edu verwendet werden."
+      },
+      "gemini": {
+        "setup": "Öffnen Sie Connected Apps und wählen Sie Add a custom app.",
+        "paste": "Fügen Sie die MCP-URL ein, klicken Sie auf Next und schließen Sie die Verbindung ab.",
+        "availability": "Google bietet diese Option für persönliche Konten in den USA mit englischer Oberfläche an.",
+        "cli": "Mit Gemini CLI verbinden"
+      },
+      "consent": {
+        "title": "Zugriff auf den Verkäuferbereich",
+        "ready": "{{provider}} möchte Ihre Immobilien, Gebote und Probewohnbuchungen lesen. Sie können den Zugriff unter Plugins widerrufen.",
+        "signIn": "Melden Sie sich bei SellYourBrick an, um fortzufahren.",
+        "sellerOnly": "Diese Verbindung ist für Verkäufer verfügbar. Melden Sie sich mit einem Verkäuferkonto an.",
+        "expired": "Die Anfrage ist abgelaufen. Starten Sie die Verbindung im Assistenten erneut.",
+        "loading": "Anfrage wird geprüft…",
+        "failed": "Die Anfrage konnte nicht geprüft oder bestätigt werden. Versuchen Sie es erneut.",
+        "allow": "Lesezugriff erlauben",
+        "deny": "Ablehnen",
+        "login": "Anmelden"
+      }
+    }
+  },
   "roleSwitch_operationInProgress": "Der Wechsel läuft bereits.",
   "roleSwitch_switchTimeout": "Der Wechsel hat zu lange gedauert. Versuchen Sie es erneut. Ihr bisheriger Bereich bleibt aktiv.",
   "roleSwitch_sessionChanged": "Ihre Sitzung hat sich geändert. Öffnen Sie die Bereichsauswahl und versuchen Sie es erneut.",

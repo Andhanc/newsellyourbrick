@@ -1,4 +1,66 @@
 {
+  "ownerPlugins": {
+    "ai": {
+      "title": "Asistentes de IA",
+      "description": "Consulta tus inmuebles, pujas y reservas desde un chat.",
+      "properties": "Inmuebles",
+      "bids": "Pujas",
+      "bookings": "Reservas de estancia de prueba",
+      "setup": "Cómo conectar",
+      "connectTitle": "Conectar {{name}}",
+      "endpoint": "URL del servidor MCP",
+      "copy": "Copiar URL",
+      "copied": "URL copiada",
+      "copyManually": "URL seleccionada. Cópiala manualmente.",
+      "loading": "Cargando la URL de MCP…",
+      "unavailable": "MCP no está disponible en este momento.",
+      "example": "Prueba a preguntar «¿Cuántas reservas activas de estancia de prueba tengo?»",
+      "openSettings": "Abrir la configuración de {{name}}",
+      "linkError": "No se pudo abrir el enlace.",
+      "disconnectAll": "Desconectar todos los asistentes de IA",
+      "disconnected": "Se revocó el acceso de los asistentes de IA.",
+      "disconnectError": "No se pudo revocar el acceso. Inténtalo de nuevo.",
+      "authorizeStep": "Inicia sesión en SellYourBrick como vendedor y autoriza el acceso de lectura.",
+      "personal": {
+        "create": "Crear enlace personal",
+        "label": "Enlace personal de MCP",
+        "paste": "Pega el enlace que aparece abajo en la configuración del asistente. Si te pide un método de autenticación, elige la opción sin inicio de sesión.",
+        "expires": "El enlace caduca el {{date}}.",
+        "private": "Pega el enlace solo en la configuración de un asistente de confianza. El enlace da acceso de lectura a tus inmuebles, pujas y reservas.",
+        "revoke": "Revocar enlace",
+        "revoked": "Se revocó el enlace.",
+        "failed": "No se pudo cargar o actualizar el enlace. Inténtalo de nuevo.",
+        "oauth": "Conectar mediante OAuth"
+      },
+      "claude": {
+        "setup": "Abre Customize → Connectors, pulsa «+» y añade un conector personalizado.",
+        "paste": "Pega la URL de MCP. Elige OAuth y el registro automático (DCR)."
+      },
+      "chatgpt": {
+        "setup": "Abre Plugins, pulsa «+» y elige Add custom MCP server.",
+        "paste": "Pega la URL de MCP y completa la conexión mediante OAuth.",
+        "availability": "Los servidores MCP personalizados están disponibles para lectura en Pro y con permiso de administrador en Business o Enterprise/Edu."
+      },
+      "gemini": {
+        "setup": "Abre Connected Apps y selecciona Add a custom app.",
+        "paste": "Pega la URL de MCP, pulsa Next y termina de conectar la aplicación.",
+        "availability": "Google indica que esta opción está disponible para cuentas personales en EE. UU. que usan la interfaz en inglés.",
+        "cli": "Conectar con Gemini CLI"
+      },
+      "consent": {
+        "title": "Acceso al panel del vendedor",
+        "ready": "{{provider}} solicita acceso de lectura a tus inmuebles, pujas y reservas de estancia de prueba. Puedes revocar el acceso en Plugins.",
+        "signIn": "Inicia sesión en SellYourBrick para continuar.",
+        "sellerOnly": "Esta conexión está disponible para vendedores. Inicia sesión con una cuenta de vendedor.",
+        "expired": "La solicitud ha caducado. Inicia de nuevo la conexión desde tu asistente.",
+        "loading": "Verificando la solicitud…",
+        "failed": "No se pudo verificar o confirmar la solicitud. Inténtalo de nuevo.",
+        "allow": "Permitir lectura",
+        "deny": "Rechazar",
+        "login": "Iniciar sesión"
+      }
+    }
+  },
   "roleSwitch_operationInProgress": "El cambio ya está en curso.",
   "roleSwitch_switchTimeout": "El cambio ha tardado demasiado. Inténtalo de nuevo; tu cuenta actual sigue activa.",
   "roleSwitch_sessionChanged": "Tu sesión ha cambiado. Abre el selector de cuentas e inténtalo de nuevo.",
