@@ -11349,6 +11349,35 @@
   "compareNeedsLikes_cta": "Liker un autre bien",
   "compareNeedsLikes_close": "Fermer",
   "sellerStudio": {
+    "offers": {
+      "toPro": "Avec Pro, publiez tous vos biens et repérez ceux qui attirent les acheteurs.",
+      "toVip": "Avec VIP, connectez vos données de vente à votre assistant IA pour faire le point sur vos dossiers.",
+      "top": "Vous disposez de tous les outils de vente. Comparez les offres.",
+      "current": "Votre offre",
+      "upgrade": "Passer à {{plan}}",
+      "preview": "Découvrir {{plan}}",
+      "included": "Inclus dans {{plan}}",
+      "saving": "Économisez {{amount}}",
+      "stats": "Vues et demandes par annonce",
+      "calendar": "Agenda des visites et des tâches",
+      "deck": "Présentations PDF pour les acheteurs",
+      "analytics": "Rapports sur la demande et prévisions de vente",
+      "assistant": "Assistant commercial IA",
+      "plugins": "Connexion à des services IA externes",
+      "custom": "Configuration adaptée à votre entreprise",
+      "standard": {
+        "headline": "Pilotez vos premières ventes",
+        "description": "Suivez l’intérêt pour vos annonces et planifiez vos visites au même endroit."
+      },
+      "pro": {
+        "headline": "Publiez sans limite",
+        "description": "Comparez la demande pour chaque bien et envoyez une présentation aux acheteurs pendant leur réflexion."
+      },
+      "institutional": {
+        "headline": "Votre assistant commercial IA",
+        "description": "Demandez quels acheteurs relancer. Votre assistant consulte vos données de vente pour vous guider."
+      }
+    },
     "checkingPayment": "Vérification du paiement…",
     "feePaid": "Paiement réussi !",
     "paidNotSent": "Impossible d’envoyer votre annonce pour validation. Vérifiez le brouillon et réessayez.",

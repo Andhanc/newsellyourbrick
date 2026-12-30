@@ -11349,6 +11349,35 @@
   "compareNeedsLikes_cta": "Gilla ett till objekt",
   "compareNeedsLikes_close": "Stäng",
   "sellerStudio": {
+    "offers": {
+      "toPro": "Med Pro kan du annonsera hela ditt bestånd och se vilka objekt som lockar köpare.",
+      "toVip": "Med VIP kan du koppla dina försäljningsdata till AI och diskutera affärer med din assistent.",
+      "top": "Du har tillgång till alla säljverktyg. Jämför vad som ingår i planerna.",
+      "current": "Din plan",
+      "upgrade": "Byt till {{plan}}",
+      "preview": "Se {{plan}}",
+      "included": "Ingår i {{plan}}",
+      "saving": "Spara {{amount}}",
+      "stats": "Visningar och förfrågningar per annons",
+      "calendar": "Kalender för visningar och uppgifter",
+      "deck": "PDF-presentationer för köpare",
+      "analytics": "Rapporter om efterfrågan och försäljningsprognoser",
+      "assistant": "AI-assistent för försäljning",
+      "plugins": "Anslut externa AI-tjänster",
+      "custom": "Anpassning efter företagets behov",
+      "standard": {
+        "headline": "Få koll på dina första affärer",
+        "description": "Följ intresset för annonserna och planera visningar på ett och samma ställe."
+      },
+      "pro": {
+        "headline": "Annonsera utan gränser",
+        "description": "Jämför efterfrågan på dina objekt och skicka en presentation medan köparen överväger sitt val."
+      },
+      "institutional": {
+        "headline": "Din AI-assistent för försäljning",
+        "description": "Fråga vilka köpare du bör kontakta igen. Assistenten går igenom dina försäljningsdata."
+      }
+    },
     "checkingPayment": "Kontrollerar betalningen…",
     "feePaid": "Betalningen är klar!",
     "paidNotSent": "Annonsen kunde inte skickas för granskning. Kontrollera utkastet och försök igen.",

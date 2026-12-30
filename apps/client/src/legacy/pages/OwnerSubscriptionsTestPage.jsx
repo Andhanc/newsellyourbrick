@@ -3,10 +3,12 @@ import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
-  Menu, X, Sparkles, Home, ArrowUpRight, Check, Diamond, BarChart3, Headphones,
-  Megaphone, Infinity, LineChart, Rocket, UserRound, Crown,
+  Menu, X, Sparkles, Home, ArrowUpRight, BarChart3, Headphones, FileText,
+  Infinity, LineChart, UserRound, Crown, Plug, CalendarDays, Bot, FolderOpen,
 } from 'lucide-react'
-import { publicAsset } from '../utils/publicAsset'
+import SellerSubscriptionOffers from '../components/SellerSubscriptionOffers'
+import { sellerPlans, sellerPrice, sellerUsd } from '../utils/sellerSubscriptions'
+import { getUiIntlLocale } from '../utils/uiIntlLocale'
 import { resolveOwnerSubscriptionPlanId } from '../utils/ownerTestProfile'
 import { OST_IMAGES } from './ownerSubscriptionsTestImages'
 import OwnerNotificationsButton from '../components/OwnerNotificationsButton'
@@ -26,9 +28,7 @@ import {
   translateBillingError,
 } from '../utils/subscriptionCheckout'
 import SiteBrandLogo from '../components/SiteBrandLogo'
-import { PricingInteraction } from '@/components/ui/pricing-interaction'
 import { SubscriptionScreen } from '@/components/ui/subscription-screen'
-import OwnerPricingCards from '../components/OwnerPricingCards'
 import './OwnerSubscriptionsTestPage.css'
 import './OwnerSubscriptionsTestPage.mobile.css'
 
@@ -42,29 +42,36 @@ function normalizeReturnedPlanId(planKey) {
 }
 
 
-function getPeriodPrice(plan, period) {
-  if (plan.price === 0) return 0
-  return period === 'yearly' ? Math.round(plan.price * 0.8) : plan.price
-}
-
-function formatEuroPrice(amount) {
-  if (amount === 0) return '0 €'
-  return `${amount.toLocaleString()} €`
+const benefits = {
+  standard: [
+    [Home, 'ownerTest_planFeatureStandard1'],
+    [BarChart3, 'sellerStudio.offers.stats'],
+    [CalendarDays, 'sellerStudio.offers.calendar'],
+    [Headphones, 'ownerTest_planFeatureStandard3'],
+  ],
+  pro: [
+    [Infinity, 'ownerTest_planFeaturePro1'],
+    [FileText, 'sellerStudio.offers.deck'],
+    [LineChart, 'sellerStudio.offers.analytics'],
+    [UserRound, 'ownerTest_planFeaturePro4'],
+  ],
+  institutional: [
+    [Crown, 'ownerTest_planFeatureInstitutional1'],
+    [Bot, 'sellerStudio.offers.assistant'],
+    [Plug, 'sellerStudio.offers.plugins'],
+    [FolderOpen, 'sellerStudio.offers.custom'],
+  ],
 }
 
 export default function OwnerSubscriptionsTestPage({ studio }) {
-  const { t } = useTranslation()
-  const { isEmbedded } = useOwnerTestEmbeddedNav()
+  const { t, i18n } = useTranslation()
+  const { isEmbedded, highlight } = useOwnerTestEmbeddedNav()
   const navItems = useOwnerTestNavItems({
     activeId: 'subscriptions',
     hrefMap: isEmbedded ? undefined : OWNER_TEST_STANDALONE_HREF_MAP,
   })
   const { profile, reloadProfile } = useOwnerTestProfile()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [choice, setChoice] = useState(() =>
-    ['standard', 'pro', 'institutional'].includes(studio?.highlight) ? studio.highlight : 'pro',
-  )
-  const [confirm, setConfirm] = useState(false)
   const [period, setPeriod] = useState('monthly')
   const [menuOpen, setMenuOpen] = useState(false)
   const [startingPlanId, setStartingPlanId] = useState(null)
@@ -76,105 +83,16 @@ export default function OwnerSubscriptionsTestPage({ studio }) {
   const reloadWorkspace = studio?.load
   const [confirming, setConfirming] = useState(false)
 
-  const plans = useMemo(
-    () => [
-      {
-        id: 'standard',
-        name: t('ownerTest_planStandard'),
-        price: 99,
-      },
-      {
-        id: 'pro',
-        name: t('ownerTest_planPro'),
-        price: 490,
-      },
-      {
-        id: 'institutional',
-        name: t('ownerTest_planVip', { defaultValue: 'VIP' }),
-        price: 1500,
-      },
-    ],
-    [t]
-  )
-
-  const planDetails = useMemo(
-    () => ({
-      basic: {
-        features: [
-          { icon: <Home size={20} strokeWidth={2} />, text: t('ownerTest_planFeatureBasic1') },
-          { icon: <BarChart3 size={20} strokeWidth={2} />, text: t('ownerTest_planFeatureBasic2') },
-          { icon: <Headphones size={20} strokeWidth={2} />, text: t('ownerTest_planFeatureBasic3') },
-        ],
-      },
-      standard: {
-        features: [
-          { icon: <Home size={20} strokeWidth={2} />, text: t('ownerTest_planFeatureStandard1') },
-          { icon: <BarChart3 size={20} strokeWidth={2} />, text: t('ownerTest_planFeatureStandard2') },
-          { icon: <Headphones size={20} strokeWidth={2} />, text: t('ownerTest_planFeatureStandard3') },
-          { icon: <Megaphone size={20} strokeWidth={2} />, text: t('ownerTest_planFeatureStandard4') },
-        ],
-      },
-      pro: {
-        features: [
-          { icon: <Infinity size={20} strokeWidth={2} />, text: t('ownerTest_planFeaturePro1') },
-          { icon: <LineChart size={20} strokeWidth={2} />, text: t('ownerTest_planFeaturePro2') },
-          { icon: <Rocket size={20} strokeWidth={2} />, text: t('ownerTest_planFeaturePro3') },
-          { icon: <UserRound size={20} strokeWidth={2} />, text: t('ownerTest_planFeaturePro4') },
-        ],
-      },
-      institutional: {
-        features: [
-          { icon: <Crown size={20} strokeWidth={2} />, text: t('ownerTest_planFeatureInstitutional1') },
-          { icon: <Sparkles size={20} strokeWidth={2} />, text: t('ownerTest_planFeatureInstitutional2') },
-          { icon: <UserRound size={20} strokeWidth={2} />, text: t('ownerTest_planFeatureInstitutional3') },
-        ],
-      },
-    }),
-    [t]
-  )
-
-  const pricingPlans = useMemo(
-    () =>
-      ['standard', 'pro', 'institutional'].map((planId) => {
-        const plan = plans.find((item) => item.id === planId)
-        const isPromoFree = planId === 'standard'
-        const catalogPrice = plan?.price ?? 0
-        return {
-          id: planId,
-          name: plan?.name || '',
-          monthlyPrice: isPromoFree ? 0 : plan ? getPeriodPrice(plan, 'monthly') : 0,
-          yearlyPrice: isPromoFree ? 0 : plan ? getPeriodPrice(plan, 'yearly') : 0,
-          compareAtPrice: isPromoFree ? catalogPrice : undefined,
-          popular: planId === 'pro',
-        }
-      }),
-    [plans]
-  )
-
-  const desktopPricingPlans = useMemo(
-    () =>
-      ['standard', 'pro', 'institutional'].map((planId) => {
-        const plan = plans.find((item) => item.id === planId)
-        const catalogPrice = plan?.price ?? 0
-        const isPromoFree = planId === 'standard'
-        return {
-          id: planId,
-          name: plan?.name || '',
-          monthlyPrice: isPromoFree ? 0 : catalogPrice,
-          compareAtPrice: isPromoFree ? catalogPrice : undefined,
-        }
-      }),
-    [plans]
-  )
-
-  const planTaglines = useMemo(
-    () => ({
-      standard: t('ownerTest_planTaglineStandard'),
-      pro: t('ownerTest_planTaglinePro'),
-      institutional: t('ownerTest_planTaglineInstitutional'),
-    }),
-    [t]
-  )
+  const plans = useMemo(() => sellerPlans.map((plan) => ({
+    ...plan,
+    name: t(plan.nameKey),
+    headline: t('sellerStudio.offers.' + plan.id + '.headline'),
+    description: t('sellerStudio.offers.' + plan.id + '.description'),
+    features: benefits[plan.id].map(([Icon, key]) => ({
+      icon: <Icon size={20} aria-hidden />,
+      text: t(key),
+    })),
+  })), [t])
 
   const checkoutErrorText = useMemo(
     () => ({
@@ -205,7 +123,7 @@ export default function OwnerSubscriptionsTestPage({ studio }) {
           stripe_subscription_state: { plan_key: billingState.plan, status: billingState.status },
         }, profilePlan)
       : profilePlan
-    return resolved && resolved !== 'basic' ? resolved : null
+    return normalizeReturnedPlanId(resolved) || 'basic'
   }, [billingState, profile?.subscriptionPlanId, profile?.subscription, successPlanId])
 
   const clearCheckoutParams = useCallback(() => {
@@ -220,7 +138,7 @@ export default function OwnerSubscriptionsTestPage({ studio }) {
 
   const handlePlanCheckout = useCallback(
     async (plan, billingCycleOverride) => {
-      if (!plan || plan.id === activePlanId || startingPlanId) return
+      if (!plan || plan.id === activePlanId || startingPlanId || confirming) return
 
       const userId = studio?.data.sellerId ? String(studio.data.sellerId) : localStorage.getItem('userId')
       if (!userId || !/^\d+$/.test(userId)) {
@@ -248,7 +166,7 @@ export default function OwnerSubscriptionsTestPage({ studio }) {
         setStartingPlanId(null)
       }
     },
-    [activePlanId, checkoutErrorText, period, profile?.email, startingPlanId, t, studio?.data.sellerId]
+    [activePlanId, confirming, checkoutErrorText, period, profile?.email, startingPlanId, t, studio?.data.sellerId]
   )
 
   const handlePricingStart = useCallback((planId, billingPeriod) => {
@@ -271,26 +189,24 @@ export default function OwnerSubscriptionsTestPage({ studio }) {
     if (!checkoutDrawer) return null
 
     const plan = plans.find((item) => item.id === checkoutDrawer.planId)
-    const details = planDetails[checkoutDrawer.planId]
-    if (!plan || !details) return null
-
-    const monthlyPrice = getPeriodPrice(plan, 'monthly')
-    const yearlyPrice = getPeriodPrice(plan, 'yearly')
+    if (!plan) return null
+    const amount = (cycle) => sellerUsd(sellerPrice(plan.monthly, cycle).charge, getUiIntlLocale(i18n.language))
 
     return {
       open: true,
       appName: t('ownerTest_subscriptionDrawerAppName'),
       planType: plan.name,
-      features: details.features,
+      features: plan.features,
+      error: checkoutError,
       pricingOptions: [
         {
           id: 'monthly',
-          price: formatEuroPrice(monthlyPrice),
+          price: amount('monthly'),
           period: t('ownerTest_subscriptionsBillingMonthly'),
         },
         {
           id: 'yearly',
-          price: formatEuroPrice(yearlyPrice),
+          price: amount('yearly'),
           period: t('ownerTest_subscriptionsBillingYearly'),
           badge: t('ownerTest_subscriptionDrawerSaveBadge'),
         },
@@ -299,17 +215,13 @@ export default function OwnerSubscriptionsTestPage({ studio }) {
       subscribeButtonText: t('ownerTest_subscriptionDrawerSubscribe'),
       footerText: t('ownerTest_subscriptionDrawerFooter'),
     }
-  }, [checkoutDrawer, planDetails, plans, t])
+  }, [checkoutDrawer, checkoutError, i18n.language, plans, t])
 
   const closeCheckoutDrawer = useCallback(() => {
     if (startingPlanId) return
     setCheckoutDrawer(null)
+    setCheckoutError('')
   }, [startingPlanId])
-
-  const perMonthSuffix = useMemo(
-    () => t('ownerTest_planPerMonth', { price: '' }).replace(/^\s*\/?\s*/, '/ '),
-    [t]
-  )
 
   useEffect(() => {
     const checkout = searchParams.get('subscription_checkout')
@@ -349,7 +261,7 @@ export default function OwnerSubscriptionsTestPage({ studio }) {
       if (!confirmed.ok) {
         const readableError =
           checkoutErrorText[confirmed.error] || t('ownerTest_checkoutSyncError')
-        setCheckoutError(`${readableError} session_id: ${sessionId}`)
+        setCheckoutError(readableError)
         return
       }
       const confirmedPlanId =
@@ -449,6 +361,55 @@ export default function OwnerSubscriptionsTestPage({ studio }) {
     </div>
   ) : null
 
+  const showDate = billingState?.end && ['active', 'trialing', 'past_due'].includes(billingState.status)
+  const openPortal = async () => {
+    const result = await studio.save('/billing-portal', {})
+    if (result?.url && new URL(result.url).origin === 'https://billing.stripe.com') {
+      window.location.assign(result.url)
+    }
+  }
+
+  const offers = (
+    <SellerSubscriptionOffers
+      key={activePlanId + ':' + (studio?.highlight || highlight || '')}
+      plans={plans}
+      activePlanId={activePlanId}
+      initialPlanId={studio?.highlight || highlight}
+      period={period}
+      onPeriod={setPeriod}
+      busy={Boolean(startingPlanId || confirming || studio?.saving)}
+      error={checkoutDrawer ? '' : checkoutError}
+      onSelect={handlePricingStart}
+      onManage={billingState?.portal ? openPortal : undefined}
+      renewal={showDate && (
+        <>
+          {t(billingState.cancel ? 'sellerStudio.expires' : 'sellerStudio.renew')}
+          {' · '}
+          <time dateTime={billingState.end}>{studio.date(billingState.end, false)}</time>
+        </>
+      )}
+    />
+  )
+
+  const drawer = checkoutDrawerModel && (
+    <SubscriptionScreen
+      {...checkoutDrawerModel}
+      loading={Boolean(startingPlanId)}
+      onClose={closeCheckoutDrawer}
+      onSubscribe={handleDrawerSubscribe}
+    />
+  )
+
+  if (studio) {
+    return (
+      <>
+        {offers}
+        {drawer}
+        {successModal && createPortal(successModal, document.body)}
+      </>
+    )
+  }
+
   const mainColumn = (
       <div className="ost-body">
         <div className="ost-workspace ost-workspace--pricing">
@@ -474,222 +435,19 @@ export default function OwnerSubscriptionsTestPage({ studio }) {
                   <OwnerTestProfileMenu className="otpm--pricing-hero ost-pricing-hero__profile" />
                 </div>
               </div>
-              <h1 className="ost-pricing-hero__title">
-                <span className="ost-pricing-hero__line">{t('ownerTest_subscriptionsHeroBefore')}</span>
-                <span className="ost-pricing-hero__line">
-                  <span className="ost-pricing-hero__pill">{t('ownerTest_subscriptionsHeroHighlight')}</span>{' '}
-                  {t('ownerTest_subscriptionsHeroAfter')}
-                </span>
-              </h1>
             </header>
-
-            <div className="ost-content ost-content--pricing">
-              <section
-                className="ost-pricing-mob ost-mobile-only"
-                aria-label={t('ownerTest_subscriptionsTitle')}
-              >
-                <PricingInteraction
-                  plans={pricingPlans}
-                  monthlyLabel={t('ownerTest_subscriptionsBillingMonthly')}
-                  yearlyLabel={t('ownerTest_subscriptionsBillingYearly')}
-                  perMonthSuffix={perMonthSuffix}
-                  ctaLabel={t('ownerTest_planBuy')}
-                  activeCtaLabel={t('ownerTest_planActiveSubscription')}
-                  popularLabel={t('ownerTest_planChipPopular')}
-                  activePlanId={activePlanId}
-                  loading={Boolean(startingPlanId)}
-                  onGetStarted={handlePricingStart}
-                />
-              </section>
-
-              <section
-                className="ost-pricing-desk ost-desktop-only"
-                aria-label={t('ownerTest_subscriptionsTitle')}
-              >
-                <OwnerPricingCards
-                  plans={desktopPricingPlans}
-                  planDetails={planDetails}
-                  taglines={planTaglines}
-                  activePlanId={activePlanId}
-                  loading={Boolean(startingPlanId)}
-                  monthlyLabel={t('ownerTest_subscriptionsBillingMonthly')}
-                  yearlyLabel={t('ownerTest_subscriptionsBillingYearly')}
-                  perMonthSuffix={perMonthSuffix}
-                  ctaLabel={t('ownerTest_planBuy')}
-                  activeCtaLabel={t('ownerTest_planActiveSubscription')}
-                  popularLabel={t('ownerTest_planChipPopular')}
-                  onSelectPlan={handlePricingStart}
-                />
-              </section>
-
-              {checkoutError ? (
-                <p className="ost-checkout-message ost-checkout-message--error">{checkoutError}</p>
-              ) : null}
-            </div>
+            {offers}
           </div>
         </div>
       </div>
   )
-
-  if (studio) {
-    const plan = plans.find((p) => p.id === choice)
-    const current = plans.find((p) => p.id === activePlanId)
-    const portal = async () => {
-      const result = await studio.save('/billing-portal', {})
-      if (result?.url && new URL(result.url).origin === 'https://billing.stripe.com') {
-        window.location.assign(result.url)
-      }
-    }
-    const yearly = period === 'yearly'
-    const price = (p) => studio.money(yearly ? p.price * 0.8 * 12 : p.price, 'USD', studio.lang)
-    const selectedCurrent = choice === activePlanId
-    const icons = { standard: Home, pro: Diamond, institutional: Crown }
-    const showDate = billingState?.end && ['active', 'trialing', 'past_due'].includes(billingState.status)
-    return (
-      <>
-        <section className="sy-tool ost-studio">
-          <img
-            className="sy-tool__hero"
-            src={publicAsset('images/seller-studio/subscriptions-hero.webp')}
-            width="840"
-            height="672"
-            alt=""
-          />
-          {confirm ? (
-            <div className="ost-studio__summary">
-              <div>
-                <small>{t('sellerStudio.checkout')}</small>
-                <h1>{plan.name}</h1>
-              </div>
-              <strong aria-live="polite">
-                {t(yearly ? 'ownerTest_planPerYear' : 'ownerTest_planPerMonth', { price: price(plan) })}
-              </strong>
-            </div>
-          ) : (
-            <div className="ost-studio__account">
-              <div className="ost-studio__summary">
-                <div>
-                  <small>{t('ownerTest_planCurrent')}</small>
-                  <h1>{current?.name || t('ownerTest_planBasic')}</h1>
-                </div>
-                {billingState?.portal && (
-                  <button type="button" disabled={studio.saving} onClick={portal}>
-                    {t('sellerStudio.billing')} <ArrowUpRight size={16} aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-              {showDate && (
-                <small className="ost-studio__date">
-                  {t(billingState.cancel ? 'sellerStudio.expires' : 'sellerStudio.renew')}
-                  {' · '}
-                  <time dateTime={billingState.end}>{studio.date(billingState.end, false)}</time>
-                </small>
-              )}
-            </div>
-          )}
-          <div className="ost-studio__period">
-            {['monthly', 'yearly'].map((cycle) => (
-              <button
-                type="button"
-                key={cycle}
-                disabled={!!startingPlanId}
-                aria-pressed={period === cycle}
-                onClick={() => {
-                  setPeriod(cycle)
-                  setCheckoutError('')
-                }}
-              >
-                {t(cycle === 'yearly' ? 'ownerTest_subscriptionsBillingYearly' : 'ownerTest_subscriptionsBillingMonthly')}
-                {cycle === 'yearly' && <span>{t('ownerTest_subscriptionsYearlySaveBadge')}</span>}
-              </button>
-            ))}
-          </div>
-          {!confirm && (
-            <div className="ost-studio__tiers" role="group" aria-label={t('sellerStudio.pickPlan')}>
-              {plans.map((p) => {
-                const Icon = icons[p.id]
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    aria-pressed={p.id === choice}
-                    onClick={() => {
-                      setChoice(p.id)
-                      setCheckoutError('')
-                    }}
-                  >
-                    <Icon size={21} aria-hidden="true" />
-                    <span>{p.name}</span>
-                    <strong>{price(p)}</strong>
-                    {p.id === choice && <Check size={15} aria-hidden="true" />}
-                  </button>
-                )
-              })}
-            </div>
-          )}
-          <div className="ost-studio__features" aria-live="polite">
-            <h2>{planTaglines[choice]}</h2>
-            <ul key={choice}>
-              {planDetails[choice].features.map(({ icon, text }) => (
-                <li key={text}><span aria-hidden="true">{icon}</span>{text}</li>
-              ))}
-            </ul>
-          </div>
-          {checkoutError && <p role="alert">{checkoutError}</p>}
-          <button
-            className="sy-tool__primary"
-            type="button"
-            disabled={selectedCurrent || confirming || !!startingPlanId}
-            onClick={() => {
-              if (confirm) void handlePlanCheckout(plan, period)
-              else {
-                setConfirm(true)
-                studio.panel.current.scrollTo(0, 0)
-              }
-            }}
-          >
-            {confirming
-              ? t('sellerStudio.promo.checking')
-              : startingPlanId
-                ? t('ownerTest_planOpeningStripe')
-                : selectedCurrent
-                  ? t('ownerTest_planCurrent')
-                  : confirm
-                    ? t('sellerStudio.promo.pay', { price: price(plan) })
-                    : t('sellerStudio.choosePlan', { plan: plan.name })}
-          </button>
-          {confirm && (
-            <button
-              type="button"
-              className="ost-studio__back"
-              disabled={!!startingPlanId}
-              onClick={() => {
-                setConfirm(false)
-                setCheckoutError('')
-              }}
-            >
-              {t('oap_publishBack')}
-            </button>
-          )}
-        </section>
-        {successModal && createPortal(successModal, document.body)}
-      </>
-    )
-  }
 
   if (isEmbedded) {
     return (
       <div className="ost ost--embedded">
         {mainColumn}
         {successModal}
-        {checkoutDrawerModel ? (
-          <SubscriptionScreen
-            {...checkoutDrawerModel}
-            loading={Boolean(startingPlanId)}
-            onClose={closeCheckoutDrawer}
-            onSubscribe={handleDrawerSubscribe}
-          />
-        ) : null}
+        {drawer}
       </div>
     )
   }
@@ -768,14 +526,7 @@ export default function OwnerSubscriptionsTestPage({ studio }) {
 
       {mainColumn}
       {successModal}
-      {checkoutDrawerModel ? (
-        <SubscriptionScreen
-          {...checkoutDrawerModel}
-          loading={Boolean(startingPlanId)}
-          onClose={closeCheckoutDrawer}
-          onSubscribe={handleDrawerSubscribe}
-        />
-      ) : null}
+      {drawer}
     </div>
   )
 }

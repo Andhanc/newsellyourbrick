@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { X } from 'lucide-react'
 
@@ -28,6 +29,7 @@ export type SubscriptionScreenProps = {
   defaultPlanId: string
   subscribeButtonText: string
   footerText: string
+  error?: string
   loading?: boolean
   onClose: () => void
   onSubscribe: (planId: string) => void
@@ -42,10 +44,12 @@ export function SubscriptionScreen({
   defaultPlanId,
   subscribeButtonText,
   footerText,
+  error,
   loading = false,
   onClose,
   onSubscribe,
 }: SubscriptionScreenProps) {
+  const { t } = useTranslation()
   const { visible, isClosing, requestClose } = useDrawerDismiss(open, onClose, {
     duration: DRAWER_DISMISS_MS.spring,
   })
@@ -100,7 +104,7 @@ export function SubscriptionScreen({
       <button
         type="button"
         className={`subscription-screen-overlay__backdrop${openBackdrop}${closingBackdrop}`}
-        aria-label="Close"
+        aria-label={t('ownerTest_ariaClose')}
         onClick={() => requestClose()}
       />
       <div className={cn('subscription-screen', sheetMotionClass)} role="dialog" aria-modal="true" aria-label={`${appName} ${planType}`}>
@@ -113,7 +117,7 @@ export function SubscriptionScreen({
               ref={closeButtonRef}
               type="button"
               className="subscription-screen__close"
-              aria-label="Close"
+              aria-label={t('ownerTest_ariaClose')}
               onClick={() => requestClose()}
             >
               <X size={20} strokeWidth={2.2} aria-hidden />
@@ -176,6 +180,7 @@ export function SubscriptionScreen({
             })}
           </div>
 
+          {error && <p className="subscription-screen__error" role="alert">{error}</p>}
           <button
             type="button"
             className="subscription-screen__cta"

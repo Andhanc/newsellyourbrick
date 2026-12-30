@@ -11349,6 +11349,35 @@
   "compareNeedsLikes_cta": "Like another property",
   "compareNeedsLikes_close": "Close",
   "sellerStudio": {
+    "offers": {
+      "toPro": "List your entire portfolio with Pro and see which properties catch buyers’ attention.",
+      "toVip": "With VIP, connect your sales data to AI and discuss deals with your assistant.",
+      "top": "You have every seller tool. Explore what each plan includes.",
+      "current": "Your plan",
+      "upgrade": "Upgrade to {{plan}}",
+      "preview": "Explore {{plan}}",
+      "included": "Included in {{plan}}",
+      "saving": "Save {{amount}}",
+      "stats": "Views and enquiries by listing",
+      "calendar": "Viewing and task calendar",
+      "deck": "PDF presentations for buyers",
+      "analytics": "Demand reports and sales forecasts",
+      "assistant": "AI sales assistant",
+      "plugins": "Connect external AI services",
+      "custom": "Setup tailored to your business",
+      "standard": {
+        "headline": "Stay on top of your first sales",
+        "description": "Track interest in each listing and schedule viewings in one place."
+      },
+      "pro": {
+        "headline": "List without limits",
+        "description": "Compare demand across your portfolio and send buyers a presentation while they’re still deciding."
+      },
+      "institutional": {
+        "headline": "Your AI sales assistant",
+        "description": "Ask which buyers are due for a follow-up. Your assistant checks your sales records for you."
+      }
+    },
     "checkingPayment": "Checking payment…",
     "feePaid": "Payment successful!",
     "paidNotSent": "We couldn’t submit your listing for review. Check your draft and try again.",

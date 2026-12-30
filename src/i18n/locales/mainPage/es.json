@@ -11349,6 +11349,35 @@
   "compareNeedsLikes_cta": "Dar me gusta a otro",
   "compareNeedsLikes_close": "Cerrar",
   "sellerStudio": {
+    "offers": {
+      "toPro": "Con Pro, publique toda su cartera y descubra qué inmuebles atraen a los compradores.",
+      "toVip": "Con VIP, conecte sus datos de ventas a la IA y consulte las operaciones con su asistente.",
+      "top": "Ya dispone de todas las herramientas de venta. Compare los planes.",
+      "current": "Su plan",
+      "upgrade": "Pasar a {{plan}}",
+      "preview": "Ver {{plan}}",
+      "included": "Incluido en {{plan}}",
+      "saving": "Ahorre {{amount}}",
+      "stats": "Visitas y consultas por anuncio",
+      "calendar": "Calendario de visitas y tareas",
+      "deck": "Presentaciones en PDF para compradores",
+      "analytics": "Informes de demanda y previsiones de ventas",
+      "assistant": "Asistente de ventas con IA",
+      "plugins": "Conexión con servicios de IA externos",
+      "custom": "Configuración a medida para su negocio",
+      "standard": {
+        "headline": "Sus primeras ventas bajo control",
+        "description": "Consulte el interés por sus anuncios y programe visitas desde un solo lugar."
+      },
+      "pro": {
+        "headline": "Publique sin límites",
+        "description": "Compare la demanda de sus inmuebles y envíe una presentación al comprador mientras decide."
+      },
+      "institutional": {
+        "headline": "Su asistente de ventas con IA",
+        "description": "Pregunte a qué compradores conviene volver a contactar. Su asistente consultará los datos de ventas."
+      }
+    },
     "checkingPayment": "Comprobando el pago…",
     "feePaid": "¡Pago realizado con éxito!",
     "paidNotSent": "No se ha podido enviar el anuncio a revisión. Comprueba el borrador y vuelve a intentarlo.",

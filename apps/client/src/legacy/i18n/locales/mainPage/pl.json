@@ -11349,6 +11349,35 @@
   "compareNeedsLikes_cta": "Polub kolejny obiekt",
   "compareNeedsLikes_close": "Zamknij",
   "sellerStudio": {
+    "offers": {
+      "toPro": "Z Pro wystawisz wszystkie nieruchomości i zobaczysz, które przyciągają kupujących.",
+      "toVip": "Z VIP połączysz dane sprzedażowe z AI i omówisz transakcje z asystentem.",
+      "top": "Masz dostęp do wszystkich narzędzi sprzedaży. Porównaj plany.",
+      "current": "Twój plan",
+      "upgrade": "Przejdź na {{plan}}",
+      "preview": "Zobacz {{plan}}",
+      "included": "W ramach {{plan}}",
+      "saving": "Oszczędzasz {{amount}}",
+      "stats": "Wyświetlenia i zapytania o ogłoszenia",
+      "calendar": "Kalendarz prezentacji i zadań",
+      "deck": "Prezentacje PDF dla kupujących",
+      "analytics": "Raporty o popycie i prognozy sprzedaży",
+      "assistant": "Asystent sprzedaży AI",
+      "plugins": "Integracja z zewnętrznymi usługami AI",
+      "custom": "Konfiguracja dopasowana do firmy",
+      "standard": {
+        "headline": "Pierwsze sprzedaże pod kontrolą",
+        "description": "Śledź zainteresowanie ogłoszeniami i planuj prezentacje w jednym miejscu."
+      },
+      "pro": {
+        "headline": "Ogłoszenia bez limitu",
+        "description": "Porównuj popyt na nieruchomości i wyślij prezentację, gdy kupujący rozważa ofertę."
+      },
+      "institutional": {
+        "headline": "Twój asystent sprzedaży AI",
+        "description": "Zapytaj, z którymi kupującymi warto odnowić kontakt. Asystent sprawdzi Twoje dane sprzedażowe."
+      }
+    },
     "checkingPayment": "Sprawdzamy płatność…",
     "feePaid": "Płatność zakończona pomyślnie!",
     "paidNotSent": "Nie udało się przesłać ogłoszenia do moderacji. Sprawdź wersję roboczą i spróbuj ponownie.",

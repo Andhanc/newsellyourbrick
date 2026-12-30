@@ -11349,6 +11349,35 @@
   "compareNeedsLikes_cta": "Weiteres Objekt liken",
   "compareNeedsLikes_close": "Schließen",
   "sellerStudio": {
+    "offers": {
+      "toPro": "Mit Pro inserieren Sie Ihr gesamtes Portfolio und sehen, welche Immobilien Käufer interessieren.",
+      "toVip": "Mit VIP nutzen Sie Ihre Verkaufsdaten, um mit Ihrem KI-Assistenten über Abschlüsse zu sprechen.",
+      "top": "Sie haben Zugriff auf alle Verkaufstools. Vergleichen Sie die Tarife.",
+      "current": "Ihr Tarif",
+      "upgrade": "Zu {{plan}} wechseln",
+      "preview": "{{plan}} ansehen",
+      "included": "In {{plan}} enthalten",
+      "saving": "{{amount}} sparen",
+      "stats": "Aufrufe und Anfragen je Inserat",
+      "calendar": "Kalender für Besichtigungen und Aufgaben",
+      "deck": "PDF-Präsentationen für Käufer",
+      "analytics": "Nachfrageberichte und Verkaufsprognosen",
+      "assistant": "KI-Verkaufsassistent",
+      "plugins": "Externe KI-Dienste verbinden",
+      "custom": "Einrichtung passend zu Ihrem Unternehmen",
+      "standard": {
+        "headline": "Die ersten Verkäufe im Blick",
+        "description": "Verfolgen Sie das Interesse an Ihren Inseraten und planen Sie Besichtigungen an einem Ort."
+      },
+      "pro": {
+        "headline": "Inserieren ohne Limit",
+        "description": "Vergleichen Sie die Nachfrage und schicken Sie Interessenten gleich ein passendes Exposé."
+      },
+      "institutional": {
+        "headline": "Ihr KI-Verkaufsassistent",
+        "description": "Fragen Sie, bei welchen Käufern Sie nachfassen sollten. Der Assistent prüft dafür Ihre Verkaufsdaten."
+      }
+    },
     "checkingPayment": "Zahlung wird geprüft…",
     "feePaid": "Zahlung erfolgreich!",
     "paidNotSent": "Das Inserat konnte nicht zur Prüfung eingereicht werden. Prüfe den Entwurf und versuche es erneut.",
