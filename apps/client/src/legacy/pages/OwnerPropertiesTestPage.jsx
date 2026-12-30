@@ -890,7 +890,7 @@ function PropertiesPagination({ currentPage, totalPages, totalItems, onPageChang
   )
 }
 
-export default function OwnerPropertiesTestPage() {
+export default function OwnerPropertiesTestPage({studio}) {
   const { t, i18n } = useTranslation()
   const intlLocale = useMemo(() => getOwnerTestIntlLocale(i18n.language), [i18n.language])
   const { fullName, roleLabel } = useOwnerTestProfile()
@@ -1495,6 +1495,46 @@ export default function OwnerPropertiesTestPage() {
       />
     </>
   )
+
+  if (studio)
+    return (
+      <>
+        {studio.action('add', 'sy-pill black')}
+        <button className="sy-pill" onClick={() => setShowFileUploadModal(true)}>
+          <Upload size={19} />
+          {t('ownerQuickAddCsv')}
+        </button>
+        <h2>{t('ownerPurchasedTitle')}</h2>
+        {purchasedLoading
+          ? t('ownerPurchasedLoading')
+          : !purchasedRows.length
+            ? studio.noData
+            : purchasedRows.map((row) => (
+                <article key={row.key || row.id} className="sy-card sf-fields">
+                  <strong>{row.title}</strong>
+                  {row.canSell && (
+                    <button
+                      className="sy-pill black"
+                      disabled={row.sellBlocked || sellingPropertyId != null}
+                      onClick={() => handleSellPurchasedProperty(row)}
+                    >
+                      {t('buyerCabinet_sellProperty')}
+                    </button>
+                  )}
+                  {row.sellBlocked && <small>{t('ownerPurchased_sellLockedHint')}</small>}
+                </article>
+              ))}
+        <FileUploadModal
+          isOpen={showFileUploadModal}
+          onClose={() => setShowFileUploadModal(false)}
+          userId={getOwnerPropertiesUserId()}
+          onSuccess={() => {
+            loadProperties()
+            studio.load()
+          }}
+        />
+      </>
+    )
 
   if (isEmbedded) return <div className="op op--embedded">{mainColumn}</div>
 

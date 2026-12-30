@@ -3,6 +3,12 @@ function createdAtTime(row) {
   return Number.isFinite(time) ? time : 0
 }
 
+// Imported listings can have identical or missing timestamps. Keep pagination and seller ranks stable.
+export function compareShareOrder(left, right) {
+  return createdAtTime(right) - createdAtTime(left) ||
+    left.source_table.localeCompare(right.source_table) || right.id - left.id
+}
+
 export function mergeShareRowsPage(apartments = [], houses = [], offset = 0, limit = 100) {
   const taggedApartments = apartments.map((row) => ({
     ...row,
@@ -16,7 +22,7 @@ export function mergeShareRowsPage(apartments = [], houses = [], offset = 0, lim
   const safeLimit = Math.max(1, Number(limit) || 100)
 
   return [...taggedApartments, ...taggedHouses]
-    .sort((left, right) => createdAtTime(right) - createdAtTime(left))
+    .sort(compareShareOrder)
     .slice(safeOffset, safeOffset + safeLimit)
 }
 

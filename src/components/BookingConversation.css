@@ -1,0 +1,56 @@
+.sy-conversation {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  margin: 12px 0;
+  color: #101619;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.sy-conversation button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border: 1px solid #cae9ec;
+  background: white;
+  color: #11434a;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 20px;
+}
+.sy-conversation > button:first-child,
+.sy-conversation p[data-own='true'] {
+  background: #caf8f7;
+}
+.sy-conversation div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sy-conversation [role='log'] {
+  display: grid;
+  max-height: 215px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.sy-conversation p {
+  margin: 0;
+  justify-self: start;
+  max-width: 85%;
+  background: #eef1f7;
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+.sy-conversation p[data-own='true'] {
+  justify-self: end;
+}
+.sy-conversation time {
+  display: block;
+  font-size: 11px;
+  margin-top: 3px;
+  opacity: 0.72;
+}

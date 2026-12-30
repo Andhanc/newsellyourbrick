@@ -80,7 +80,7 @@ export function OwnerTestNavigationProvider({ children }) {
         session_id: params.session_id,
       })
       const qs = sp.toString()
-      navigate(qs ? `${path}?${qs}` : path, { replace: false })
+      navigate(qs ? `${path}?${qs}` : path, { replace: false, state: params.studio ? { studio: true } : undefined })
     },
     [navigate]
   )

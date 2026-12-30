@@ -1,0 +1,58 @@
+
+.owner-assistant-test .chat-widget__message--bot:has(.ov-chat-reply) {
+  width: 100%;
+  max-width: none;
+}
+
+.ov-chat-reply {
+  --ov-ink: #f4fffd;
+  --ov-muted: #cef0ec;
+  --ov-accent: #a5f8e4;
+  --ov-line: rgb(224 255 254 / 28%);
+  --ov-glass: rgb(7 58 64 / 72%);
+  min-width: 0;
+  margin-top: 7px;
+}
+
+.ov-chat-reply h2, .ov-chat-reply h3, .ov-chat-reply p { margin: 0; }
+
+.ov-chat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+}
+.ov-chat-actions .chat-widget__button { display: inline-flex; align-items: center; gap: 7px; }
+.ov-chat-reply .ov-properties { margin-top: 8px; }
+.ov-properties {
+  display: grid;
+  flex: none;
+  gap: 3px;
+  max-height: min(32dvh, 260px);
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--ov-line);
+  border-radius: 16px;
+  background: var(--ov-glass);
+  color: var(--ov-ink);
+}
+
+.ov-properties button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.ov-properties button:hover, .ov-properties button[aria-pressed="true"] { background: #c5fffb23; }
+.ov-properties svg { flex: none; color: var(--ov-accent); }
+.ov-properties small { margin-inline-start: auto; color: var(--ov-muted); white-space: nowrap; }
+.ov-properties p { padding: 10px; color: var(--ov-muted); font-size: 13px; }

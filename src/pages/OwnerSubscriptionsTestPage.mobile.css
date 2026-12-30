@@ -881,3 +881,249 @@
     font-size: 14px;
   }
 }
+
+@media (max-width: 900px) {
+  .ost-pricing-hero .ost-pricing-hero__title {
+    width: 100%;
+    max-width: 550px;
+    box-sizing: border-box;
+    padding: 20px 35% 20px 16px;
+    align-items: flex-start;
+    text-align: left;
+    letter-spacing: -.055em;
+    color: #141622;
+    font-size: clamp(24px, 6.5vw, 34px);
+    border-radius: 26px;
+    background: url(/images/seller-studio/pro.webp) right -8px center / 42% auto no-repeat,linear-gradient(140deg,#c1fafa,#eef4ff 60%,#cec3ff);
+    box-shadow: 0 8px 18px #53588111;
+  }
+  .ost-pricing-hero__title .ost-pricing-hero__pill { background: #15151c; color: white }
+}
+
+/* Seller studio subscription picker and checkout. */
+.sy-studio .ost-studio {
+  gap: clamp(13px, 1.75dvh, 20px);
+}
+.sp-scroll .sy-studio:has(.ost-studio__date) {
+  --tool-art-width: min(50vw, clamp(100px, 100dvh - 680px, 215px));
+}
+.ost-studio__summary,
+.ost-studio__summary button,
+.ost-studio__period button,
+.ost-studio__features li {
+  display: flex;
+  align-items: center;
+}
+.ost-studio__summary {
+  justify-content: space-between;
+  gap: 12px;
+}
+.sy-studio .ost-studio__summary h1 {
+  font-size: 23px;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.sy-studio .ost-studio__summary strong {
+  text-align: right;
+  font-size: 20px;
+}
+.sy-studio .ost-studio__summary button {
+  justify-content: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 8px 11px;
+  background: #e4f9f7;
+  border-radius: 14px;
+  color: #006973;
+  font-size: 13px;
+}
+.sy-studio .ost-studio small {
+  color: #596a74;
+}
+.ost-studio__date {
+  margin-top: 5px;
+}
+.ost-studio__period,
+.ost-studio__tiers {
+  display: grid;
+  gap: 8px;
+}
+.ost-studio__period {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 16px;
+  padding: 4px;
+  background: #f0f5f6;
+  gap: 4px;
+}
+.sy-studio .ost-studio__period button {
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  font-size: 14px;
+  text-align: center;
+  line-height: 1.15;
+  border-radius: 12px;
+  color: #526069;
+}
+.ost-studio__period button[aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 2px 6px #153d4517;
+  color: #10191c;
+}
+.ost-studio__period span {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 6px;
+  border-radius: 8px;
+  color: #00646d;
+  background: #c9f5ef;
+}
+.ost-studio__tiers {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.sy-studio .ost-studio__tiers button {
+  display: grid;
+  position: relative;
+  place-items: center;
+  gap: 4px;
+  padding: 13px 3px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #455660;
+  border: 1px solid #dfe8eb;
+}
+.ost-studio__tiers svg:first-child {
+  margin-bottom: 3px;
+}
+.sy-studio .ost-studio__tiers strong {
+  font-size: clamp(16px, 4.7vw, 21px);
+  letter-spacing: -0.045em;
+  color: #141d21;
+  white-space: nowrap;
+}
+.sy-studio .ost-studio__tiers button[aria-pressed='true'] {
+  color: #006672;
+  background: linear-gradient(160deg, #ebfffb, #ccf6f4);
+  border-color: #0099a9;
+  box-shadow: inset 0 0 0 1px #0099a9, 0 5px 13px #0099a91c;
+}
+.ost-studio__tiers button[aria-pressed='true'] strong {
+  color: #004e55;
+}
+.ost-studio__tiers svg:last-child {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  color: #fff;
+  background: #008792;
+  border-radius: 50%;
+  padding: 2px;
+  stroke-width: 3;
+}
+.sy-studio .ost-studio__features h2 {
+  font-size: 17px;
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+}
+.ost-studio__features ul {
+  padding: 0;
+  margin: 11px 0 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.ost-studio__features li {
+  gap: 11px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.ost-studio__features span {
+  flex: 0 0 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  background: #e8f9f7;
+  color: #007985;
+  border-radius: 10px;
+}
+.ost-studio__features svg {
+  width: 18px;
+  height: 18px;
+}
+.sy-studio .ost-studio__back {
+  text-align: center;
+  min-height: 42px;
+  border-radius: 14px;
+  background: #f2f6f7;
+}
+.sy-studio .ost-studio [role='alert'] {
+  color: #a5341d;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ost-studio__features ul {
+    animation: sy-enter .26s ease-out;
+  }
+}
+@media (max-height: 770px) {
+  .sy-studio .ost-studio {
+    gap: 12px;
+  }
+  .sy-studio .ost-studio__tiers button {
+    padding-block: 9px;
+  }
+  .ost-studio__features ul {
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .ost-studio__features span {
+    flex-basis: 27px;
+    height: 27px;
+  }
+}
+@media (max-width: 365px) {
+  .sy-studio .ost-studio__period button,
+  .sy-studio .ost-studio__tiers button {
+    font-size: 13px;
+  }
+  .ost-studio__tiers {
+    gap: 5px;
+  }
+}
+@media (max-height: 740px) {
+  .sp-scroll .sy-studio:has(.ost-studio) {
+    --tool-art-width: 88px;
+  }
+}
+@media (max-height: 690px) {
+  .sp-scroll .sy-studio:has(.ost-studio) {
+    --tool-cover: calc(max(12px, env(safe-area-inset-top)) + 62px);
+  }
+  .ost-studio .sy-tool__hero {
+    display: none;
+  }
+  .sy-studio .ost-studio {
+    padding-top: 21px;
+    gap: 10px;
+  }
+  .sy-studio .ost-studio__tiers button {
+    padding-block: 7px;
+  }
+  .sy-studio .ost-studio__features h2 {
+    font-size: 15px;
+  }
+}
+.ost-studio-success {
+  --ost-gradient-brand: linear-gradient(140deg, #00a7af, #006672);
+}
+.ost-studio-success .ost-success-modal__btn {
+  background: #222629;
+  min-height: 52px;
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: 0 6px 16px #00b6b625;
+}

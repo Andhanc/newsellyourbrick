@@ -353,8 +353,8 @@ export async function confirmListingPublicationFeeSession(sessionId, userId) {
       body: JSON.stringify({ session_id: sessionId, userId: String(userId) }),
     })
     const data = await res.json().catch(() => ({}))
-    if (!res.ok) {
-      return { ok: false, error: data.error || data.message || 'confirm_failed' }
+    if (!res.ok || data?.success !== true) {
+      return { ok: false, error: data?.error || data?.message || 'confirm_failed' }
     }
     return { ok: true, data: data.data }
   } catch (e) {

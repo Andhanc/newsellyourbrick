@@ -1,53 +1,28 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { Badge, Check } from 'lucide-react'
-import { sheetHandleDragProps, useBottomSheetDrag } from '../hooks/useBottomSheetDrag'
-import { useDrawerDismiss, DRAWER_DISMISS_MS } from '../hooks/useDrawerDismiss'
+import { ArrowRight, Check, CircleAlert, LoaderCircle, Sparkle } from 'lucide-react'
 import { triggerPublishSuccessHaptic } from '../utils/haptics'
 import { setNativePublishSuccessVibrationActive } from '../utils/nativeDomBridge'
 import Confetti from './Confetti'
-import './Confetti.css'
 import './OapPublishSuccessDrawer.css'
 
-export default function OapPublishSuccessDrawer({
-  isOpen,
-  onClose,
-  onViewProperties,
-}) {
+const colors = ['#08bdb8', '#8eeae0', '#00a2b3', '#ffcc66', '#bbbdff']
+
+export default function OapPublishSuccessDrawer({ stage, paid, onHome, onViewProperties, onRetry, onEdit, detail }) {
   const { t } = useTranslation()
-  const [entered, setEntered] = useState(false)
-  const { visible, isClosing, requestClose } = useDrawerDismiss(isOpen, onClose, {
-    duration: DRAWER_DISMISS_MS.panel,
-  })
-  const sheetDrag = useBottomSheetDrag({
-    isOpen,
-    visible,
-    isClosing,
-    requestClose,
-    dismissOnly: true,
-  })
-
+  const panel = useRef(null)
+  const submitted = stage === 'submitted'
+  const busy = stage === 'checking' || stage === 'publishing'
+  const failed = stage === 'failed'
+  const confirmed = submitted || paid
   useEffect(() => {
-    if (!visible) {
-      setEntered(false)
-      return undefined
-    }
-    const frame = requestAnimationFrame(() => setEntered(true))
-    return () => cancelAnimationFrame(frame)
-  }, [visible])
-
+    const dialog = panel.current
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
   useEffect(() => {
-    if (!visible) return undefined
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = prev
-    }
-  }, [visible])
-
-  useEffect(() => {
-    if (!isOpen || isClosing) return undefined
+    if (!submitted) return undefined
     let cancelled = false
     let stopBrowserHaptic = null
 
@@ -65,73 +40,52 @@ export default function OapPublishSuccessDrawer({
       stopBrowserHaptic?.()
       void setNativePublishSuccessVibrationActive(false)
     }
-  }, [isOpen, isClosing])
+  }, [submitted])
 
-  if (!visible || typeof document === 'undefined') return null
-
-  const handleViewProperties = () => {
-    requestClose(() => onViewProperties?.())
-  }
+  const title = busy ? t(stage === 'checking' ? 'sellerStudio.checkingPayment' : 'oap_journeyPublishLoading')
+    : paid ? t('sellerStudio.feePaid')
+    : submitted ? t('oap_journeyPublishSuccessTitle')
+    : failed ? t('oap_publishSubmitError')
+    : stage === 'verification' ? t('verificationDocsTitle')
+    : t('oap_publishPaymentConfirmError')
 
   return createPortal(
-    <>
-      <div
-        className={`oap-publish-success-drawer__backdrop${isClosing ? ' drawer-dismiss-backdrop--closing' : ''}`}
-        aria-hidden="true"
-      />
-      {visible && !isClosing ? (
-        <Confetti className="oap-publish-success-drawer__confetti" count={110} minSize={6} maxSize={13} loop spreadOnMount />
-      ) : null}
-      <div
-        className="oap-publish-success-drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="oap-publish-success-drawer-title"
-        aria-describedby="oap-publish-success-drawer-description"
-      >
-        <div
-          ref={sheetDrag.panelRef}
-          className={`oap-publish-success-drawer__sheet${
-            entered && !isClosing ? ' oap-publish-success-drawer__sheet--entering' : ''
-          }${isClosing ? ' oap-publish-success-drawer__sheet--closing drawer-dismiss-from-bottom--closing' : ''}`}
-          style={sheetDrag.panelDragStyle}
-        >
-          <div
-            className="oap-publish-success-drawer__handle"
-            aria-hidden="true"
-            {...sheetHandleDragProps(sheetDrag)}
-          >
-            <span className="oap-publish-success-drawer__handle-pill" />
+    <dialog className="oap-result" ref={panel} aria-labelledby="oap-result-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        if (submitted) onViewProperties()
+      }}>
+      {submitted && <Confetti spreadOnMount count={42} minSize={5} maxSize={10} colors={colors} />}
+      <div className="oap-result-inner">
+        <div className="oap-result-main" role="status" aria-live="polite">
+          <div className="oap-result-symbol" data-status={busy ? 'busy' : confirmed ? 'done' : 'error'} aria-hidden="true">
+            {busy ? <LoaderCircle size={58} /> : confirmed ? (
+              <>
+                <Check size={68} strokeWidth={3.5} />
+                <Sparkle size={27} fill="currentColor" />
+                <Sparkle size={19} fill="currentColor" />
+              </>
+            ) : <CircleAlert size={58} />}
           </div>
-
-          <div className="oap-publish-success-drawer__body">
-            <div className="oap-publish-success-drawer__badge" aria-hidden="true">
-              <Badge className="oap-publish-success-drawer__badge-shape" size={86} strokeWidth={1.7} />
-              <Check className="oap-publish-success-drawer__badge-check" size={43} strokeWidth={3.2} />
-            </div>
-
-            <div className="oap-publish-success-drawer__copy">
-              <h2 id="oap-publish-success-drawer-title" className="oap-publish-success-drawer__title">
-                {t('oap_journeyPublishSuccessTitle')}
-              </h2>
-              <p id="oap-publish-success-drawer-description" className="oap-publish-success-drawer__lead">
-                {t('oap_journeyPublishSuccessText')}
-              </p>
-            </div>
-
-            <div className="oap-publish-success-drawer__actions">
-              <button
-                type="button"
-                className="oap-publish-success-drawer__cta"
-                onClick={handleViewProperties}
-              >
-                {t('oap_journeyPublishSuccessPropertiesBtn')}
-              </button>
-            </div>
-          </div>
+          <h1 id="oap-result-title">{title}</h1>
+          {submitted && <p>{t('oap_journeyPublishSuccessText')}</p>}
+          {failed && <p>{t('sellerStudio.paidNotSent')}</p>}
+          {stage === 'verification' && <p>{t('sellerStudio.paidVerify')}</p>}
+          {detail && <p className="oap-result-detail">{detail}</p>}
         </div>
+        {!busy && (
+          <div className="oap-result-actions">
+            {stage === 'unconfirmed' && <button type="button" onClick={onRetry}>{t('retryAction')}</button>}
+            {failed && <button type="button" onClick={onEdit}>{t('sellerStudio.overview')}</button>}
+            {stage === 'verification' && <button type="button" onClick={onRetry}>{t('verificationModal_startCta')}</button>}
+            <button type="button" onClick={onViewProperties}>
+              {t('oap_journeyPublishSuccessPropertiesBtn')} <ArrowRight size={19} />
+            </button>
+            <button type="button" onClick={onHome}>{t('oap_journeyPublishSuccessHomeBtn')}</button>
+          </div>
+        )}
       </div>
-    </>,
+    </dialog>,
     document.body,
   )
 }

@@ -24,11 +24,11 @@ const EXPECTED_STANDARD = {
 const EXPECTED_ROLE = {
   en: 'Seller',
   ru: 'Продавец',
-  de: 'Seller',
-  es: 'Seller',
-  fr: 'Seller',
-  pl: 'Seller',
-  sv: 'Seller',
+  de: 'Verkäufer',
+  es: 'Vendedor',
+  fr: 'Vendeur',
+  pl: 'Sprzedawca',
+  sv: 'Säljare',
 }
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8')

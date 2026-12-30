@@ -11,7 +11,7 @@ const sources = await Promise.all([
 
 const matchers = sources.map((source) => source.slice(
   source.indexOf('function matchesMenuPath('),
-  source.indexOf('\nfunction getInitialOpenSections('),
+  source.indexOf('\nfunction splitFullName('),
 ))
 
 test('web and legacy menus use the same active-route matching', () => {

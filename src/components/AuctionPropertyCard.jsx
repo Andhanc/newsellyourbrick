@@ -179,12 +179,15 @@ export default function AuctionPropertyCard({
   formatPrice,
   hideBuyNowAction = false,
   mapNavigateCta = false,
+  mediaAction,
+  footerActions,
+  imageSrc,
 }) {
   const { t } = useTranslation()
   const state = useAuctionCardState(property)
 
   const propertyTitle = property.title || property.name || ''
-  const propertyImage = getPropertyCardImage(property, PROPERTY_CARD_IMAGE_FALLBACK)
+  const propertyImage = imageSrc || getPropertyCardImage(property, PROPERTY_CARD_IMAGE_FALLBACK)
   const propertyImageProps = buildResponsiveImageProps(propertyImage, {
     widths: [320, 480, 640, 800],
     sizes: '(max-width: 500px) 50vw, (max-width: 768px) 50vw, (max-width: 1200px) 50vw, 33vw',
@@ -374,7 +377,7 @@ export default function AuctionPropertyCard({
           </div>
         ) : null}
 
-        {state.isAuctionEndedCard ? null : (
+        {mediaAction ?? (state.isAuctionEndedCard ? null : (
         <button
           type="button"
           className={`auction-card__favorite${isFavorite ? ' auction-card__favorite--active' : ''}`}
@@ -391,7 +394,7 @@ export default function AuctionPropertyCard({
             />
           </svg>
         </button>
-        )}
+        ))}
 
         {showFeatureBadges ? (
           <div className="auction-card__photo-icons" onClick={(e) => e.stopPropagation()}>
@@ -596,7 +599,7 @@ export default function AuctionPropertyCard({
           </div>
           ) : null}
 
-          {!showPrivateClubBand && !state.blocksBid ? (
+          {footerActions ?? (!showPrivateClubBand && !state.blocksBid ? (
             <div
               className={`auction-card__actions${
                 visibleActionCount === 1 ? ' auction-card__actions--single' : ''
@@ -653,8 +656,8 @@ export default function AuctionPropertyCard({
                 </button>
               ) : null}
             </div>
-          ) : null}
-          {state.showSoldPresentation ? (
+          ) : null)}
+          {!footerActions && state.showSoldPresentation ? (
             <button
               type="button"
               className="auction-card__sold-cta"

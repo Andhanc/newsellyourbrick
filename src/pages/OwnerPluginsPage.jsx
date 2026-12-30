@@ -1,7 +1,8 @@
-import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Check } from 'lucide-react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowUpRight, Check, ChevronRight } from 'lucide-react'
 import { Trans, useTranslation } from 'react-i18next'
-import { GoogleIcon } from '../components/icons/ContactChannelIcons'
+import { GoogleIcon, WhatsAppIcon } from '../components/icons/ContactChannelIcons'
+import { requestSellerCrm } from '../services/sellerCrmApi'
 import { OwnerAssistantPluginDrawer, OwnerMcpConsent, OwnerPluginDrawer } from '../components/OwnerAiPlugins'
 import { useOwnerCalendarConnection } from '../hooks/useOwnerCalendarConnection'
 import './OwnerPluginsPage.css'
@@ -15,12 +16,12 @@ const calendarProvider = {
   shortLabelKey: 'ownerPlugins.pickerProviders.calendar',
 }
 
-const providers = [
-  calendarProvider,
+const assistants = [
   { id: 'chatgpt', icon: 'chatgpt.png', labelKey: 'ownerPlugins.pickerProviders.chatgpt' },
   { id: 'claude', icon: 'claude.jpg', labelKey: 'ownerPlugins.pickerProviders.claude' },
   { id: 'gemini', icon: 'gemini.jpg', labelKey: 'ownerPlugins.pickerProviders.gemini' },
 ]
+const providers = [calendarProvider, ...assistants]
 const count = providers.length
 const slides = [...providers, ...providers, ...providers]
 const initialIndex = count + 1
@@ -80,6 +81,104 @@ function CalendarPluginDrawer({ calendar, onConnect, onClose }) {
   )
 }
 
+function WhatsAppService({ studio: { getToken, lang, nav } }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const [settings, setSettings] = useState(null)
+  const [failed, setFailed] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [reload, setReload] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoading(true)
+    setFailed(false)
+    requestSellerCrm('/whatsapp', { getToken, signal: controller.signal })
+      .then((result) => { if (!controller.signal.aborted) setSettings(result) })
+      .catch(() => { if (!controller.signal.aborted) setFailed(true) })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [getToken, reload])
+
+  async function change() {
+    if (failed) {
+      setReload((n) => n + 1)
+      return
+    }
+    if (!settings.phone) {
+      nav('settings')
+      return
+    }
+    setSaving(true)
+    try {
+      const result = await requestSellerCrm('/whatsapp', {
+        getToken, method: 'POST', body: { enabled: !settings.enabled, locale: lang },
+      })
+      setSettings(result)
+      setOpen(false)
+    } catch {
+      setFailed(true)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const action = failed ? 'ownerPlugins.retry'
+    : loading || saving || !settings ? 'ownerPlugins.working'
+    : !settings.phone ? 'ownerPlugins.whatsapp.addPhone'
+    : settings.enabled ? 'ownerPlugins.whatsapp.disable' : 'ownerPlugins.whatsapp.enable'
+  const icon = <span className="sf-plugins__whatsapp"><WhatsAppIcon size={28} /></span>
+  return (
+    <section className="sf-plugins__group" aria-labelledby="plugin-whatsapp-title">
+      <h2 id="plugin-whatsapp-title">{t('ownerTest_notificationsTitle')}</h2>
+      <button
+        type="button"
+        className="sf-plugins__service"
+        aria-haspopup="dialog"
+        onClick={() => {
+          setReload((n) => n + 1)
+          setOpen(true)
+        }}
+      >
+        {icon}
+        <span>
+          <strong>{t('ownerPlugins.whatsapp.title')}</strong>
+          {settings?.enabled ? (
+            <small role="status">{t(settings.ready ? 'ownerPlugins.whatsapp.enabled' : 'ownerPlugins.whatsapp.paused')}</small>
+          ) : <small>{t('ownerPlugins.whatsapp.hint')}</small>}
+        </span>
+        {settings?.enabled && settings.ready ? <Check size={19} /> : <ChevronRight size={19} aria-hidden="true" />}
+      </button>
+      {open && (
+        <OwnerPluginDrawer
+          provider="whatsapp"
+          title={t('ownerPlugins.whatsapp.title')}
+          icon={icon}
+          promo
+          onClose={() => setOpen(false)}
+          footer={(
+            <button type="button" className="sy-tool__primary" disabled={saving || loading} onClick={change}>
+              {t(action)}
+            </button>
+          )}
+        >
+          <p>{t('ownerPlugins.whatsapp.description')}</p>
+          {failed ? (
+            <p role="alert">{t('ownerPlugins.whatsapp.error')}</p>
+          ) : settings && (
+            <>
+              <p>{settings.phone
+                ? t('ownerPlugins.whatsapp.phone', { phone: settings.phone })
+                : t('ownerPlugins.whatsapp.missing')}</p>
+              {settings.phone && !settings.ready && <p role="status">{t('ownerPlugins.whatsapp.offline')}</p>}
+            </>
+          )}
+        </OwnerPluginDrawer>
+      )}
+    </section>
+  )
+}
+
 function McpPromo() {
   const { t } = useTranslation()
 
@@ -122,7 +221,7 @@ function McpPromo() {
   )
 }
 
-export default function OwnerPluginsPage() {
+export default function OwnerPluginsPage({studio}) {
   const { t } = useTranslation()
   const trackRef = useRef(null)
   const targetIndex = useRef(initialIndex)
@@ -146,24 +245,25 @@ export default function OwnerPluginsPage() {
 
   useLayoutEffect(() => {
     const track = trackRef.current
+    if (!track) return
     const items = Array.from(track.children)
 
     let settleTimer
     let frame
     let lastWheel = -Infinity
     let drag
-    let suppressClick = false
+    let centeredItem
 
     function paint() {
       const position = track.scrollLeft / slideWidth(track)
-      for (const [index, item] of items.entries()) {
-        const distance = index - position
-        const magnitude = Math.abs(distance)
-        const emphasis = Math.max(0, 1 - magnitude)
-        const shift = -Math.sign(distance) * 19 * Math.min(1, Math.max(0, magnitude - 1))
-        item.style.setProperty('--emphasis', emphasis.toFixed(3))
-        item.style.setProperty('--side-shift', `${shift.toFixed(2)}px`)
+      const index = Math.round(position)
+      const item = items[index]
+      if (item !== centeredItem) {
+        centeredItem?.style.removeProperty('--emphasis')
+        centeredItem = item
       }
+      const emphasis = Math.max(0, 1 - 2 * Math.abs(index - position))
+      centeredItem?.style.setProperty('--emphasis', emphasis.toFixed(3))
     }
 
     function onScroll() {
@@ -194,7 +294,6 @@ export default function OwnerPluginsPage() {
 
     function onPointerDown(event) {
       if (event.pointerType !== 'mouse' || event.button !== 0) return
-      suppressClick = false
       drag = { id: event.pointerId, x: event.clientX, left: track.scrollLeft, active: false }
     }
 
@@ -215,16 +314,9 @@ export default function OwnerPluginsPage() {
       const wasDragging = drag.active
       drag = undefined
       if (!wasDragging) return
-      suppressClick = true
       const index = Math.round(track.scrollLeft / slideWidth(track))
       delete track.dataset.dragging
       moveTo(index)
-    }
-
-    function onClickCapture(event) {
-      if (!suppressClick || event.detail === 0) return
-      suppressClick = false
-      event.stopPropagation()
     }
 
     function alignTrack() {
@@ -241,7 +333,6 @@ export default function OwnerPluginsPage() {
     track.addEventListener('pointermove', onPointerMove)
     track.addEventListener('pointerup', finishDrag)
     track.addEventListener('pointercancel', finishDrag)
-    track.addEventListener('click', onClickCapture, true)
     return () => {
       resizeObserver.disconnect()
       track.removeEventListener('scroll', onScroll)
@@ -250,7 +341,6 @@ export default function OwnerPluginsPage() {
       track.removeEventListener('pointermove', onPointerMove)
       track.removeEventListener('pointerup', finishDrag)
       track.removeEventListener('pointercancel', finishDrag)
-      track.removeEventListener('click', onClickCapture, true)
       window.cancelAnimationFrame(frame)
       window.clearTimeout(settleTimer)
     }
@@ -275,82 +365,141 @@ export default function OwnerPluginsPage() {
   }
 
   return (
-    <main className="owner-plugins" aria-labelledby="owner-plugins-title">
-      <h1 id="owner-plugins-title">{t('ownerPlugins.pickerTitle')}</h1>
-      <OwnerMcpConsent />
-      <div
-        ref={trackRef}
-        className="owner-plugins__track"
-        role="group"
-        aria-labelledby="owner-plugins-title"
-        aria-describedby="owner-plugins-hint"
-        tabIndex={0}
-        onKeyDown={onKeyDown}
-      >
-        {slides.map(({ id, icon, labelKey, shortLabelKey = labelKey }, index) => {
-          const duplicate = index < count || index >= 2 * count
-          return (
-            <div className="owner-plugins__slide" key={index}>
-              <button
-                type="button"
-                className="owner-plugins__pill"
-                data-provider={id}
-                tabIndex={-1}
-                aria-hidden={duplicate || undefined}
-                aria-label={t(labelKey)}
-                aria-pressed={id === activeProvider.id}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  trackRef.current.focus({ preventScroll: true })
-                  moveTo(index)
-                }}
-              >
-                <img className="owner-plugins__badge" src={`/images/owner-plugins/${icon}`} alt="" draggable={false} />
-                <span className="owner-plugins__label" aria-hidden="true">{t(shortLabelKey)}</span>
-              </button>
+    <section className={studio ? 'sf-plugins sy-tool' : 'owner-plugins'} aria-labelledby="owner-plugins-title">
+      {studio ? (
+        <>
+          <OwnerMcpConsent />
+          <h1 id="owner-plugins-title">{t('ownerPlugins.nav')}</h1>
+          <img
+            className="sy-tool__hero"
+            src="/images/owner-plugins/plugins-hero.webp"
+            width="840"
+            height="672"
+            alt=""
+          />
+          <section className="sf-plugins__group" aria-labelledby="plugin-calendar-title">
+            <h2 id="plugin-calendar-title">{t('testDriveBooking_hintBusyTag')}</h2>
+            <button
+              type="button"
+              className="sf-plugins__service"
+              aria-haspopup="dialog"
+              onClick={() => setConnectionProvider(calendarProvider)}
+            >
+              <img src="/images/owner-plugins/calendar.jpg" width="44" height="44" alt="" />
+              <span>
+                <strong>{t('ownerPlugins.provider')}</strong>
+                <small>{t(calendar.status === 'connected' ? 'ownerPlugins.status.connected' : 'ownerPlugins.serviceHints.calendar')}</small>
+              </span>
+              {calendar.status === 'connected'
+                ? <Check size={19} aria-label={t('ownerPlugins.status.connected')} />
+                : <ChevronRight size={19} aria-hidden="true" />}
+            </button>
+            {calendar.messageKey && <p role="status">{t(calendar.messageKey)}</p>}
+          </section>
+          <WhatsAppService key={studio.data.sellerId} studio={studio} />
+          <section className="sf-plugins__group" aria-labelledby="plugin-mcp-title">
+            <h2 id="plugin-mcp-title">
+              {t('ownerPlugins.ai.title')}
+              <span>{t('ownerPlugins.protocol')}</span>
+            </h2>
+            <div className="sf-plugins__list" role="radiogroup" aria-labelledby="plugin-mcp-title">
+              {assistants.map((provider) => {
+                const { id, icon, labelKey } = provider
+                return (
+                  <label key={id} className="sf-plugins__option" data-provider={id}>
+                    <img src={`/images/owner-plugins/${icon}`} alt="" width="32" height="32" />
+                    <strong>{t(labelKey)}</strong>
+                    <input
+                      type="radio"
+                      name="seller-plugin"
+                      value={id}
+                      checked={activeProvider.id === id}
+                      onChange={() => setActiveProvider(provider)}
+                    />
+                    {activeProvider.id === id && <Check size={14} aria-hidden="true" />}
+                  </label>
+                )
+              })}
             </div>
-          )
-        })}
-      </div>
-      <p className="owner-plugins__hint" id="owner-plugins-hint">{t('ownerPlugins.pickerHint')}</p>
-      <button
-        type="button"
-        className="owner-plugins__connect-trigger"
-        aria-haspopup="dialog"
-        aria-label={t('ownerPlugins.ai.connectTitle', { name: t(activeProvider.labelKey) })}
-        onClick={() => setConnectionProvider(activeProvider)}
-      >
-        <img src={`/images/owner-plugins/${activeProvider.icon}`} alt="" width="26" height="26" />
-        {t('ownerPlugins.calendarPromo.connect')}
-      </button>
-      <section className="owner-plugins__calendar-promo" aria-labelledby="owner-plugins-calendar-title">
-        <div className="owner-plugins__calendar-copy">
-          <h2 id="owner-plugins-calendar-title">{t('ownerPlugins.provider')}</h2>
-          <p>{t('ownerPlugins.calendarPromo.caption')}</p>
+            <small className="sf-plugins__hint" aria-live="polite">
+              {t(`ownerPlugins.serviceHints.${activeProvider.id}`)}
+            </small>
+          </section>
+          <button
+            className="sy-tool__primary"
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setConnectionProvider(activeProvider)}
+          >
+            {t('ownerPlugins.ai.connectTitle', { name: t(activeProvider.labelKey) })}
+          </button>
+        </>
+      ) : (
+        <>
+          <h1 id="owner-plugins-title">{t('ownerPlugins.pickerTitle')}</h1>
+          <OwnerMcpConsent />
+          <div
+            ref={trackRef}
+            className="owner-plugins__track"
+            role="group"
+            aria-labelledby="owner-plugins-title"
+            aria-describedby="owner-plugins-hint"
+            tabIndex={0}
+            onKeyDown={onKeyDown}
+          >
+            {slides.map(({ id, icon, labelKey, shortLabelKey = labelKey }, index) => {
+              const duplicate = index < count || index >= 2 * count
+              return (
+                <div className="owner-plugins__slide" key={index} aria-hidden={duplicate || undefined}>
+                  <div className="owner-plugins__pill" data-provider={id}>
+                    <img className="owner-plugins__badge" src={`/images/owner-plugins/${icon}`} alt={t(labelKey)} draggable={false} />
+                    <span className="owner-plugins__label" aria-hidden="true">{t(shortLabelKey)}</span>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+          <p className="owner-plugins__hint" id="owner-plugins-hint">{t('ownerPlugins.pickerHint')}</p>
           <button
             type="button"
-            className="owner-plugins__calendar-button"
+            className="owner-plugins__connect-trigger"
             aria-haspopup="dialog"
-            onClick={() => setConnectionProvider(calendarProvider)}
+            aria-label={t('ownerPlugins.ai.connectTitle', { name: t(activeProvider.labelKey) })}
+            onClick={() => setConnectionProvider(activeProvider)}
           >
+            <img src={`/images/owner-plugins/${activeProvider.icon}`} alt="" width="26" height="26" />
             {t('ownerPlugins.calendarPromo.connect')}
-            <ArrowUpRight size={15} aria-hidden="true" />
           </button>
-        </div>
-        <div className="owner-plugins__calendar-art" aria-hidden="true">
-          <span className="owner-plugins__calendar-tile"><GoogleIcon /></span>
-          <span className="owner-plugins__calendar-tile">
-            <img src="/images/owner-plugins/calendar.jpg" alt="" width="192" height="192" />
-          </span>
-        </div>
-        {calendar.messageKey && (
-          <p className="owner-plugins__calendar-description" role="status">{t(calendar.messageKey)}</p>
-        )}
-      </section>
-      <McpPromo />
-      <p className="owner-plugins__announcement" role="status">
-        {t(activeProvider.labelKey)}
-      </p>
+          <section className="owner-plugins__calendar-promo" aria-labelledby="owner-plugins-calendar-title">
+            <div className="owner-plugins__calendar-copy">
+              <h2 id="owner-plugins-calendar-title">{t('ownerPlugins.provider')}</h2>
+              <p>{t('ownerPlugins.calendarPromo.caption')}</p>
+              <button
+                type="button"
+                className="owner-plugins__calendar-button"
+                aria-haspopup="dialog"
+                onClick={() => setConnectionProvider(calendarProvider)}
+              >
+                {t('ownerPlugins.calendarPromo.connect')}
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="owner-plugins__calendar-art" aria-hidden="true">
+              <span className="owner-plugins__calendar-tile"><GoogleIcon /></span>
+              <span className="owner-plugins__calendar-tile">
+                <img src="/images/owner-plugins/calendar.jpg" alt="" width="192" height="192" />
+              </span>
+            </div>
+            {calendar.messageKey && (
+              <p className="owner-plugins__calendar-description" role="status">{t(calendar.messageKey)}</p>
+            )}
+          </section>
+          <McpPromo />
+          <p className="owner-plugins__announcement" role="status">
+            {t(activeProvider.labelKey)}
+          </p>
+        </>
+      )}
       {connectionProvider?.id === 'calendar' && (
         <CalendarPluginDrawer calendar={calendar} onConnect={connectCalendar} onClose={() => setConnectionProvider(null)} />
       )}
@@ -368,6 +517,6 @@ export default function OwnerPluginsPage() {
           <LoginModal isOpen authEntryVariant="default" onClose={() => setLoginOpen(false)} />
         </Suspense>
       )}
-    </main>
+    </section>
   )
 }

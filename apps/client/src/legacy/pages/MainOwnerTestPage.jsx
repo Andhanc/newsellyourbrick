@@ -739,7 +739,7 @@ function getOwnerMetricHref(metricId, isEmbedded) {
 }
 
 function MotRatingPromoCard({ t, goTo }) {
-  const promoHref = OWNER_TEST_STANDALONE_HREF_MAP.subscriptions
+  const promoHref = OWNER_TEST_STANDALONE_HREF_MAP.home + '?tab=promotion'
 
   const content = (
     <>
@@ -768,7 +768,7 @@ function MotRatingPromoCard({ t, goTo }) {
   return (
     <article className="mot-rating-promo">
       {goTo ? (
-        <button type="button" className="mot-rating-promo__surface" onClick={() => goTo(OWNER_VIEWS.SUBSCRIPTIONS)}>
+        <button type="button" className="mot-rating-promo__surface" onClick={() => goTo(OWNER_VIEWS.HOME, { tab: 'promotion' })}>
           {content}
         </button>
       ) : (

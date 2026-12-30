@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useSyncExternalStore } from 'react'
 import { OwnerTestNavigationProvider, useOwnerTestNav } from '../context/OwnerTestNavigationContext'
 import OwnerTestCabinetChrome from '../components/OwnerTestCabinetChrome'
 import OwnerCabinetWelcomeHost from '../components/OwnerCabinetWelcomeHost'
@@ -8,10 +8,20 @@ import { lazyWithRetry } from '../utils/lazyWithRetry'
 import SellerPurchasedPropertyArrivalDrawer from '../components/SellerPurchasedPropertyArrivalDrawer'
 import RoleSwitchArrival, { useRoleSwitchArrival } from '../components/RoleSwitchArrival'
 
+const SellerStudioPage = lazyWithRetry(() => import('./SellerStudioPage'))
+const query = '(max-width: 900px)'
+function watchMobile(refresh) {
+  const media = window.matchMedia(query)
+  media.addEventListener('change', refresh)
+  return () => media.removeEventListener('change', refresh)
+}
+const isMobile = () => window.matchMedia(query).matches
 const OwnerCrmPage = lazyWithRetry(() => import('./OwnerCrmPage'))
 const MainOwnerTestPage = lazyWithRetry(() => import('./MainOwnerTestPage'))
 const OwnerPropertiesTestPage = lazyWithRetry(() => import('./OwnerPropertiesTestPage'))
 const OwnerPluginsPage = lazyWithRetry(() => import('./OwnerPluginsPage'))
+const OwnerOrbitTestPage = lazyWithRetry(() => import('./OwnerOrbitTestPage'))
+const OwnerAssistantTestPage = lazyWithRetry(() => import('./OwnerAssistantTestPage'))
 const OwnerPropertyAnalyticsTestPage = lazyWithRetry(() => import('./OwnerPropertyAnalyticsTestPage'))
 const OwnerTestDrivePage = lazyWithRetry(() => import('./OwnerTestDrivePage'))
 const OwnerSubscriptionsTestPage = lazyWithRetry(() => import('./OwnerSubscriptionsTestPage'))
@@ -35,6 +45,10 @@ function OwnerTestViewRouter() {
       return <OwnerPropertiesTestPage />
     case OWNER_VIEWS.PLUGINS:
       return <OwnerPluginsPage />
+    case OWNER_VIEWS.TEST:
+      return <OwnerOrbitTestPage />
+    case OWNER_VIEWS.TEST_ASSISTANT:
+      return <OwnerAssistantTestPage />
     case OWNER_VIEWS.PROPERTY_ANALYTICS:
       return <OwnerPropertyAnalyticsTestPage />
     case OWNER_VIEWS.TEST_DRIVE:
@@ -55,14 +69,16 @@ function OwnerTestViewRouter() {
 
 function OwnerTestPageContent() {
   const { view } = useOwnerTestNav()
+  const mobile = useSyncExternalStore(watchMobile, isMobile, () => false)
+  const studio = mobile || view === OWNER_VIEWS.VALUATION
   const roleArrivalActive = useRoleSwitchArrival()
   const viewTree = (
     <Suspense fallback={<OwnerTestCabinetPageFallback />}>
-      <OwnerTestViewRouter />
+      {studio ? <SellerStudioPage /> : <OwnerTestViewRouter />}
     </Suspense>
   )
 
-  if (!isTabbarView(view)) {
+  if (studio || !isTabbarView(view)) {
     return (
       <OwnerCabinetWelcomeHost>
         {viewTree}

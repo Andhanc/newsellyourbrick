@@ -11,10 +11,17 @@ export function parseMoneyDigits(value) {
   return Number.isFinite(n) ? n : null
 }
 
+// A date selected in the calendar is a civil day, not a UTC timestamp.
+function calendarDate(d) {
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
+}
+
+function parseCalendarDate(raw) {
+  return new Date(/^\d{4}-\d\d-\d\d$/.test(raw) ? raw + 'T00:00:00' : raw)
+}
+
 export function getTodayDateString() {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  return today.toISOString().split('T')[0]
+  return calendarDate(new Date())
 }
 
 function parseDayOr(value, fallback) {
@@ -23,7 +30,7 @@ function parseDayOr(value, fallback) {
   if (value == null) return base
   const raw = String(value).trim()
   if (!raw) return base
-  const d = new Date(raw)
+  const d = parseCalendarDate(raw)
   if (Number.isNaN(d.getTime())) return base
   d.setHours(0, 0, 0, 0)
   return d
@@ -41,11 +48,11 @@ export function getMinAuctionEndDate(
   minEnd.setMonth(minEnd.getMonth() + minMonths)
   minEnd.setDate(minEnd.getDate() + minDays)
   if (Number.isNaN(minEnd.getTime())) return null
-  return minEnd.toISOString().split('T')[0]
+  return calendarDate(minEnd)
 }
 
 function formatAuctionMinDate(dateStr) {
-  return new Date(dateStr).toLocaleDateString(getOwnerTestIntlLocale(i18n.language), {
+  return parseCalendarDate(dateStr).toLocaleDateString(getOwnerTestIntlLocale(i18n.language), {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -56,13 +63,13 @@ export function getAuctionEndDateError(startDateRaw, endDateRaw) {
   const raw = String(endDateRaw ?? '').trim()
   if (!raw) return i18n.t('oap_err_auctionEndRequired')
 
-  const end = new Date(raw)
+  const end = parseCalendarDate(raw)
   if (Number.isNaN(end.getTime())) return i18n.t('oap_err_auctionEndRequired')
 
   const minEndStr = getMinAuctionEndDate(startDateRaw)
   if (!minEndStr) return null
 
-  const minEnd = new Date(minEndStr)
+  const minEnd = parseCalendarDate(minEndStr)
   minEnd.setHours(0, 0, 0, 0)
   end.setHours(0, 0, 0, 0)
 

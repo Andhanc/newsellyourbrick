@@ -1,24 +1,25 @@
 const listingTables = ['properties_apartments', 'properties_houses', 'properties']
 export const crmPlatformKinds = ['booking', 'reservation', 'bid', 'winner', 'share', 'sale']
 
-const identity = { first_name: true, last_name: true, country: true }
+const identity = { country: true }
 const listingSelect = {
   id: true, title: true, location: true, price: true, currency: true, photos: true, property_type: true,
-  is_auction: true, test_timer_end_date: true, auction_end_date: true, moderation_status: true,
+  auction_starting_price: true,
+  created_at: true, area: true, description: true, is_auction: true, test_timer_end_date: true, auction_end_date: true, moderation_status: true,
 }
 const saleSelect = {
-  sale_type: true, is_debt: true, has_debt: true, purchase_request_id: true, reserved_until: true,
+  is_shared_ownership:true, test_timer_duration: true, sale_type: true, is_debt: true, has_debt: true, purchase_request_id: true, reserved_until: true,
   buy_now_completed_at: true, buy_now_winner_user_id: true,
 }
 const reservationSelect = {
-  id: true, buyer_id: true, buyer_name: true, buyer_email: true, buyer_phone: true, status: true,
+  id: true, buyer_id: true, status: true,
   property_id: true, property_table: true, property_type: true, property_title: true,
   property_price: true, property_currency: true, request_date: true, updated_at: true,
 }
 const bookingSelect = {
   id: true, user_id: true, property_id: true, property_table: true, status: true,
   start_date: true, end_date: true, created_at: true,
-  users: { select: { ...identity, email: true } },
+  users: { select: identity },
 }
 const bidSelect = {
   id: true, user_id: true, property_id: true, property_table: true, bid_amount: true,
@@ -26,17 +27,13 @@ const bidSelect = {
 }
 const winnerSelect = {
   id: true, user_id: true, property_id: true, property_table: true, winning_bid_amount: true, currency: true,
-  won_at: true, updated_at: true, status: true, deposit_paid: true, users: { select: identity },
+  won_at: true, updated_at: true, status: true, deposit_paid: true, deposit_due_date: true, deposit_amount: true, users: { select: identity },
 }
 const shareSelect = {
   id: true, buyer_id: true, property_id: true, property_type: true, total_price: true, currency: true,
   shares_count: true, purchase_date: true, users: { select: identity },
 }
 const failed = new Set(['cancelled', 'rejected', 'declined', 'expired', 'forfeited'])
-
-function displayName(user) {
-  return [user?.first_name, user?.last_name].filter(Boolean).join(' ').trim()
-}
 
 function canonicalTable(table) {
   if (table === 'apartments') return 'properties_apartments'
@@ -75,14 +72,24 @@ export function crmEventKey(event) {
 
 export async function readCrmListings(prisma, sellerId) {
   const all = await Promise.all(listingTables.map(async (table) => {
-    const select = table === 'properties' ? listingSelect : { ...listingSelect, ...saleSelect }
+    const select = {
+      ...listingSelect,
+      ...(table === 'properties' ? { rejection_reason: true } : saleSelect),
+      ...(table !== 'properties_houses' && { rooms: true, floor: true, total_floors: true }),
+      ...(table !== 'properties_apartments' && { bedrooms: true, land_area: true }),
+      ...(table === 'properties_houses' && { floors: true }),
+    }
     const rows = await prisma[table].findMany({ where: { user_id: sellerId }, select })
     return rows.map((row) => ({
       ...row, table, key: `${table}:${row.id}`,
+      sale_type:row.is_shared_ownership?'shares':row.sale_type,
       debt: row.sale_type === 'debt' || row.is_debt === 1 || row.has_debt === 1,
     }))
   }))
-  return all.flat().sort((a, b) => b.id - a.id)
+  const records = all.flat()
+  const pending = new Set(records.filter(r=>r.table==='properties' && r.moderation_status==='pending' && /^EDIT:\d+$/.test(r.rejection_reason)).map(r=>r.property_type+':'+r.rejection_reason.slice(5)))
+  return records.filter(r=>r.table!=='properties'||! /^(EDIT|DELETE):\d+$/.test(r.rejection_reason))
+    .map(r=>({...r,editPending:pending.has(r.property_type+':'+r.id)})).sort((a, b) => b.id - a.id)
 }
 
 function keyedScope(listings, includeUntyped = false) {
@@ -135,7 +142,33 @@ function auctionBid(row, byKey, leaderIds, closedKeys) {
     id: row.id, kind: 'bid', status: active && leaderIds.get(listing.key) === row.id ? 'leading_bid' : 'bid_placed',
     stage: 'working', channel: saleChannel(listing, 'auction'), propertyKey: listing.key, title: listing.title,
     amount: row.bid_amount, currency: listing.currency, createdAt: row.created_at,
-    buyerId: row.user_id, buyerName: displayName(row.users), buyerCountry: row.users?.country,
+    buyerId: row.user_id, buyerCountry: row.users?.country,
+  }
+}
+
+// A checkout may also contain a refundable insurance deposit. Only expose the stay.
+export async function attachPaidStays(prisma, sellerId, inbound) {
+  const bookings = new Map(inbound
+    .filter(e => e.kind === 'booking' && ['paid', 'confirmed', 'approved', 'completed'].includes(e.status))
+    .map(e => [e.id, e]))
+  if (!bookings.size) return
+  const userIds = [...new Set([...bookings.values()].map(e => e.buyerId).filter(Boolean))]
+  const payments = await prisma.stripe_payments.findMany({
+    where: { user_id: { in: userIds }, plan_key: 'test_drive_booking', status: 'paid' },
+    select: { billing_reason: true, user_id: true, paid_at: true },
+    orderBy: [{ paid_at: 'desc' }, { id: 'desc' }],
+  })
+  for (const payment of payments) {
+    const detail = paymentDetails(payment)
+    if (detail?.type !== 'test_drive_booking' || positiveId(detail.owner_user_id) !== sellerId) continue
+    const booking = bookings.get(positiveId(detail.booking_id))
+    if (!booking || booking.stay || booking.buyerId !== payment.user_id ||
+        booking.propertyKey !== `${canonicalTable(detail.property_table)}:${detail.property_id}`) continue
+    const amount = Number(detail.stay_major)
+    const currency = String(detail.currency).toUpperCase()
+    if (Number.isFinite(amount) && amount > 0 && /^[A-Z]{3}$/.test(currency)) {
+      booking.stay = { amount, currency, paidAt: payment.paid_at }
+    }
   }
 }
 
@@ -191,16 +224,17 @@ export async function readCrmPlatformEvents(prisma, sellerId, listings) {
     const listing = byKey.get(`${canonicalTable(row.property_table)}:${row.property_id}`)
     if (!listing) continue
     const status = row.status
-    const stage = failed.has(status) ? 'lost' : status === 'approved' || status === 'completed' ? 'viewing' : 'new'
+    const stage = failed.has(status) ? 'lost' : ['approved','completed','confirmed'].includes(status) ? 'viewing' : 'new'
     events.push({
       id: row.id, kind: 'booking', status, stage, channel: 'test_drive', propertyKey: listing.key, title: listing.title,
       date: row.start_date.slice(0, 10), endDate: row.end_date.slice(0, 10), createdAt: row.created_at,
-      buyerId: row.user_id, buyerName: displayName(row.users), buyerCountry: row.users?.country, email: row.users.email,
+      buyerId: row.user_id, buyerCountry: row.users?.country,
     })
   }
 
   for (const row of reservations) {
     const listing = reservationListing(row, listings, byKey)
+    if (!listing) continue
     const buyerId = positiveId(row.buyer_id)
     const payment = paymentByRequest.get(row.id)
     const paid = Boolean(payment && payment.buyerId === buyerId)
@@ -214,7 +248,7 @@ export async function readCrmPlatformEvents(prisma, sellerId, listings) {
       propertyKey: listing?.key || null, title: listing?.title || row.property_title,
       amount: row.property_price, currency: row.property_currency || listing?.currency,
       createdAt: row.request_date, updatedAt: row.updated_at || (paid ? payment.paidAt : null),
-      buyerId, buyerName: row.buyer_name, buyerCountry: buyerProfiles.get(buyerId)?.country, email: row.buyer_email, phone: row.buyer_phone,
+      buyerId, buyerCountry: buyerProfiles.get(buyerId)?.country,
     })
   }
 
@@ -229,7 +263,7 @@ export async function readCrmPlatformEvents(prisma, sellerId, listings) {
       id: row.id, kind: 'winner', status: complete || cancelled ? row.status : paid ? 'reserve_paid' : row.status,
       stage, channel: saleChannel(listing, 'auction'), propertyKey: listing.key, title: listing.title,
       amount: row.winning_bid_amount, currency: row.currency || listing.currency,
-      createdAt: row.won_at, updatedAt: row.updated_at, buyerId: row.user_id, buyerName: displayName(row.users), buyerCountry: row.users?.country,
+      dueAt: stage === "working" ? row.deposit_due_date : null, deposit: row.deposit_amount, createdAt: row.won_at, updatedAt: row.updated_at, buyerId: row.user_id, buyerCountry: row.users?.country,
     })
   }
 
@@ -240,7 +274,7 @@ export async function readCrmPlatformEvents(prisma, sellerId, listings) {
       id: listing.id, kind: 'sale', status: 'completed', stage: 'won',
       channel: saleChannel(listing, 'buy_now'), propertyKey: listing.key, title: listing.title,
       amount: listing.price, currency: listing.currency, createdAt: listing.buy_now_completed_at,
-      buyerId: listing.buy_now_winner_user_id, buyerName: displayName(buyer), buyerCountry: buyer?.country,
+      buyerId: listing.buy_now_winner_user_id, buyerCountry: buyer?.country,
     }
     if (!closedPairs.has(crmIntakeKey(event))) events.push(event)
   }
@@ -251,7 +285,7 @@ export async function readCrmPlatformEvents(prisma, sellerId, listings) {
     events.push({
       id: row.id, kind: 'share', status: 'completed', stage: 'won', channel: 'shares',
       propertyKey: listing.key, title: listing.title, amount: row.total_price, currency: row.currency || listing.currency,
-      quantity: row.shares_count, createdAt: row.purchase_date, buyerId: row.buyer_id, buyerName: displayName(row.users), buyerCountry: row.users?.country,
+      quantity: row.shares_count, createdAt: row.purchase_date, buyerId: row.buyer_id, buyerCountry: row.users?.country,
     })
   }
 

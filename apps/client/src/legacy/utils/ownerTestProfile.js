@@ -1,13 +1,26 @@
 import { formatPhoneForDisplayByCountry } from './profilePhoneFormat'
+import { getApiBaseUrlSync } from './apiConfig'
 import {
   getOwnerProfileFieldLabel,
   getOwnerTestIntlLocale,
   ownerTestT,
 } from './ownerTestI18n'
 
-const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || '/api'
+const API_BASE_URL = getApiBaseUrlSync()
 
 export const NEW_OWNER_CABINET_HOME_PATH = '/owner-test'
+export const OWNER_WELCOME_MIN_COMPLETE_PCT = 78
+
+const PROFILE_UPDATE_FIELDS = {
+  firstName: 'first_name',
+  lastName: 'last_name',
+  email: 'email',
+  phone: 'phone_number',
+  country: 'country',
+  address: 'address',
+  passportNumber: 'passport_number',
+  identificationNumber: 'identification_number',
+}
 
 const EMPTY_PROFILE = {
   firstName: '',
@@ -36,7 +49,7 @@ const STRIPE_OWNER_SUBSCRIPTION_PLAN_IDS = {
 
 const ACTIVE_SUBSCRIPTION_STATUSES = new Set(['active', 'trialing', 'past_due', 'paused'])
 
-function resolveOwnerSubscriptionPlanId(dbUser, fallback = 'standard') {
+export function resolveOwnerSubscriptionPlanId(dbUser, fallback = 'standard') {
   const sub = dbUser?.stripe_subscription_state
   const status = String(sub?.status || '').toLowerCase()
   const planKey = String(sub?.plan_key || '').toLowerCase()
@@ -119,23 +132,22 @@ export function mapOwnerTestProfileFromLocal(userData) {
 
 export function mergeOwnerTestProfileWithDb(base, dbUser) {
   if (!dbUser) return base
-  const { firstName, lastName } = splitFullName(
-    `${dbUser.first_name || ''} ${dbUser.last_name || ''}`.trim()
-  )
+  const dbField = (name, fallback) => dbUser[name] === undefined ? fallback : dbUser[name] ?? ''
+  const country = dbField('country', base.country)
 
   return {
     ...base,
-    firstName: dbUser.first_name || base.firstName || firstName,
-    lastName: dbUser.last_name || base.lastName || lastName,
-    email: dbUser.email || base.email,
+    firstName: dbField('first_name', base.firstName),
+    lastName: dbField('last_name', base.lastName),
+    email: dbField('email', base.email),
     phone: formatPhoneForDisplayByCountry(
-      dbUser.phone_number || base.phone,
-      dbUser.country || base.country
+      dbField('phone_number', base.phone),
+      country,
     ),
-    country: dbUser.country || base.country,
-    address: dbUser.address || base.address,
-    passportNumber: dbUser.passport_number || base.passportNumber,
-    identificationNumber: dbUser.identification_number || base.identificationNumber,
+    country,
+    address: dbField('address', base.address),
+    passportNumber: dbField('passport_number', base.passportNumber),
+    identificationNumber: dbField('identification_number', base.identificationNumber),
     subscriptionPlanId: resolveOwnerSubscriptionPlanId(dbUser, base.subscriptionPlanId),
     subscriptionPeriodEnd: resolveOwnerSubscriptionPeriodEnd(dbUser) || base.subscriptionPeriodEnd || null,
     memberSince: formatMemberSince(dbUser.created_at, ownerTestT.language) || base.memberSince,
@@ -143,16 +155,11 @@ export function mergeOwnerTestProfileWithDb(base, dbUser) {
 }
 
 export function buildOwnerTestProfileUpdatePayload(profile) {
-  return {
-    first_name: profile.firstName?.trim() || null,
-    last_name: profile.lastName?.trim() || null,
-    email: profile.email?.trim() || null,
-    phone_number: profile.phone?.trim() || null,
-    country: profile.country?.trim() || null,
-    address: profile.address?.trim() || null,
-    passport_number: profile.passportNumber?.trim() || null,
-    identification_number: profile.identificationNumber?.trim() || null,
-  }
+  return Object.fromEntries(
+    Object.entries(PROFILE_UPDATE_FIELDS)
+      .filter(([field]) => Object.hasOwn(profile, field))
+      .map(([field, column]) => [column, profile[field]?.trim() || null]),
+  )
 }
 
 export function getOwnerTestProfileFullName(profile) {

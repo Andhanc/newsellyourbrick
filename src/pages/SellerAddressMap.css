@@ -1,0 +1,171 @@
+.sy-studio .sp-map-banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 18px 40% 18px 18px;
+  min-height: 110px;
+  border-radius: 22px;
+  color: white;
+  background-color: var(--syb-tiffany-btn, #3bc0cb);
+  background-image:
+    radial-gradient(ellipse 42% 100% at 95% 0%, #ffffff80, transparent),
+    var(--syb-tiffany-btn-fill, none);
+  box-shadow: 0 7px 18px -10px var(--syb-tiffany-btn-shadow, #3bc0cb52);
+}
+.sp-map-banner > span {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 450;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+  text-wrap: pretty;
+}
+.sp-map-banner b {
+  font-size: clamp(16px, 4.7vw, 21px);
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  font-weight: 720;
+}
+.sp-map-banner img {
+  position: absolute;
+  width: 52%;
+  max-width: 182px;
+  right: max(-7%, -20px);
+  bottom: -11%;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 6px #00384030);
+  transform: rotate(-6deg);
+  z-index: -1;
+}
+.sp-wizard .sp-map-dialog {
+  width: min(100%, 560px);
+  max-width: none;
+  max-height: 100dvh;
+  overflow: hidden;
+  padding: 0;
+  margin: auto auto 0;
+  background: #f8fafc;
+  border: none;
+  border-radius: 28px 28px 0 0;
+  color: #0f172a;
+  overscroll-behavior: contain;
+}
+.sp-map-dialog::backdrop {
+  background: #1019326b;
+  backdrop-filter: blur(4px);
+}
+.sp-map-sheet {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: min(94dvh, 900px);
+}
+.sp-map-viewport {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #e6eff6;
+}
+.sp-map-viewport .sp-map-canvas {
+  height: 100%;
+  width: 100%;
+}
+.sp-map-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 20px;
+  background: #e6eff6;
+  z-index: 1001;
+}
+.sy-studio .sp-map-viewport .sp-map-close,
+.sp-map-zoom {
+  position: absolute;
+  z-index: 1002;
+  right: max(14px, env(safe-area-inset-right));
+  color: #101922;
+  background: #fffffff5;
+  box-shadow: 0 3px 14px #25354a26;
+}
+.sy-studio .sp-map-viewport .sp-map-close {
+  top: 14px;
+}
+.sp-map-zoom {
+  bottom: 40px;
+  border-radius: 24px;
+  overflow: hidden;
+}
+.sp-map-zoom button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.sp-map-zoom button + button {
+  border-top: 1px solid #e4e9ef;
+}
+.sp-map-canvas .sp-map-pin {
+  width: 36px;
+  height: 44px;
+}
+.sp-map-canvas .sp-map-pin span {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border: 3px solid white;
+  background: var(--oc-tiffany, #0099a9);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: -2px 3px 7px #0e233966;
+}
+.sp-map-pin span::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  background: white;
+  border-radius: 50%;
+}
+.sp-map-footer {
+  display: grid;
+  gap: 12px;
+  background: white;
+  padding: 14px max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.sp-map-info {
+  display: flex;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  max-height: clamp(58px, 12dvh, 96px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sp-map-info svg {
+  color: var(--oc-tiffany, #0099a9);
+  flex-shrink: 0;
+}
+.sp-map-info b {
+  display: block;
+  font-size: 15px;
+  line-height: 1.25;
+  margin-bottom: 3px;
+  text-wrap: balance;
+  letter-spacing: -0.025em;
+}
+@media (max-height: 420px) {
+  .sp-map-footer {
+    grid-template-columns: minmax(0, 1fr) minmax(145px, 36%);
+    align-items: center;
+    padding-block: 9px max(9px, env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 600px) {
+  .sp-wizard .sp-map-dialog {
+    margin: auto;
+    border-radius: 28px;
+  }
+}

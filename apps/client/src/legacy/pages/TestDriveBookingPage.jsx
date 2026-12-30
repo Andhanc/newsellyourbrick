@@ -1,3 +1,4 @@
+import { sellerCabinetFetch } from '../services/sellerCrmApi.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -169,7 +170,7 @@ export default function TestDriveBookingPage() {
           uid && /^\d+$/.test(uid)
             ? `&user_id=${encodeURIComponent(uid)}`
             : ''
-        const br = await fetch(
+        const br = await sellerCabinetFetch(
           `${API_BASE_URL}/properties/${propertyApiKey}/test-drive/bookings?property_table=${encodeURIComponent(propertyTable)}${userQ}`
         )
         const bj = await br.json()

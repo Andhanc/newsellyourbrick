@@ -4,7 +4,9 @@ import {
   LayoutDashboard,
   ContactRound,
   Building2,
+  ChartNoAxesCombined,
   Car,
+  Orbit,
   CreditCard,
   MessageSquare,
   Settings,
@@ -92,6 +94,13 @@ export function useOwnerTestNavItems(options = {}) {
         href: hrefMap.properties,
       },
       {
+        id: 'valuation',
+        label: t('ownerValuation.nav'),
+        icon: ChartNoAxesCombined,
+        active: activeId === 'valuation',
+        href: hrefMap.valuation,
+      },
+      {
         id: 'testdrive',
         label: t('ownerTest_navTestDrive'),
         icon: Car,
@@ -119,6 +128,13 @@ export function useOwnerTestNavItems(options = {}) {
         icon: Plug,
         active: activeId === 'plugins',
         href: hrefMap.plugins,
+      },
+      {
+        id: 'test',
+        label: t('ownerOrbitTest.nav'),
+        icon: Orbit,
+        active: activeId === 'test',
+        href: hrefMap.test,
       },
       {
         id: 'settings',

@@ -1,3 +1,4 @@
+import { sellerCabinetFetch } from '../services/sellerCrmApi.js'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FiArrowLeft, FiCheckCircle, FiUpload, FiX } from 'react-icons/fi'
@@ -173,7 +174,7 @@ export default function TestDriveCheckInModal({ open, bookingId, surveyToken, on
           onClose()
           return
         }
-        const res = await fetch(
+        const res = await sellerCabinetFetch(
           `${String(base).replace(/\/$/, '')}/test-drive-bookings/${bookingId}/detail?user_id=${uid}`,
         )
         const data = await res.json()
@@ -271,7 +272,7 @@ export default function TestDriveCheckInModal({ open, bookingId, surveyToken, on
           },
         )
       } else {
-        res = await fetch(
+        res = await sellerCabinetFetch(
           `${String(base).replace(/\/$/, '')}/test-drive-bookings/${bookingId}/check-in-report`,
           {
             method: 'PUT',

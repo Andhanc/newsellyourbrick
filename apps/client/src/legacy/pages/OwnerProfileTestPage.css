@@ -1915,6 +1915,13 @@
   box-shadow: none;
 }
 
+.opr-profile-form__notice {
+  margin: 0 0 10px;
+  color: #9b3d17;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
 .opr-body .opr-profile-form__save-slot {
   min-height: 56px;
   display: flex;

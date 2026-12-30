@@ -8,6 +8,7 @@ import prismaPackage from '@prisma/client'
 import express from 'express'
 import pg from 'pg'
 import { registerSellerCrmRoutes } from './sellerCrmRoutes.js'
+import { flushSellerWhatsApp } from './services/sellerWhatsApp.js'
 
 async function serve(t, options) {
   const app = express()
@@ -37,6 +38,29 @@ test('CRM requires a seller session and keeps responses private', async (t) => {
   assert.equal((await request('', { token: 'buyer' })).status, 403)
 })
 
+test('GET /promotion returns the signed-in seller’s positions within the full catalogue', async (t) => {
+  const villa = { property_type: 'villa', moderation_status: 'approved', price: 180000 }
+  const request = await serve(t, {
+    resolveSession: async () => ({ user: { id: 7, role: 'seller' } }),
+    getPrisma: () => ({
+      seller_listing_boosts: { findMany: async () => [] },
+      properties_apartments: { findMany: async () => [] },
+      properties_houses: {
+        findMany: async () => [
+          { ...villa, id: 1, user_id: 7, created_at: '2026-01-01' },
+          { ...villa, id: 2, user_id: 8, created_at: '2026-01-02' },
+        ],
+      },
+    }),
+  })
+  const response = await request('/promotion')
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), {
+    average: 2,
+    positions: [{ key: 'properties_houses:1', rank: 2, until: null }],
+  })
+})
+
 const databaseUrl = process.env.SELLER_CRM_TEST_DATABASE_URL
 test('CRM persists seller-scoped entities and merges platform activity by buyer and listing', {
   skip: !databaseUrl && 'Set SELLER_CRM_TEST_DATABASE_URL to test PostgreSQL persistence',
@@ -56,7 +80,7 @@ test('CRM persists seller-scoped entities and merges platform activity by buyer 
   await db.query(`
     CREATE TABLE users (id int PRIMARY KEY, first_name text, last_name text, email text, country text);
     CREATE TABLE properties (id int, user_id int, title text, location text, price float, currency text, photos text,
-      property_type text, is_auction int, test_timer_end_date text, auction_end_date text, moderation_status text);
+      property_type text, is_auction int, auction_starting_price float, test_timer_end_date text, auction_end_date text, moderation_status text, area float, description text, created_at text, test_timer_duration int);
     CREATE TABLE properties_apartments (LIKE properties);
     CREATE TABLE properties_houses (LIKE properties);
     ALTER TABLE properties_apartments
@@ -65,6 +89,12 @@ test('CRM persists seller-scoped entities and merges platform activity by buyer 
     ALTER TABLE properties_houses
       ADD COLUMN sale_type text, ADD COLUMN is_debt int, ADD COLUMN has_debt int, ADD COLUMN purchase_request_id int,
       ADD COLUMN reserved_until text, ADD COLUMN buy_now_completed_at text, ADD COLUMN buy_now_winner_user_id int;
+    ALTER TABLE properties ADD COLUMN rejection_reason text, ADD COLUMN bedrooms int, ADD COLUMN rooms int,
+      ADD COLUMN total_floors int, ADD COLUMN floor int, ADD COLUMN land_area float;
+    ALTER TABLE properties_apartments ADD COLUMN rooms int, ADD COLUMN total_floors int, ADD COLUMN floor int;
+    ALTER TABLE properties_houses ADD COLUMN bedrooms int, ADD COLUMN floors int, ADD COLUMN land_area float;
+    ALTER TABLE properties_houses ADD COLUMN is_shared_ownership int;
+    ALTER TABLE properties_apartments ADD COLUMN is_shared_ownership int;
     CREATE TABLE test_drive_bookings (id int PRIMARY KEY, user_id int, property_id int,
       property_table text, status text, start_date text, end_date text, created_at timestamptz);
     CREATE TABLE purchase_requests (id int PRIMARY KEY, seller_id text, buyer_id text, buyer_name text,
@@ -82,9 +112,10 @@ test('CRM persists seller-scoped entities and merges platform activity by buyer 
       (44,1,'Auction','Málaga',250000,'EUR','villa',1,'2099-12-06'),
       (45,1,'Sold villa','Alicante',300000,'EUR','villa',0,NULL);
     UPDATE properties_houses SET buy_now_completed_at='2026-12-06', buy_now_winner_user_id=4 WHERE id=45;
-    UPDATE properties_houses SET is_debt=1, moderation_status='approved' WHERE id=44;
+    UPDATE properties_houses SET bedrooms=3, floors=2, land_area=800, auction_starting_price=190000, is_debt=1, moderation_status='approved' WHERE id=44;
     INSERT INTO properties_apartments (id,user_id,title,location,price,currency,property_type) VALUES
       (42,2,'Apartment','Valencia',100000,'EUR','apartment');
+    UPDATE properties_apartments SET rooms=2, total_floors=8, floor=5 WHERE id=42;
     INSERT INTO test_drive_bookings VALUES
       (11,3,42,'houses','approved','2026-12-06','2026-12-07',now()),
       (12,3,42,'apartments','pending','2026-12-06','2026-12-07',now());
@@ -99,15 +130,28 @@ test('CRM persists seller-scoped entities and merges platform activity by buyer 
       (26,3,42,'house',1200.50,'EUR',3,now(),'completed'),
       (27,4,42,'apartment',300,'EUR',1,now(),'completed');
     INSERT INTO stripe_payments VALUES
+      (29,3,'test_drive_booking','paid','{"type":"test_drive_booking","owner_user_id":1,"booking_id":11,"property_table":"properties_houses","property_id":42,"currency":"eur","stay_major":400,"total_major":900}','2026-12-05'),
+      (30,3,'test_drive_booking','paid','{"type":"test_drive_booking","owner_user_id":2,"booking_id":11,"property_table":"properties_houses","property_id":42,"currency":"eur","stay_major":800}','2026-12-06'),
+      (31,3,'test_drive_booking','paid','{"type":"test_drive_booking","owner_user_id":1,"booking_id":11,"property_table":"apartments","property_id":42,"currency":"eur","stay_major":950}','2026-12-06'),
       (28,3,'property_reservation','paid','{"purchase_request_id":13,"purchase_variant":"auctionWinner"}','2026-12-06');
+    ALTER TABLE auction_winners ADD COLUMN deposit_amount float, ADD COLUMN deposit_due_date text;
+    UPDATE test_drive_bookings SET end_date='2099-12-31' WHERE id=11;
   `)
+  await db.query(await readFile(new URL('../prisma/migrations/20261225190000_booking_messages/migration.sql',import.meta.url),'utf8'))
+  await db.query(await readFile(new URL('../prisma/migrations/20261225233000_seller_studio/migration.sql',import.meta.url),'utf8'))
+  await db.query(`ALTER TABLE users ADD COLUMN deposit_amount float DEFAULT 100;
+    CREATE TABLE stripe_subscription_state(user_id int primary key,current_period_end text,cancel_at_period_end int,status text,plan_key text,stripe_customer_id text);
+    INSERT INTO stripe_subscription_state VALUES (1,'2099-12-30',0,'active','pro','privateStripeId');
+    CREATE TABLE transactions(id serial PRIMARY KEY,user_id int,amount float,created_at timestamp DEFAULT now());
+    INSERT INTO transactions(user_id,amount) VALUES (1,100),(2,567);`)
   const migration = new URL('../prisma/migrations/20261206153000_seller_crm/migration.sql', import.meta.url)
   await db.query(await readFile(migration, 'utf8'))
   const request = await serve(t, {
     getPrisma: () => prisma,
+    createSellerBillingPortal:async (_req,id)=>{assert.equal(id,'privateStripeId');return 'https://billing.stripe.com/'},
     resolveSession: async (req) => {
       const userId = Number(req.get('authorization')?.replace(/^Bearer /, ''))
-      return [1, 2].includes(userId) ? { user: { id: userId, role: 'seller' } } : null
+      return [1, 2, 3, 4].includes(userId) ? { user: { id: userId, role: userId > 2 ? 'buyer' : 'seller' } } : null
     },
   })
   const send = (path, method, body, token = '1') => request(path, { token, method, body })
@@ -148,7 +192,9 @@ test('CRM persists seller-scoped entities and merges platform activity by buyer 
   for (const result of imports) assert.equal(result.status, 200)
   assert.equal((await imports[0].json()).id, (await imports[1].json()).id)
 
-  const contact = await add('/contacts', { name: 'Offline Buyer', phone: '+34000000001' })
+  assert.equal((await send('/contacts','POST',{ name: 'Offline Buyer', phone: '+34000000001' })).status,404)
+  // Existing offline contact. New contacts can only originate from a platform interaction.
+  const contact = (await db.query("INSERT INTO seller_crm_contacts(seller_id,name) VALUES (1,'Legacy') RETURNING id")).rows[0]
   const property = await add('/properties', { title: 'Offline Property', price: 0, currency: 'EUR' })
   const payload = { title: 'Offline Deal', contact_id: contact.id, property_key: `crm:${property.id}` }
   assert.equal((await send('/deals', 'POST', payload, '2')).status, 404)
@@ -156,7 +202,7 @@ test('CRM persists seller-scoped entities and merges platform activity by buyer 
   const deal = await add('/deals', payload)
   assert.equal((await send(`/deals/${deal.id}`, 'PATCH', { stage: 'won' }, '2')).status, 404)
   assert.equal((await send(`/deals/${deal.id}`, 'PATCH', { stage: 'negotiation' })).status, 200)
-  assert.equal((await send(`/contacts/${contact.id}`, 'PATCH', { name: 'Buyer updated', email: '' })).status, 200)
+  assert.equal((await send(`/contacts/${contact.id}`, 'PATCH', { name: 'Buyer updated', email: '' })).status, 404)
   assert.equal((await send('/activities', 'POST', { kind: 'note', title: 'No deal' })).status, 400)
   const note = await add('/activities', { deal_id: deal.id, kind: 'note', title: 'Notes from viewing' })
   const activity = await add('/activities', { deal_id: deal.id, kind: 'call', title: 'Call back', due_at: '2026-12-07T10:00:00.000Z' })
@@ -186,4 +232,115 @@ test('CRM persists seller-scoped entities and merges platform activity by buyer 
   assert.deepEqual(other.inbound.map((event) => event.id).sort((a, b) => a - b), [12, 23, 24, 27])
   assert.equal(other.contacts.length, 0)
   assert.equal(other.activities.length, 0)
+
+  const task = await add('/activities', { kind: 'task', title: 'Prepare documents', due_at: '2026-12-09T12:00:00.000Z' })
+  const taskPath = '/activities/' + task.id
+  assert.equal((await send(taskPath, 'DELETE', null, '2')).status, 404)
+  assert.equal((await send(taskPath, 'DELETE', null, '3')).status, 403)
+  assert.equal((await send('/activities/' + note.id, 'DELETE')).status, 404)
+  assert.equal((await send(taskPath, 'DELETE')).status, 200)
+  assert.equal((await send(taskPath, 'DELETE')).status, 404)
+  assert.equal((await send('/activities/' + activity.id, 'DELETE')).status, 200)
+  const afterDelete = await snapshot()
+  assert.ok(afterDelete.activities.some((item) => item.id === note.id))
+  assert.ok(!afterDelete.activities.some((item) => [task.id, activity.id].includes(item.id)))
+  assert.ok(afterDelete.deals.some((item) => item.id === deal.id))
+
+  assert.equal((await send('/billing-portal','POST',{},'2')).status,404)
+  assert.equal((await send('/billing-portal','POST',{customer:'privateStripeId'})).status,400)
+  assert.equal((await send('/billing-portal','POST',{})).status,200)
+  const project={kind:'forecast',propertyKey:'properties_houses:42',content:{price:150000,fee:2,cost:1200}}
+  assert.equal((await send('/projects','POST',project,'2')).status,404)
+  assert.equal((await send('/projects','POST',{...project,content:{...project.content,fee:-1}})).status,400)
+  assert.equal((await send('/projects','POST',project)).status,200)
+  assert.equal((await send('/projects','POST',{...project,content:{...project.content,cost:1400}})).status,200)
+  assert.equal((await send('/wallet','GET',undefined,'3')).status,403)
+  const wallet = await (await send('/wallet')).json()
+  assert.deepEqual(wallet.history.map(r=>r.amount),[100])
+  assert.equal((await send('/withdrawals','POST',{cents:10001})).status,409)
+  assert.equal((await send('/withdrawals','POST',{cents:0})).status,400)
+  const withdrawal=await add('/withdrawals',{cents:1000})
+  assert.equal((await send('/withdrawals','POST',{cents:1000})).status,409)
+  const cancel='/withdrawals/'+withdrawal.id
+  assert.equal((await send(cancel,'PATCH',{status:'cancelled'},'2')).status,404)
+  assert.equal((await send(cancel,'PATCH',{status:'cancelled'})).status,200)
+  assert.equal((await (await send('/wallet')).json()).balance,100)
+  const workspace = await (await send('/workspace')).json()
+  assert.deepEqual(workspace.inbound.filter(e => e.stay).map(e => e.stay),
+    [{ amount: 400, currency: 'EUR', paidAt: '2026-12-05' }])
+  assert.doesNotMatch(JSON.stringify(workspace),/privateStripeId/)
+  assert.equal(workspace.billing.portal,true)
+  assert.equal(workspace.projects.length,1)
+  assert.equal(workspace.projects[0].content.cost,1400)
+  const villa = workspace.properties.find(p=>p.id===44)
+  assert.equal(villa.auction_end_date,'2099-12-06')
+  assert.deepEqual([villa.rooms, villa.total_floors, villa.land_area, villa.auction_starting_price], [3, 2, 800, 190000])
+  const otherWorkspace = await (await send('/workspace', 'GET', null, '2')).json()
+  const apartment = otherWorkspace.properties.find(p=>p.key==='properties_apartments:42')
+  assert.deepEqual([apartment.rooms, apartment.total_floors, apartment.floor], [2, 8, 5])
+  assert.doesNotMatch(JSON.stringify(workspace),/Test Buyer|buyer@example|34000000000/)
+  const path = '/test-drive/11/messages'
+  const buyerPath = path + '?side=buyer'
+  assert.equal((await send(path, 'GET', null,'2')).status,404)
+  assert.equal((await send(path, 'GET', null,'3')).status,403)
+  assert.equal((await send(buyerPath, 'GET', null,'4')).status,404)
+  assert.equal((await send(buyerPath, 'GET', null,'1')).status,403)
+  for(const body of [{topic:'sale'}, {topic:'arrival',text:'Hi'}, {topic:'arrival',recipient:4}]) {
+    assert.equal((await send(path,'POST',body)).status,400)
+  }
+  await add(path,{topic:'arrival'})
+  await add(buyerPath,{topic:'confirmed'},'3')
+  const history=await (await send(path)).json()
+  for(let i=0;i<7;i++)await add(path,{topic:'ready'})
+  assert.equal((await send(path,'POST',{topic:'arrival'})).status,429)
+  assert.equal((await send('/inbound/booking/11','POST',{seller_id:2})).status,400)
+  assert.equal((await send('/deals/'+deal.id,'PATCH',{stage:'won',seller_id:2})).status,400)
+  assert.equal((await send('/activities/'+activity.id,'PATCH',{completed:false,seller_id:2})).status,400)
+  assert.equal((await send('/contacts/'+contact.id,'PATCH',{seller_id:2})).status,404)
+  assert.deepEqual(history.messages.map(m=>[m.topic,m.from_seller]),[['arrival',true],['confirmed',false]])
+  await db.query("UPDATE test_drive_bookings SET status='cancelled' WHERE id=11")
+  assert.equal((await send(path,'POST',{topic:'keys'})).status,409)
+
+  await db.query("ALTER TABLE users ADD COLUMN role text DEFAULT 'seller', ADD COLUMN phone_number text, ADD COLUMN is_blocked int DEFAULT 0")
+  for (const migration of ['20261205120000_seller_google_calendar', '20261226013000_seller_whatsapp_alerts']) {
+    await db.query(await readFile(new URL('../prisma/migrations/' + migration + '/migration.sql', import.meta.url), 'utf8'))
+  }
+  const alerts = '/whatsapp'
+  const consent = { enabled: true, locale: 'ru' }
+  assert.equal((await send(alerts, 'POST', consent, '3')).status, 403)
+  assert.equal((await send(alerts, 'POST', consent)).status, 409)
+  await db.query("UPDATE users SET phone_number='+34 600 001 234' WHERE id=1")
+  assert.equal((await send(alerts, 'POST', { ...consent, phone: '123456789' })).status, 400)
+  assert.deepEqual(await (await send(alerts, 'POST', consent)).json(), { enabled: true, phone: '••• 1234', ready: false })
+  assert.equal((await (await send(alerts, 'GET', null, '2')).json()).enabled, false)
+  const sent = []
+  const deliver = async (phone, text) => { sent.push({ phone, text }); return { ok: true } }
+  await db.query(`INSERT INTO test_drive_bookings VALUES
+    (51,3,42,'houses','pending','2027-01-03','2027-01-05',now()),
+    (52,3,42,'apartments','pending','2027-01-03','2027-01-05',now())`)
+  await flushSellerWhatsApp(prisma, async () => ({ ok: false }))
+  assert.equal((await db.query('SELECT attempts FROM seller_whatsapp_outbox')).rows[0].attempts, 1)
+  await db.query('UPDATE seller_whatsapp_outbox SET run_after=now()')
+  await Promise.all([flushSellerWhatsApp(prisma, deliver), flushSellerWhatsApp(prisma, deliver)])
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].phone, '34600001234')
+  assert.match(sent[0].text, /Тест-драйв #51/)
+  assert.doesNotMatch(sent[0].text, /Test Buyer|buyer@example|34000000000/)
+  await db.query("UPDATE test_drive_bookings SET status='pending' WHERE id=51")
+  await flushSellerWhatsApp(prisma, deliver)
+  assert.equal(sent.length, 1)
+  await db.query("UPDATE test_drive_bookings SET status='approved' WHERE id=51")
+  await flushSellerWhatsApp(prisma, async (phone, text) => {
+    await db.query("UPDATE test_drive_bookings SET status='cancelled' WHERE id=51")
+    return deliver(phone, text)
+  })
+  assert.match(sent[1].text, /Подтверждено/)
+  assert.match(sent[2].text, /Отменено/)
+  await db.query("UPDATE test_drive_bookings SET start_date='2027-01-04' WHERE id=51")
+  await send(alerts, 'POST', { ...consent, enabled: false })
+  await flushSellerWhatsApp(prisma, deliver)
+  assert.equal(sent.length, 3)
+  await send(alerts, 'POST', consent)
+  await db.query("UPDATE users SET phone_number='+34 600 005 678' WHERE id=1")
+  assert.equal((await (await send(alerts)).json()).enabled, false)
 })

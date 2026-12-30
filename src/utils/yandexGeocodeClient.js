@@ -24,7 +24,7 @@ async function readJson(response) {
   return payload.data
 }
 
-export async function fetchGeocodeHits(query, { limit = 7, uri = '', lang } = {}) {
+export async function fetchGeocodeHits(query, { limit = 7, uri = '', lang, signal } = {}) {
   const q = String(query || '').trim()
   const objectUri = String(uri || '').trim()
   if (!q && !objectUri) return []
@@ -34,7 +34,7 @@ export async function fetchGeocodeHits(query, { limit = 7, uri = '', lang } = {}
   })
   if (q) params.set('q', q)
   if (objectUri) params.set('uri', objectUri)
-  const response = await fetch(`${getGeoApiBase()}/geo/geocode?${params}`)
+  const response = await fetch(`${getGeoApiBase()}/geo/geocode?${params}`, { signal })
   const data = await readJson(response)
   return Array.isArray(data) ? data : []
 }
@@ -49,13 +49,13 @@ export async function fetchNominatimFirst(query, { lang } = {}) {
   }
 }
 
-export async function fetchReverseGeocodeFields(lat, lng, { lang } = {}) {
+export async function fetchReverseGeocodeFields(lat, lng, { lang, signal } = {}) {
   const params = new URLSearchParams({
     lat: String(lat),
     lng: String(lng),
     lang: resolveGeoLang(lang),
   })
-  const response = await fetch(`${getGeoApiBase()}/geo/reverse?${params}`)
+  const response = await fetch(`${getGeoApiBase()}/geo/reverse?${params}`, { signal })
   const data = await readJson(response)
   return data?.fields || null
 }

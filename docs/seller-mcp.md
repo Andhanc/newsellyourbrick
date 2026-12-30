@@ -6,7 +6,7 @@ The common MCP address is `https://sellyourbrick.com/mcp`. For a deployment with
 
 ## Connect an assistant
 
-In **Seller dashboard → Plugins**, select an assistant in the carousel, choose **Connect**, and then select **Create personal link**. Copy the URL into that assistant’s custom MCP server settings and select the option without sign-in if asked. The URL already grants read access to the seller who created it. It expires after 30 days and can be revoked from the card. Treat it like a credential and paste it only into the trusted assistant’s settings. If you prefer to sign in during setup, expand **Connect with OAuth** and copy the common URL.
+In **Seller dashboard → Plugins**, open an assistant’s card and select **Create personal link**. Copy the URL into that assistant’s custom MCP server settings and select the option without sign-in if asked. The URL already grants read access to the seller who created it. It expires after 30 days and can be revoked from the card. Treat it like a credential and paste it only into the trusted assistant’s settings. If you prefer to sign in during setup, expand **Connect with OAuth** and copy the common URL.
 
 - Claude opens [Connectors](https://claude.ai/customize/connectors).
 - ChatGPT opens [Plugins](https://chatgpt.com/plugins). Availability depends on the subscription or workspace settings. [OpenAI Help](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)

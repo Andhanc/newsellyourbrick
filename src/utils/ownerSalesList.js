@@ -1,3 +1,4 @@
+import { sellerCabinetFetch } from '../services/sellerCrmApi.js'
 import { CLERK_DB_USER_SYNCED, getStoredNumericUserId } from '../services/authService'
 import { getCurrencySymbol } from './currency'
 import { getPropertyCardImage } from './propertyImage'
@@ -112,7 +113,7 @@ export function mapOwnerSaleRow(item, index) {
 export async function fetchOwnerSales(ownerUserId) {
   if (!ownerUserId) return []
 
-  const response = await fetch(`${API_BASE_URL}/owner/${ownerUserId}/my-sales`)
+  const response = await sellerCabinetFetch(`${API_BASE_URL}/owner/${ownerUserId}/my-sales`)
   if (!response.ok) {
     throw new Error('Could not load sales')
   }

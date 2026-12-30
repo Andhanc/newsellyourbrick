@@ -1,3 +1,4 @@
+import { compareListingBoosts } from './listingBoost.js'
 import { getEffectiveAuctionEndTime } from './auctionReminderBounds.js'
 
 function isPrivateClubLot(property) {
@@ -53,6 +54,10 @@ export function compareListingsByAuctionTimer(a, b, options = {}) {
 
   const ma = getListingAuctionTimerSortMeta(a, now)
   const mb = getListingAuctionTimerSortMeta(b, now)
+  if (ma.bucket !== 2 && mb.bucket !== 2) {
+    const promoted = compareListingBoosts(a, b, now)
+    if (promoted) return promoted
+  }
   if (ma.bucket !== mb.bucket) return ma.bucket - mb.bucket
   if (ma.endMs !== mb.endMs) return ma.endMs - mb.endMs
   return 0

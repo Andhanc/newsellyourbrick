@@ -9,6 +9,8 @@ import {
   parseIdFromPropertySlug,
   propertyTypeHintFromSlug,
 } from '../../shared/propertySlug.js';
+import { activeBoosts, markBoosts } from '../services/listingBoosts.js';
+import { compareListingBoosts } from '../../src/utils/listingBoost.js';
 import { mergeShareRowsPage } from './shareMarketplaceQueries.js';
 
 function parseJsonSafe(val, fallback) {
@@ -382,7 +384,8 @@ function approvedBuyNowPrismaWhere(propertyType = null) {
     moderation_status: 'approved',
     AND: [
       { OR: [{ is_auction: null }, { is_auction: 0 }] },
-      { NOT: { sale_type: 'debt' } },
+      // Regular direct sales have no sale_type. SQL NOT alone drops all of them.
+      { OR: [{ sale_type: null }, { sale_type: { not: 'debt' } }] },
       { OR: [{ is_debt: null }, { is_debt: 0 }] },
       { OR: [{ has_debt: null }, { has_debt: 0 }] },
       {
@@ -570,7 +573,7 @@ export const apartmentQueries = {
         const prisma = getPrisma();
     const rows = await prisma.properties_apartments.findMany({
       where: buildApartmentWhere(filters),
-      orderBy: { created_at: 'desc' },
+      orderBy: filters.is_shared_ownership ? [{ created_at: 'desc' }, { id: 'desc' }] : { created_at: 'desc' },
       take: limit,
       skip: offset,
     });
@@ -797,7 +800,7 @@ export const houseQueries = {
         const prisma = getPrisma();
     const rows = await prisma.properties_houses.findMany({
       where: buildHouseWhere(filters),
-      orderBy: { created_at: 'desc' },
+      orderBy: filters.is_shared_ownership ? [{ created_at: 'desc' }, { id: 'desc' }] : { created_at: 'desc' },
       take: limit,
       skip: offset,
     });
@@ -1031,12 +1034,31 @@ export const propertyQueries = {
   getShares: async (limit = 100, offset = 0) => {
     const safeLimit = Math.max(1, Number(limit) || 100);
     const safeOffset = Math.max(0, Number(offset) || 0);
+    const db = getPrisma();
+    const active = await activeBoosts(db);
     const fetchSize = safeOffset + safeLimit;
     const [apartments, houses] = await Promise.all([
       apartmentQueries.getAll({ moderation_status: 'approved', is_shared_ownership: 1 }, fetchSize, 0),
       houseQueries.getAll({ moderation_status: 'approved', is_shared_ownership: 1 }, fetchSize, 0),
     ]);
-    return mergeShareRowsPage(apartments, houses, safeOffset, safeLimit);
+    if (!active.size) return mergeShareRowsPage(apartments, houses, safeOffset, safeLimit);
+    // Include promoted shares even if their creation date falls beyond the requested page.
+    const addBoosted = async (rows, table, parse) => {
+      const known = new Set(rows.map((p) => p.id));
+      const ids = [...active.keys()].filter((k) => k.includes('/' + table + ':'))
+        .map((k) => Number(k.split(':')[1])).filter((id) => !known.has(id));
+      if (!ids.length) return rows;
+      const extra = await db[table].findMany({
+        where: { id: { in: ids }, moderation_status: 'approved', is_shared_ownership: 1 },
+      });
+      return [...rows, ...extra.map((row) => parse(row)).filter(Boolean)];
+    };
+    const [apt, house] = await Promise.all([
+      addBoosted(apartments, 'properties_apartments', parseApartmentRow),
+      addBoosted(houses, 'properties_houses', parseHouseRow),
+    ]);
+    const all = mergeShareRowsPage(apt, house, 0, apt.length + house.length);
+    return markBoosts(all, active).sort((a, b) => compareListingBoosts(a, b)).slice(safeOffset, fetchSize);
   },
 
   getByUserId: async (userId, limit = 2000, offset = 0) => {

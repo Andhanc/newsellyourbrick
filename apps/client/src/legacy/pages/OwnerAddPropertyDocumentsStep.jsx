@@ -1,9 +1,10 @@
-import { isPropertyPresentation } from '../utils/propertyPresentation'
-import { useState, useRef, useCallback, useMemo } from 'react'
+import { attachmentsFit, isPropertyPresentation, isRequiredDocumentPage, listingAttachments } from '../utils/propertyPresentation'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import {
   FileText,
+  Check,
   CloudUpload,
   X,
   Plus,
@@ -20,6 +21,7 @@ import './OwnerAddPropertyDocumentsStep.css'
 
 const MAX_ADDITIONAL_DOCUMENTS = 5
 const MAX_DOC_SIZE = 10 * 1024 * 1024
+const STUDIO_DOC_TYPES = ['application/pdf', 'image/jpeg', 'image/png']
 const DISPLAY_STEP = 7
 const DISPLAY_TOTAL = 10
 
@@ -76,6 +78,148 @@ function DocumentsJourneyGroupTitle({ title, optional = false }) {
         <span className="oap-documents-step__optional-mark"> {t('oap_docsOptionalMark')}</span>
       ) : null}
     </h3>
+  )
+}
+
+function StudioDocumentFile({ doc, remove }) {
+  const { t } = useTranslation()
+  const [localUrl, setLocalUrl] = useState('')
+  useEffect(() => {
+    if (!doc.file || doc.preview || !STUDIO_DOC_TYPES.includes(doc.file.type)) return
+    const url = URL.createObjectURL(doc.file)
+    setLocalUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [doc])
+  const src = doc.preview || localUrl
+  return (
+    <li>
+      <a href={src || undefined} target="_blank" rel="noopener noreferrer" title={doc.name}>
+        {doc.type === 'image' && src ? (
+          <img alt="" src={src} />
+        ) : (
+          <span className="sp-doc-paper" aria-hidden="true">{doc.type === 'pdf' ? t('propertyDetailDocumentPdf') : <ImageIcon size={20} />}</span>
+        )}
+        <span>
+          <b>{doc.name}</b>
+          <small>{formatFileSize(doc.file?.size, t)}</small>
+        </span>
+      </a>
+      <button type="button" onClick={remove} aria-label={t('oap_docsRemoveDoc', { name: doc.name })}>
+        <X size={16} />
+      </button>
+    </li>
+  )
+}
+
+function StudioDocuments({
+  listingMode, requiredDocuments, additionalDocuments, onRequiredChange, onRequiredRemove,
+  onAddAdditional, onRemoveAdditional,
+}) {
+  const { t } = useTranslation()
+  const debt = isDebtListingMode(listingMode)
+  const [notice, setNotice] = useState(null)
+  const groups = debt ? [] : [
+    { key: 'ownership', label: t('oap_documentsOwnership') },
+    { key: 'noDebts', label: t('oap_documentsNoEncumbrance') },
+  ]
+  groups.push({ key: 'additional', label: t('oap_documentsAdditionalTitle') })
+
+  function addFiles(key, count, input) {
+    const files = Array.from(input.files || [])
+    input.value = ''
+    const pending = [...listingAttachments(additionalDocuments, debt)]
+    let primary = requiredDocuments[key]
+    let error = ''
+    for (const file of files) {
+      if (count >= MAX_ADDITIONAL_DOCUMENTS) {
+        error = t('sellerStudio.docsLimit', { count: MAX_ADDITIONAL_DOCUMENTS })
+        break
+      }
+      if (!STUDIO_DOC_TYPES.includes(file.type)) {
+        error = t('oap_documentsPdfOnly')
+        continue
+      }
+      if (file.size > MAX_DOC_SIZE) {
+        error = t('oap_fileTooLarge', { name: file.name })
+        continue
+      }
+      const doc = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        name: file.name,
+        type: file.type === 'application/pdf' ? 'pdf' : 'image',
+        file,
+      }
+      if (key !== 'additional' && !primary) {
+        primary = doc
+        onRequiredChange(key, doc)
+      } else {
+        if (key !== 'additional') doc.kind = key
+        if (listingMode !== 'development' && !attachmentsFit([...pending, doc])) {
+          error = t('sellerStudio.docsTotalLimit')
+          continue
+        }
+        pending.push(doc)
+        onAddAdditional(doc)
+      }
+      count++
+    }
+    setNotice(error ? { key, error } : null)
+  }
+
+  function removeFile(key, doc, pages) {
+    setNotice(null)
+    if (doc !== requiredDocuments[key]) return onRemoveAdditional(doc.id)
+    if (!pages.length) return onRequiredRemove(key)
+    // Promote the next page without changing its ID or losing its draft attachment.
+    const [next] = pages
+    onRequiredChange(key, { ...next, kind: undefined })
+    onRemoveAdditional(next.id)
+  }
+
+  return (
+    <div className="sp-docs">
+      <h2>{t(debt ? 'oap_documentsDebtPackTitle' : 'sellerStudio.documents')}</h2>
+      {debt && <small>{DEBT_RECOMMENDED_LABEL_KEYS.map(k => t(k)).join(' · ')}</small>}
+      {groups.map(({ key, label }) => {
+        const pages = additionalDocuments.filter((doc) => key === 'additional'
+          ? !isPropertyPresentation(doc) && !isRequiredDocumentPage(doc)
+          : doc.kind === key)
+        const files = requiredDocuments[key] ? [requiredDocuments[key], ...pages] : pages
+        const full = files.length >= MAX_ADDITIONAL_DOCUMENTS
+        return (
+          <section className="sp-doc-group" key={key} aria-label={label}>
+            <label className="sp-doc-head">
+              <i className="sp-doc-icon" data-kind={key} aria-hidden="true" />
+              <span>
+                <b>{label}</b>
+                <small>
+                  {key === 'additional' && !debt && !files.length ? t('oap_docsOptionalMark') : t('oap_docsFormats')}
+                </small>
+              </span>
+              <span className="sp-doc-action" aria-hidden="true">
+                {full ? <Check size={19} /> : <Plus size={20} />}
+              </span>
+              <input type="file" multiple disabled={full} accept={STUDIO_DOC_TYPES.join(',')}
+                aria-label={label} onChange={(e) => addFiles(key, files.length, e.target)} />
+            </label>
+            {!!files.length && (
+              <>
+                <ul>
+                  {files.map((doc) => (
+                    <StudioDocumentFile key={doc.id} doc={doc} remove={() => removeFile(key, doc, pages)} />
+                  ))}
+                </ul>
+                <div className="sp-doc-count" role="status">
+                  <Check size={15} />
+                  {t('sellerStudio.docsCount', { count: files.length, max: MAX_ADDITIONAL_DOCUMENTS })}
+                </div>
+              </>
+            )}
+            {notice?.key === key && <small role="alert">{notice.error}</small>}
+          </section>
+        )
+      })}
+    </div>
   )
 }
 
@@ -344,7 +488,7 @@ function DocumentsContent({
                   ) : (
                     <>
                       <FileText size={18} />
-                      <span>PDF</span>
+                      <span>{t('propertyDetailDocumentPdf')}</span>
                     </>
                   )}
                 </span>
@@ -495,7 +639,7 @@ function DocumentsContent({
                           ) : (
                             <>
                               <FileText size={15} />
-                              <span>PDF</span>
+                              <span>{t('propertyDetailDocumentPdf')}</span>
                             </>
                           )}
                         </span>
@@ -584,6 +728,7 @@ export default function OwnerAddPropertyDocumentsStep(props) {
     [t],
   )
 
+  if (props.studio) return <StudioDocuments {...props} />
   if (embedded) {
     return <DocumentsContent embedded journeyLayout={props.journeyLayout} {...contentProps} />
   }

@@ -48,6 +48,7 @@ import {
 } from './database/auctionBidCeilingPrisma.js';
 import {
   registerStripeBillingRoutes,
+  createSellerBillingPortal, getStripe,
   createStripeWebhookHandler,
   refundHalfTestDriveBookingPayment,
   parseTestDriveBuyerCancelBody,
@@ -73,11 +74,18 @@ import { sendTestDriveSurveyInviteEmail, sendTestDriveSurveyInviteWhatsApp } fro
 import { registerWhatsAppDigitsSender, registerWhatsAppManagerDigitsGetter, getWhatsAppManagerDigits, buildWhatsAppChatUrl } from './whatsappOutbound.js';
 import { registerIntelligenceIoProxy } from './intelligenceIoProxy.js';
 import { registerAssistantRoutes } from './assistant/routes.js';
+import { registerSellerAssistantTeamRoutes } from './assistant/sellerTeamRoutes.js';
 import { registerInvestorAiRoutes } from './investorAiRoutes.js';
-import { registerSellerCrmRoutes } from './sellerCrmRoutes.js';
 import { registerGoogleCalendarRoutes } from './googleCalendarRoutes.js';
+import { sellerAccess, sellerIdentity, sellerBooking, sellerSafeNotification } from './services/sellerPrivacy.js';
+import { bookingProperty } from './services/bookingConversation.js';
+import { promoteCatalog } from './services/listingBoosts.js';
+import { registerSellerCrmRoutes } from './sellerCrmRoutes.js';
 import { registerSellerMcpRoutes } from './sellerMcpRoutes.js';
 import { startGoogleCalendarSync } from './services/googleCalendar.js';
+import { startSellerWhatsApp } from './services/sellerWhatsApp.js';
+import { registerSellerValuationRoutes } from './sellerValuationRoutes.js';
+import { analyzeSellerValuation } from './services/sellerValuation.js';
 import { getActiveAiProvider, isAiConfigured } from './aiChatConfig.js';
 import { registerNewsRoutes } from './newsRoutes.js';
 import { registerSeoRedirects } from './seoRedirects.js';
@@ -141,6 +149,9 @@ const __dirname = dirname(__filename);
 dotenv.config({ path: join(__dirname, '..', '.env') });
 dotenv.config({ path: join(__dirname, '..', '.env.local'), override: true });
 dotenv.config({ path: join(__dirname, '.env') });
+
+const localHttpOnly = process.env.NODE_ENV !== 'production' && process.argv.includes('--http-only');
+const listenHost = localHttpOnly ? '127.0.0.1' : '0.0.0.0';
 
 const { Client, LocalAuth } = whatsappPkg;
 
@@ -234,8 +245,17 @@ app.use((req, res, next) => {
 
 registerIntelligenceIoProxy(app);
 registerAssistantRoutes(app);
+registerSellerAssistantTeamRoutes(app, { resolveSession: resolveSellerCabinetSession });
 registerInvestorAiRoutes(app);
-registerSellerCrmRoutes(app, { getPrisma, resolveSession: resolveSellerCabinetSession });
+registerSellerValuationRoutes(app, {
+  resolveSession: resolveSellerCabinetSession,
+  analyze: analyzeSellerValuation,
+  getPrisma,
+});
+registerSellerCrmRoutes(app, {
+  getPrisma, resolveSession: resolveSellerCabinetSession, createSellerBillingPortal, getStripe,
+  whatsAppReady: () => waClientReady,
+});
 registerGoogleCalendarRoutes(app, { getPrisma, resolveSession: resolveSellerCabinetSession });
 registerSellerMcpRoutes(app, {
   getPrisma,
@@ -2176,10 +2196,10 @@ const initializeWhatsApp = () => {
 };
 
 // Инициализируем WhatsApp клиент с обработкой ошибок
-initializeWhatsApp();
+if (!localHttpOnly) initializeWhatsApp();
 
 /** Watchdog: битая/зависшая сессия без QR — автосброс .wwebjs_auth и повторный pairing. */
-setInterval(() => {
+if (!localHttpOnly) setInterval(() => {
   if (!WA_QR_AUTO_RECOVER) return;
   if (waClientReady || getFreshWhatsAppQr()) return;
   if (!waQrWaitStartedAt || waQrAutoRecoverInFlight || waReconnectInFlight) return;
@@ -6563,7 +6583,7 @@ async function verifyClerkSessionToken(clerkToken, secretKey) {
   return verified.payload;
 }
 
-async function resolveSellerCabinetSession(req) {
+async function resolveSellerCabinetSession(req, side = 'seller') {
   const token = bearerTokenFromRequest(req);
   if (!token) return null;
 
@@ -6576,7 +6596,7 @@ async function resolveSellerCabinetSession(req) {
 
   // Link Clerk sessions using the verified email from Clerk's Backend API.
   const secretKey = String(process.env.CLERK_SECRET_KEY || '').trim();
-  if (!secretKey) throw Object.assign(new Error('Clerk Backend API key is missing'), { code: 'clerk_not_configured' });
+  if (!secretKey) throw Object.assign(new Error('Clerk Backend API key is missing'), { code: 'valuation_not_configured' });
   const claims = await verifyClerkSessionToken(token, secretKey).catch(() => null);
   if (!claims?.sub) return null;
   const clerkUser = await createClerkClient({ secretKey }).users.getUser(claims.sub);
@@ -6584,7 +6604,7 @@ async function resolveSellerCabinetSession(req) {
     item.id === clerkUser.primaryEmailAddressId && item.verification?.status === 'verified',
   )?.emailAddress;
   const users = email ? await userQueries.getAllByEmail(email) : [];
-  return { user: usersForCabinetRole(users, 'seller')[0] };
+  return { user: usersForCabinetRole(users, side === 'buyer' ? 'buyer' : 'seller')[0] };
 }
 
 function isLocalClerkFallbackRequest(req) {
@@ -8076,7 +8096,7 @@ app.get('/api/notifications/user/:userId', async (req, res) => {
     }
     
     // Парсим JSON данные для каждого уведомления
-    const formattedNotifications = notifications.map(notif => {
+    const formattedNotifications = notifications.map(sellerSafeNotification).map(notif => {
       try {
         return {
           ...notif,
@@ -8109,7 +8129,7 @@ app.get('/api/notifications/user/:userId', async (req, res) => {
 app.get('/api/notifications/user/:userId/unread', async (req, res) => {
   try {
     const notifications = await notificationQueries.getUnreadByUserId(req.params.userId);
-    const formattedNotifications = notifications.map(notif => ({
+    const formattedNotifications = notifications.map(sellerSafeNotification).map(notif => ({
       ...notif,
       data: notif.data ? JSON.parse(notif.data) : null,
       is_read: false,
@@ -9391,7 +9411,11 @@ app.post('/api/properties', upload.fields([
     // Для долевого объекта и долгов тест-драйв недоступен
     let normalizedTestDrive = 0;
     const isDebt = is_debt === '1' || is_debt === 1 || is_debt === true || sale_type === 'debt';
-    if (isShare || isDebt) {
+    const isFixedPrice = !isShare && !isDebt && !normalizedIsAuction && sale_type === 'sale';
+    if (isFixedPrice && !(Number.isFinite(Number(price)) && Number(price) > 0)) {
+      return res.status(400).json({ success: false, error: 'Invalid sale price' });
+    }
+    if (isShare || isDebt || isFixedPrice) {
       normalizedTestDrive = 0;
     } else if (typeof test_drive === 'string') {
       normalizedTestDrive = (test_drive === '1' || test_drive === 'true') ? 1 : 0;
@@ -9582,7 +9606,7 @@ app.post('/api/properties', upload.fields([
       total_shares: isShare && total_shares ? parseInt(total_shares, 10) : null,
       shares_sold: isShare ? 0 : null,
       buy_now_enabled: normalizedBuyNowEnabled,
-      sale_type: isDebt ? 'debt' : (isShare ? 'share' : 'auction'),
+      sale_type: isDebt ? 'debt' : isShare ? 'share' : isFixedPrice ? 'sale' : 'auction',
       is_debt: isDebt ? 1 : 0,
       has_debt: isDebt ? 1 : 0,
       // Детализация долгов
@@ -10932,6 +10956,7 @@ app.get('/api/properties/approved', async (req, res) => {
       console.warn('GET /api/properties/approved - тексты поиска:', e.message);
     }
 
+    await promoteCatalog(getPrisma(), formattedProperties);
     res.setHeader('Cache-Control', 'public, max-age=20, stale-while-revalidate=120');
     res.json({
       success: true,
@@ -11001,6 +11026,7 @@ app.get('/api/properties/debts', async (req, res) => {
       console.warn('GET /api/properties/debts - тексты поиска:', e.message);
     }
 
+    await promoteCatalog(getPrisma(), formattedProperties);
     res.setHeader('Cache-Control', 'public, max-age=20, stale-while-revalidate=120');
     res.json({ success: true, data: formattedProperties });
   } catch (error) {
@@ -11435,6 +11461,7 @@ app.get('/api/properties/auctions', async (req, res) => {
       console.warn('GET /api/properties/auctions - тексты поиска:', e.message);
     }
 
+    await promoteCatalog(getPrisma(), formattedProperties);
     res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=120');
     res.json({
       success: true,
@@ -11589,6 +11616,7 @@ app.get('/api/properties/test-timers', async (req, res) => {
       console.warn('GET /api/properties/test-timers - тексты поиска:', e.message);
     }
 
+    await promoteCatalog(getPrisma(), formattedProperties);
     res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=120');
     res.json({
       success: true,
@@ -12060,7 +12088,9 @@ app.get('/api/properties/:id/test-drive/bookings', async (req, res) => {
       queryUserIdRaw != null && String(queryUserIdRaw).trim() !== ''
         ? parseInt(String(queryUserIdRaw).trim(), 10)
         : NaN;
-    const hasViewerId = !Number.isNaN(queryUserId);
+    const viewer = Number.isFinite(queryUserId) ? await resolveSellerCabinetSession(req, 'buyer') : null;
+    const hasViewerId = viewer?.user?.id === queryUserId && isBuyerCabinetRole(viewer.user.role);
+    res.set('Cache-Control', 'no-store');
 
     const bookedDaySet = new Set();
     const myBookedDaySet = new Set();
@@ -12086,13 +12116,6 @@ app.get('/api/properties/:id/test-drive/bookings', async (req, res) => {
       data: {
         booked_dates,
         my_booked_dates,
-        bookings: rows.map((r) => ({
-          id: r.id,
-          user_id: r.user_id,
-          start_date: r.start_date,
-          end_date: r.end_date,
-          status: r.status,
-        })),
       },
     });
   } catch (error) {
@@ -12159,7 +12182,7 @@ app.get('/api/properties/:id/test-drive/quote', async (req, res) => {
 /**
  * POST /api/properties/:id/test-drive/request — заявка на даты (после выполнения условий)
  */
-app.post('/api/properties/:id/test-drive/request', async (req, res) => {
+app.post('/api/properties/:id/test-drive/request', sellerAccess(resolveSellerCabinetSession, req => req.body?.user_id, 'buyer'), async (req, res) => {
   try {
     const propertyId = await resolvePropertyRouteId(req.params.id, req.body?.property_type || null);
     const { user_id, start_date, end_date, property_table } = req.body || {};
@@ -12227,7 +12250,7 @@ app.post('/api/properties/:id/test-drive/request', async (req, res) => {
     const bookingId = insertResult.lastInsertRowid;
     const ownerId = property.user_id;
     const title = 'Test drive request';
-    const buyerName = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.email || `Пользователь #${userId}`;
+    const buyerName = sellerIdentity(userId, user.country);
     const propTitle = property.title || `Property #${propertyId}`;
     const message = `${buyerName} wants to book a test drive for «${propTitle}» from ${start_date} to ${end_date}. Confirm or decline in notifications.`;
     const notifData = {
@@ -12266,7 +12289,7 @@ app.post('/api/properties/:id/test-drive/request', async (req, res) => {
 /**
  * PUT /api/test-drive-bookings/:bookingId/respond — владелец: подтвердить / отклонить
  */
-app.put('/api/test-drive-bookings/:bookingId/respond', async (req, res) => {
+app.put('/api/test-drive-bookings/:bookingId/respond', sellerAccess(resolveSellerCabinetSession, req => req.body?.user_id), async (req, res) => {
   try {
     await testDriveBookingQueries.ensureTable();
     const bookingId = parseInt(req.params.bookingId, 10);
@@ -12285,7 +12308,7 @@ app.put('/api/test-drive-bookings/:bookingId/respond', async (req, res) => {
     if (booking.status !== 'pending' && booking.status !== 'paid') {
       return res.status(400).json({ success: false, error: 'Request already processed' });
     }
-    const property = await propertyQueries.getById(String(booking.property_id), null);
+    const property = await bookingProperty(getPrisma(), booking);
     if (!property) {
       return res.status(404).json({ success: false, error: 'Property not found' });
     }
@@ -13019,7 +13042,7 @@ app.get('/api/admin/test-drive/survey-financial', async (req, res) => {
 /**
  * GET /api/test-drive-bookings/user/:userId — бронирования тест-драйва пользователя
  */
-app.get('/api/test-drive-bookings/user/:userId', async (req, res) => {
+app.get('/api/test-drive-bookings/user/:userId', sellerAccess(resolveSellerCabinetSession, req => req.params.userId, 'buyer'), async (req, res) => {
   try {
     const userId = parseInt(req.params.userId, 10);
     if (!userId || Number.isNaN(userId)) {
@@ -13039,7 +13062,7 @@ app.get('/api/test-drive-bookings/user/:userId', async (req, res) => {
 /**
  * PUT /api/test-drive-bookings/:bookingId/cancel-by-buyer — отмена брони покупателем (до 50% возврат при оплате онлайн).
  */
-app.put('/api/test-drive-bookings/:bookingId/cancel-by-buyer', async (req, res) => {
+app.put('/api/test-drive-bookings/:bookingId/cancel-by-buyer', sellerAccess(resolveSellerCabinetSession, req => req.body?.user_id, 'buyer'), async (req, res) => {
   try {
     await testDriveBookingQueries.ensureTable();
     const bookingId = parseInt(req.params.bookingId, 10);
@@ -13091,7 +13114,7 @@ app.put('/api/test-drive-bookings/:bookingId/cancel-by-buyer', async (req, res) 
       }
     }
 
-    const property = await propertyQueries.getById(String(booking.property_id), null);
+    const property = await bookingProperty(getPrisma(), booking);
     if (!property) {
       return res.status(404).json({ success: false, error: 'Property not found' });
     }
@@ -13130,14 +13153,13 @@ app.put('/api/test-drive-bookings/:bookingId/cancel-by-buyer', async (req, res) 
         user_id: ownerId,
         type: 'test_drive_buyer_cancelled',
         title: 'Buyer cancelled the test-drive booking',
-        message: `The buyer cancelled the booking for «${propTitle}» from ${booking.start_date} to ${booking.end_date}. Reason: ${reasonLine}.`,
+        message: `The buyer cancelled the booking for «${propTitle}» from ${booking.start_date} to ${booking.end_date}.`,
         data: {
           booking_id: bookingId,
           property_id: booking.property_id,
           property_table: booking.property_table,
           buyer_id: userId,
           reason_code: parsed.reasonCode,
-          reason_detail: parsed.reasonDetail || null,
         },
         is_read: 0,
         view_count: 0,
@@ -13164,7 +13186,7 @@ app.put('/api/test-drive-bookings/:bookingId/cancel-by-buyer', async (req, res) 
 /**
  * GET /api/test-drive-bookings/:bookingId/detail — детали заселения для покупателя
  */
-app.get('/api/test-drive-bookings/:bookingId/detail', async (req, res) => {
+app.get('/api/test-drive-bookings/:bookingId/detail', sellerAccess(resolveSellerCabinetSession, req => req.query.user_id, 'buyer'), async (req, res) => {
   try {
     await testDriveBookingQueries.ensureTable();
     const bookingId = parseInt(req.params.bookingId, 10);
@@ -13455,7 +13477,7 @@ app.put('/api/test-drive-feedback/:token/report', async (req, res) => {
 /**
  * PUT /api/test-drive-bookings/:bookingId/check-in-report — отчет о заселении покупателя
  */
-app.put('/api/test-drive-bookings/:bookingId/check-in-report', async (req, res) => {
+app.put('/api/test-drive-bookings/:bookingId/check-in-report', sellerAccess(resolveSellerCabinetSession, req => req.body?.user_id, 'buyer'), async (req, res) => {
   try {
     await testDriveBookingQueries.ensureTable();
     const bookingId = parseInt(req.params.bookingId, 10);
@@ -13496,7 +13518,7 @@ app.put('/api/test-drive-bookings/:bookingId/check-in-report', async (req, res) 
 /**
  * GET /api/test-drive-bookings/owner/:ownerUserId — заявки на тест-драйв по объектам продавца
  */
-app.get('/api/test-drive-bookings/owner/:ownerUserId', async (req, res) => {
+app.get('/api/test-drive-bookings/owner/:ownerUserId', sellerAccess(resolveSellerCabinetSession, req => req.params.ownerUserId), async (req, res) => {
   try {
     const ownerUserId = parseInt(req.params.ownerUserId, 10);
     if (!ownerUserId || Number.isNaN(ownerUserId)) {
@@ -13505,25 +13527,14 @@ app.get('/api/test-drive-bookings/owner/:ownerUserId', async (req, res) => {
     await testDriveBookingQueries.ensureTable();
     const rows = await testDriveBookingQueries.listByOwnerUserId(ownerUserId);
     const prisma = getPrisma();
-    const data = await Promise.all(
-      rows.map(async (row) => {
-        const withTitle = await enrichTestDriveBookingWithPropertyTitle(row);
-        let buyer_display = null;
-        try {
-          const u = await prisma.users.findUnique({
-            where: { id: Number(row.user_id) },
-            select: { first_name: true, last_name: true, email: true },
-          });
-          if (u) {
-            buyer_display =
-              [u.first_name, u.last_name].filter(Boolean).join(' ').trim() || u.email || null;
-          }
-        } catch {
-          /* ignore */
-        }
-        return { ...withTitle, buyer_display };
-      })
-    );
+    const buyers = await prisma.users.findMany({
+      where: { id: { in: [...new Set(rows.map(r => Number(r.user_id)))] } },
+      select: { id: true, country: true },
+    });
+    const regions = new Map(buyers.map(b => [b.id, b.country]));
+    const data = await Promise.all(rows.map(async row =>
+      sellerBooking(await enrichTestDriveBookingWithPropertyTitle(row), regions.get(Number(row.user_id)))
+    ));
     const merged = await mergeTestDriveOwnerBookingsWithPayments(data);
     return res.json({ success: true, data: merged });
   } catch (error) {
@@ -14136,7 +14147,7 @@ app.get('/api/properties/user/:userId', async (req, res) => {
 /**
  * GET /api/owner/:userId/my-sales — продажи продавца по разделам (аукцион после кругового таймера, доли, долги, купить сейчас).
  */
-app.get('/api/owner/:userId/my-sales', async (req, res) => {
+app.get('/api/owner/:userId/my-sales', sellerAccess(resolveSellerCabinetSession, req => req.params.userId), async (req, res) => {
   try {
     const prisma = getPrisma();
     await testDriveBookingQueries.ensureTable();
@@ -14419,7 +14430,8 @@ app.get('/api/owner/:userId/my-sales', async (req, res) => {
       const bookingId = Number(billing.booking_id);
       if (!Number.isFinite(bookingId)) continue;
       const booking = await testDriveBookingQueries.getById(bookingId);
-      if (!booking) continue;
+      if (!booking || Number(booking.property_id) !== pid ||
+          booking.property_table !== table || Number(booking.user_id) !== Number(pay.user_id)) continue;
       test_drive.push({
         id: pid,
         booking_id: bookingId,
@@ -14444,30 +14456,16 @@ app.get('/api/owner/:userId/my-sales', async (req, res) => {
 
     const buyerIds = [
       ...new Set(
-        [...auction, ...shares, ...debts, ...buy_now]
+        [...auction, ...shares, ...debts, ...buy_now, ...test_drive]
           .map((row) => Number(row.buyer_user_id))
           .filter((id) => Number.isFinite(id) && id > 0)
       ),
     ];
-    const buyerDisplayById = new Map();
-    if (buyerIds.length) {
-      const users = await prisma.users.findMany({
-        where: { id: { in: buyerIds } },
-        select: { id: true, first_name: true, last_name: true, email: true },
-      });
-      for (const u of users) {
-        const label =
-          [u.first_name, u.last_name].filter(Boolean).join(' ').trim() || u.email || null;
-        if (label) buyerDisplayById.set(Number(u.id), label);
-      }
-    }
-    const attachBuyerDisplay = (rows) =>
-      rows.map((row) => ({
-        ...row,
-        buyer_display:
-          buyerDisplayById.get(Number(row.buyer_user_id)) ||
-          (row.buyer_user_id ? `Buyer #${row.buyer_user_id}` : null),
-      }));
+    const buyers = await prisma.users.findMany({ where: { id: { in: buyerIds } }, select: { id: true, country: true } });
+    const regions = new Map(buyers.map(u => [u.id, u.country]));
+    const attachBuyerDisplay = rows => rows.map(row => ({
+      ...row, buyer_display: sellerIdentity(row.buyer_user_id, regions.get(Number(row.buyer_user_id))),
+    }));
 
     res.json({
       success: true,
@@ -14476,7 +14474,7 @@ app.get('/api/owner/:userId/my-sales', async (req, res) => {
         shares: attachBuyerDisplay(shares),
         debts: attachBuyerDisplay(debts),
         buy_now: attachBuyerDisplay(buy_now),
-        test_drive,
+        test_drive: attachBuyerDisplay(test_drive),
       },
     });
   } catch (error) {
@@ -14506,7 +14504,7 @@ app.get('/api/owner/:userId/sale-celebrations', async (req, res) => {
 /**
  * PUT /api/test-drive-bookings/:bookingId/cancel-by-owner — продавец снимает бронь с причиной
  */
-app.put('/api/test-drive-bookings/:bookingId/cancel-by-owner', async (req, res) => {
+app.put('/api/test-drive-bookings/:bookingId/cancel-by-owner', sellerAccess(resolveSellerCabinetSession, req => req.body?.user_id), async (req, res) => {
   try {
     await testDriveBookingQueries.ensureTable();
     const bookingId = parseInt(req.params.bookingId, 10);
@@ -14526,7 +14524,7 @@ app.put('/api/test-drive-bookings/:bookingId/cancel-by-owner', async (req, res) 
     if (!['pending', 'approved', 'paid'].includes(st)) {
       return res.status(400).json({ success: false, error: 'Booking cannot be released in the current status' });
     }
-    const property = await propertyQueries.getById(String(booking.property_id), null);
+    const property = await bookingProperty(getPrisma(), booking);
     if (!property) {
       return res.status(404).json({ success: false, error: 'Property not found' });
     }
@@ -18101,9 +18099,9 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 // Запуск сервера с обработкой ошибок
-const server = app.listen(PORT, '0.0.0.0', () => {
+const server = app.listen(PORT, listenHost, () => {
   console.log(`🚀 Сервер запущен на порту ${PORT}`);
-  console.log(`📡 API доступен по адресу: http://0.0.0.0:${PORT}/api`);
+  console.log(`📡 API доступен по адресу: http://${listenHost}:${PORT}/api`);
   console.log(`🌐 Railway PORT: ${process.env.PORT || 'не установлен'}`);
   console.log(`🔧 SERVER_PORT: ${process.env.SERVER_PORT || 'не установлен, используется 3000'}`);
   console.log(`✅ Маршрут POST /api/properties/:id/test-timer зарегистрирован`);
@@ -18120,7 +18118,10 @@ const server = app.listen(PORT, '0.0.0.0', () => {
   
   console.log('✅ Событийная система отслеживания объектов без ставок активирована');
 
+  if (localHttpOnly) return;
+
   startGoogleCalendarSync(getPrisma);
+  startSellerWhatsApp(getPrisma, () => waClientReady);
 
   try {
     const ops = getOpsStatus();

@@ -805,9 +805,9 @@ model stripe_subscription_state {
   @@index([stripe_subscription_id], map: "idx_stripe_sub_state_subscription")
 }
 
-/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+/// PostgreSQL primary key from 0001_init_pg. This table is managed by the Stripe SQL adapter.
 model stripe_wallet_deposit_credits {
-  dedupe_key                 String? @id
+  dedupe_key                 String @id
   user_id                    Int
   amount_eur                 Float
   stripe_invoice_id          String?
@@ -819,7 +819,23 @@ model stripe_wallet_deposit_credits {
   @@ignore
 }
 
+model test_drive_messages {
+  id Int @id @default(autoincrement())
+  booking_id Int
+  seller_id Int
+  buyer_id Int
+  from_seller Boolean
+  topic String
+  created_at DateTime @default(now())
+  booking test_drive_bookings @relation(fields: [booking_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  seller users @relation("tdSeller", fields: [seller_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  buyer users @relation("tdBuyer", fields: [buyer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  @@index([booking_id, id])
+}
+
 model test_drive_bookings {
+  whatsapp_outbox seller_whatsapp_outbox[]
+  messages test_drive_messages[]
   id                      Int       @id @default(autoincrement())
   property_id             Int
   property_table          String    @default("properties_apartments")
@@ -846,6 +862,28 @@ model test_drive_bookings {
   @@index([status], map: "idx_tdb_status")
   @@index([user_id], map: "idx_tdb_user")
   @@index([property_id, property_table], map: "idx_tdb_property")
+}
+
+model seller_whatsapp_alerts {
+  seller_id  Int                       @id
+  locale     String
+  enabled_at DateTime                  @default(now()) @db.Timestamptz
+  seller     users                     @relation(fields: [seller_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  outbox     seller_whatsapp_outbox[]
+}
+
+model seller_whatsapp_outbox {
+  seller_id  Int
+  booking_id Int
+  revision   BigInt                  @default(autoincrement())
+  changed_at DateTime                @default(now()) @db.Timestamptz
+  run_after  DateTime                @default(now()) @db.Timestamptz
+  attempts   Int                     @default(0)
+  alerts     seller_whatsapp_alerts  @relation(fields: [seller_id], references: [seller_id], onDelete: Cascade, onUpdate: NoAction)
+  booking    test_drive_bookings     @relation(fields: [booking_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([seller_id, booking_id])
+  @@index([run_after], map: "seller_whatsapp_due_idx")
 }
 
 model seller_google_calendars {
@@ -999,6 +1037,11 @@ model seller_crm_activities {
 }
 
 model users {
+  studio_projects seller_studio_projects[]
+  listing_boosts seller_listing_boosts[]
+  withdrawal_requests seller_withdrawal_requests[]
+  seller_booking_messages test_drive_messages[] @relation("tdSeller")
+  buyer_booking_messages test_drive_messages[] @relation("tdBuyer")
   seller_crm_contacts          seller_crm_contacts[]
   seller_crm_properties        seller_crm_properties[]
   seller_crm_deals             seller_crm_deals[]
@@ -1007,6 +1050,7 @@ model users {
   seller_mcp_grants seller_mcp_grants[]
   seller_mcp_personal_links seller_mcp_personal_links[]
   seller_google_calendar seller_google_calendars?
+  seller_whatsapp_alerts seller_whatsapp_alerts?
   development_investments development_investments[]
   development_projects development_projects[] @relation("DevelopmentOwner")
   development_interests development_interests[]
@@ -1295,4 +1339,40 @@ model development_investments {
   paid_at DateTime? @db.Timestamptz(6)
   @@index([project_id, status])
   @@index([user_id])
+}
+
+model seller_studio_projects {
+  seller_id    Int
+  property_key String
+  kind         String
+  content      Json
+  updated_at   DateTime @default(now()) @db.Timestamptz(3)
+  seller       users @relation(fields: [seller_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([seller_id, property_key, kind])
+}
+
+model seller_withdrawal_requests {
+  id         Int @id @default(autoincrement())
+  seller_id  Int
+  cents      Int
+  status     String @default("pending")
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  seller     users @relation(fields: [seller_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([seller_id, created_at], map: "seller_withdrawal_history")
+}
+
+model seller_listing_boosts {
+  session_id   String   @id
+  seller_id    Int
+  property_key String
+  days         Int
+  cents        Int
+  starts_at    DateTime @db.Timestamptz(3)
+  ends_at      DateTime @db.Timestamptz(3)
+  seller       users    @relation(fields: [seller_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([ends_at], map: "seller_boost_active")
+  @@index([seller_id, property_key, ends_at], map: "seller_boost_history")
 }

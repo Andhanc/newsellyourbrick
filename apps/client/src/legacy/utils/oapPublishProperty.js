@@ -1,4 +1,4 @@
-import { serializePropertyDocuments } from './propertyPresentation.js'
+import { attachmentsFit, listingAttachments, serializePropertyDocuments } from './propertyPresentation.js'
 import { dealApi } from '../features/development/api'
 import { validateDevelopment } from './developmentFinance'
 import { getUserData, getMobileAuthToken } from '../services/authService'
@@ -191,9 +191,16 @@ export async function publishOapProperty({
   const isShare = listingMode === 'shares' || listingMode === 'shares_buy_now'
   const shareBuyNowEnabled = listingMode === 'shares_buy_now'
   const isDebt = isDebtProperty
+  const attachments = listingAttachments(additionalDocuments, isDebtProperty)
+  if (listingMode !== 'development' && !attachmentsFit(attachments)) {
+    return { ok: false, error: 'sellerStudio.docsTotalLimit' }
+  }
   const isAuctionMode =
     listingMode === 'auction' || listingMode === 'auction_buy_now' || listingMode === 'debt_auction'
 
+  if (listingMode === 'sale' && !(parseMoneyDigits(form.price) > 0)) {
+    return { ok: false, error: 'oap_err_price' }
+  }
   if (!form.title?.trim()) {
     return { ok: false, error: 'oap_publishTitleRequired' }
   }
@@ -265,10 +272,21 @@ export async function publishOapProperty({
         source_table: form.sourceAssetTable || params.get('source_table'), source_id: form.sourceAssetId || params.get('source_id'),
       } })
       let documentWarning = false
-      for (const [kind, file] of [['ownership', resolvedOwnershipDoc], ['noDebts', resolvedNoDebtsDoc]]) {
-        if (!file) continue
-        const upload = new FormData(); upload.append('document', file); upload.append('kind', kind)
+      const documents = [
+        { kind: 'ownership', file: resolvedOwnershipDoc },
+        { kind: 'noDebts', file: resolvedNoDebtsDoc },
+        ...attachments,
+      ]
+      for (const doc of documents) {
         try {
+          const file = await oapDocToFile(doc, doc.name)
+          if (!file) {
+            documentWarning = true
+            continue
+          }
+          const upload = new FormData()
+          upload.append('document', file)
+          upload.append('kind', doc.kind || 'additional')
           const response = await fetch(`${API_BASE_URL}/development/projects/${data.id}/documents`, {
             method: 'POST', headers: { Authorization: `Bearer ${getMobileAuthToken()}` }, body: upload,
           })
@@ -325,6 +343,10 @@ export async function publishOapProperty({
     formDataToSend.append('is_auction', '1')
     formDataToSend.append('test_drive', '0')
     formDataToSend.append('sale_type', 'debt')
+  } else if (listingMode === 'sale') {
+    formDataToSend.append('is_auction', '0')
+    formDataToSend.append('sale_type', 'sale')
+    formDataToSend.append('test_drive', '0')
   } else {
     formDataToSend.append('is_auction', '1')
     formDataToSend.append('sale_type', 'auction')
@@ -416,7 +438,7 @@ export async function publishOapProperty({
   formDataToSend.append(
     'additional_documents',
     JSON.stringify(
-      await serializePropertyDocuments(additionalDocuments),
+      await serializePropertyDocuments(attachments),
     ),
   )
 

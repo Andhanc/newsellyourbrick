@@ -1,4 +1,4 @@
-import { getShareBuyNowAvailability, isShareListing } from './shareBuyNow'
+import { getShareBuyNowAvailability, isShareListing } from './shareBuyNow.js'
 
 /**
  * Проверка, что у объекта реально есть опция «Купить сейчас»

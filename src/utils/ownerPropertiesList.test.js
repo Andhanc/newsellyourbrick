@@ -1,12 +1,21 @@
-import { describe, expect, it } from 'vitest'
-import {
+import { describe, it } from 'node:test'
+import assert from 'node:assert/strict'
+import { createServer } from 'vite'
+
+// Use the same extensionless imports and import.meta.env handling as the frontend.
+const vite = await createServer({
+  configFile: false,
+  server: { middlewareMode: true, hmr: false, watch: null },
+  optimizeDeps: { noDiscovery: true },
+})
+const {
   countOwnerPropertiesByTab,
   filterOwnerProperties,
   getOwnerPropertyRecencyTs,
   mapApiPropertyToOwnerListRow,
   resolveSourcePurchasedPropertyId,
   sortOwnerPropertiesByNewest,
-} from './ownerPropertiesList.js'
+} = await vite.ssrLoadModule('/src/utils/ownerPropertiesList.js').finally(() => vite.close())
 
 describe('ownerPropertiesList novelty sort', () => {
   it('ignores SQLite datetime(now) literal in created_at', () => {
@@ -18,8 +27,8 @@ describe('ownerPropertiesList novelty sort', () => {
       property_type: 'apartment',
       moderation_status: 'approved',
     })
-    expect(row.createdAtTs).toBe(0)
-    expect(getOwnerPropertyRecencyTs(row)).toBe(0)
+    assert.equal(row.createdAtTs, 0)
+    assert.equal(getOwnerPropertyRecencyTs(row), 0)
   })
 
   it('orders newest added first by higher id', () => {
@@ -48,7 +57,10 @@ describe('ownerPropertiesList novelty sort', () => {
         moderation_status: 'approved',
       }),
     ])
-    expect(rows.map((r) => r.title)).toEqual(['brand new', 'майами', 'kvartira new new test'])
+    assert.deepEqual(
+      rows.map((r) => r.title),
+      ['brand new', 'майами', 'kvartira new new test'],
+    )
   })
 })
 
@@ -70,20 +82,29 @@ describe('ownerPropertiesList purchased tab', () => {
 
   it('counts purchased separately from listing statuses', () => {
     const counts = countOwnerPropertiesByTab([listing, purchased])
-    expect(counts.all).toBe(2)
-    expect(counts.purchased).toBe(1)
-    expect(counts.active).toBe(1)
+    assert.equal(counts.all, 2)
+    assert.equal(counts.purchased, 1)
+    assert.equal(counts.active, 1)
   })
 
   it('keeps purchased rows in all objects and in the purchased tab only', () => {
     const all = filterOwnerProperties([listing, purchased], { tab: 'all' })
-    expect(all.map((row) => row.title)).toEqual(['Palm-Mar', 'майами'])
+    assert.deepEqual(
+      all.map((row) => row.title),
+      ['Palm-Mar', 'майами'],
+    )
 
     const onlyPurchased = filterOwnerProperties([listing, purchased], { tab: 'purchased' })
-    expect(onlyPurchased.map((row) => row.title)).toEqual(['Palm-Mar'])
+    assert.deepEqual(
+      onlyPurchased.map((row) => row.title),
+      ['Palm-Mar'],
+    )
 
     const active = filterOwnerProperties([listing, purchased], { tab: 'active' })
-    expect(active.map((row) => row.title)).toEqual(['майами'])
+    assert.deepEqual(
+      active.map((row) => row.title),
+      ['майами'],
+    )
   })
 })
 
@@ -96,7 +117,7 @@ describe('ownerPropertiesList purchased source id', () => {
       moderation_status: 'pending',
       tz_parameters_json: { bathrooms: 1, source_purchased_property_id: 79 },
     })
-    expect(row.sourcePurchasedPropertyId).toBe(79)
-    expect(resolveSourcePurchasedPropertyId(row.raw)).toBe(79)
+    assert.equal(row.sourcePurchasedPropertyId, 79)
+    assert.equal(resolveSourcePurchasedPropertyId(row.raw), 79)
   })
 })

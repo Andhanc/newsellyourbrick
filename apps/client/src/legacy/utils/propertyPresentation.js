@@ -4,6 +4,25 @@ export function isPropertyPresentation(doc) {
   return doc?.kind === 'presentation'
 }
 
+// The first file in each required group uses its dedicated multipart field.
+// Extra pages keep their group in the same kind metadata as the draft stores.
+export function isRequiredDocumentPage(doc) {
+  return doc?.kind === 'ownership' || doc?.kind === 'noDebts'
+}
+
+export function listingAttachments(documents = [], debt = false) {
+  return debt ? documents.filter((doc) => doc.kind !== 'noDebts') : documents
+}
+
+// Multer accepts up to 50 MiB in the JSON field containing base64 attachments.
+export function attachmentsFit(documents) {
+  const bytes = documents.reduce((size, doc) => {
+    const urlSize = doc.url?.length || doc.dataUrl?.length || 4 * Math.ceil((doc.file?.size || 0) / 3)
+    return size + urlSize + 256 + 4 * (doc.name?.length || 0)
+  }, 2)
+  return bytes <= 50 * 1024 * 1024
+}
+
 export function validatePresentation(file) {
   if (file.type !== 'application/pdf' && !(file.type === '' && /\.pdf$/i.test(file.name))) {
     return 'propertyPresentationPdfOnly'
@@ -27,6 +46,6 @@ export async function serializePropertyDocuments(documents = []) {
     name: doc.name,
     url: doc.url || doc.dataUrl || (doc.file ? await readDocumentDataUrl(doc.file) : ''),
     type: doc.type,
-    ...(isPropertyPresentation(doc) ? { kind: 'presentation' } : {}),
+    ...(isPropertyPresentation(doc) || isRequiredDocumentPage(doc) ? { kind: doc.kind } : {}),
   })))
 }

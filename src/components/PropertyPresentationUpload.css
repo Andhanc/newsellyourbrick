@@ -25,3 +25,100 @@
   .property-presentation-upload { padding: 18px; }
   .property-presentation-upload__button { width: 100%; }
 }
+
+/* Seller studio photo step */
+.sp-presentation {
+  container-type: inline-size;
+  min-width: 0;
+  margin-block: 4px;
+}
+.sp-presentation-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 21px 39% 20px 5%;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 100% 0, #fac8b2 0%, transparent 43%),
+    linear-gradient(111deg, #824b51, #995d60 55%, #d29d95);
+  box-shadow: 0 8px 20px -12px #88434c66;
+}
+.sp-presentation-banner img {
+  position: absolute;
+  z-index: -1;
+  width: min(41%, 184px);
+  height: auto;
+  bottom: -8%;
+  right: -1%;
+  transform: rotate(4deg);
+  filter: drop-shadow(-5px 9px 10px #58232045);
+  pointer-events: none;
+}
+.sp-presentation-banner h3 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(17px, 5.2cqw, 22px);
+  line-height: 1.17;
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.sy-studio .sp-presentation-banner small {
+  margin: 7px 0 16px;
+  color: inherit;
+  font-size: clamp(12px, 3.4cqw, 14px);
+}
+.sy-studio .sp-presentation-dismiss {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #57302f;
+}
+.sy-studio .sp-presentation .property-presentation-upload__button {
+  background: white;
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  border: none;
+  border-radius: 30px;
+  padding: 10px 18px;
+  color: #241e20;
+  font-size: 15px;
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-align: center;
+  box-shadow: 0 3px 9px #50212914;
+}
+.sp-presentation .property-presentation-upload__actions {
+  gap: 8px 12px;
+}
+.sp-presentation .property-presentation-upload__file {
+  margin: 0 0 10px;
+  border: none;
+  border-radius: 18px;
+  padding: 6px 6px 6px 14px;
+}
+.sy-studio .sp-presentation .property-presentation-upload__file button {
+  color: #57302f;
+}
+.sp-presentation .property-presentation-upload__error {
+  margin-top: 8px;
+  color: #a32b24;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sp-presentation-banner img {
+    transition: transform 0.35s ease-out;
+  }
+  .sp-presentation-banner:has(.property-presentation-upload__button:is(:hover, :focus-visible)) img {
+    transform: translateY(-5px) rotate(0);
+  }
+}

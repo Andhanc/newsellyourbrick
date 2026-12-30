@@ -56,6 +56,7 @@ const LoginModal = ({
   isOpen,
   onClose,
   authEntryVariant = 'header_wizard',
+  loginRole = null,
   nativeEmailLogin = null,
   nativeEmailRegister = null,
   nativeSocialAuth = null,
@@ -383,9 +384,9 @@ const LoginModal = ({
       // Обычный вход с email/username и паролем
       try {
         console.log('🔐 Попытка входа:', { email: formData.email })
-        const result = await loginWithEmail(formData.email, formData.password)
+        const result = await loginWithEmail(formData.email, formData.password, loginRole)
         
-        console.log('📥 Результат входа:', result)
+        console.log('📥 Результат входа:', result.success)
         
         if (result.success) {
           // Проверяем, заблокирован ли пользователь (дополнительная проверка)

@@ -12,15 +12,15 @@ import {
   hasCompletedOwnerCabinetOnboarding,
   markOwnerCabinetOnboardingComplete,
 } from '../utils/ownerCabinetOnboarding'
-import { getOwnerProfileCompletion } from '../utils/ownerTestProfile'
+import { getOwnerProfileCompletion, OWNER_WELCOME_MIN_COMPLETE_PCT } from '../utils/ownerTestProfile'
 import { OWNER_VIEWS } from '../utils/ownerTestNav'
 import { getStoredNumericUserId } from '../services/authService'
 import { showNotification } from '../utils/toastHelper'
 import { useRoleSwitchArrival } from './RoleSwitchArrival'
 
-/** Пока заполнение профиля ниже порога — показываем welcome + spotlight + гейт. */
-export const OWNER_WELCOME_MIN_COMPLETE_PCT = 78
+export { OWNER_WELCOME_MIN_COMPLETE_PCT }
 
+/** Пока заполнение профиля ниже порога — показываем welcome + spotlight + гейт. */
 const OWNER_WELCOME_PREVIEW_QUERY = 'owner_welcome'
 const SPOTLIGHT_FOLDER_MS = 2200
 const SPOTLIGHT_FORM_MS = 2400
@@ -54,7 +54,7 @@ export default function OwnerCabinetWelcomeHost({ children = null }) {
   const { t } = useTranslation()
   const roleArrivalActive = useRoleSwitchArrival()
   const { view, goTo } = useOwnerTestNav()
-  const { profile, loading: profileLoading } = useOwnerTestProfile()
+  const { confirmedProfile, loading: profileLoading } = useOwnerTestProfile()
   const [searchParams, setSearchParams] = useSearchParams()
   const [welcomeOpen, setWelcomeOpen] = useState(false)
   /** null | 'folder' | 'form' */
@@ -83,10 +83,10 @@ export default function OwnerCabinetWelcomeHost({ children = null }) {
     return /^\d+$/.test(id) ? id : null
   }, [])
 
-  const completion = useMemo(() => getOwnerProfileCompletion(profile), [profile])
+  const completion = useMemo(() => getOwnerProfileCompletion(confirmedProfile), [confirmedProfile])
   const welcomeCompleted = hasCompletedOwnerCabinetOnboarding(userId)
   const needsProfileOnboarding =
-    !profileLoading && Boolean(profile) && completion.pct < OWNER_WELCOME_MIN_COMPLETE_PCT
+    !profileLoading && Boolean(confirmedProfile) && completion.pct < OWNER_WELCOME_MIN_COMPLETE_PCT
 
   const welcomeEligible = Boolean(userId) && needsProfileOnboarding && !welcomeCompleted && !roleArrivalActive
 

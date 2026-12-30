@@ -60,6 +60,7 @@ const ALLOWED = [
   '/search-results',
   '/owner-test',
   '/owner-test/properties',
+  '/owner-test/valuation',
   '/owner-test/property-analytics/42',
   '/owner-test/test-drive',
   '/owner-test/subscriptions',

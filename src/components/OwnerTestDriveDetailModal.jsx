@@ -1,3 +1,4 @@
+import BookingConversation from './BookingConversation'
 import { createPortal } from 'react-dom'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -292,7 +293,8 @@ export default function OwnerTestDriveDetailModal({ row, userId, onClose, onUpda
           ) : null}
         </div>
 
-        {row.ownerComment ? (
+        <BookingConversation bookingId={row.bookingId} />
+          {row.ownerComment ? (
           <div className="otd-detail-modal__comment-block">
             <div className="otd-detail-modal__comment-head">
               <KeyRound size={16} aria-hidden />

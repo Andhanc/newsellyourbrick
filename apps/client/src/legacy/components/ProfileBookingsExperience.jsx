@@ -1,3 +1,4 @@
+import BookingConversation from './BookingConversation'
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
@@ -131,6 +132,7 @@ function BookingDetailsDrawer({ ticket, moneyLocale, onClose, onCheckIn, onCance
             <div><FiShield size={17} aria-hidden /><span>{t('profileBookings_insuranceDeposit')}<strong>{insurance}</strong></span></div>
           </div>
 
+          <BookingConversation bookingId={ticket.id} buyer />
           {ticket.owner_comment ? (
             <div className="profile-booking-drawer__note">
               <FiMessageCircle size={18} aria-hidden />

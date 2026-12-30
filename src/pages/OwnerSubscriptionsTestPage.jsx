@@ -1,7 +1,13 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Menu, X, Sparkles, Home, BarChart3, Headphones, Megaphone, Infinity, LineChart, Rocket, UserRound, Crown } from 'lucide-react'
+import {
+  Menu, X, Sparkles, Home, ArrowUpRight, Check, Diamond, BarChart3, Headphones,
+  Megaphone, Infinity, LineChart, Rocket, UserRound, Crown,
+} from 'lucide-react'
+import { publicAsset } from '../utils/publicAsset'
+import { resolveOwnerSubscriptionPlanId } from '../utils/ownerTestProfile'
 import { OST_IMAGES } from './ownerSubscriptionsTestImages'
 import OwnerNotificationsButton from '../components/OwnerNotificationsButton'
 import OwnerSupportButton from '../components/OwnerSupportButton'
@@ -46,7 +52,7 @@ function formatEuroPrice(amount) {
   return `${amount.toLocaleString()} €`
 }
 
-export default function OwnerSubscriptionsTestPage() {
+export default function OwnerSubscriptionsTestPage({ studio }) {
   const { t } = useTranslation()
   const { isEmbedded } = useOwnerTestEmbeddedNav()
   const navItems = useOwnerTestNavItems({
@@ -55,13 +61,20 @@ export default function OwnerSubscriptionsTestPage() {
   })
   const { profile, reloadProfile } = useOwnerTestProfile()
   const [searchParams, setSearchParams] = useSearchParams()
+  const [choice, setChoice] = useState(() =>
+    ['standard', 'pro', 'institutional'].includes(studio?.highlight) ? studio.highlight : 'pro',
+  )
+  const [confirm, setConfirm] = useState(false)
   const [period, setPeriod] = useState('monthly')
   const [menuOpen, setMenuOpen] = useState(false)
   const [startingPlanId, setStartingPlanId] = useState(null)
   const [checkoutError, setCheckoutError] = useState('')
   const [successPlanId, setSuccessPlanId] = useState(null)
   const [checkoutDrawer, setCheckoutDrawer] = useState(null)
-  const handledSessionRef = useRef(null)
+  const confirmationRef = useRef(null)
+  const sellerId = studio?.data.sellerId
+  const reloadWorkspace = studio?.load
+  const [confirming, setConfirming] = useState(false)
 
   const plans = useMemo(
     () => [
@@ -183,19 +196,17 @@ export default function OwnerSubscriptionsTestPage() {
     setMenuOpen(true)
   }, [isEmbedded])
 
+  const billingState = studio?.data.billing
   const activePlanId = useMemo(() => {
     if (successPlanId) return successPlanId
-    const resolved = profile?.subscriptionPlanId || resolveProfileSubscriptionPlanId(profile?.subscription)
-    if (!resolved || resolved === 'basic') return null
-    return resolved
-  }, [profile?.subscriptionPlanId, profile?.subscription, successPlanId])
-
-  const pricingActivePlanId = useMemo(() => {
-    if (successPlanId) return successPlanId
-    const resolved = profile?.subscriptionPlanId || resolveProfileSubscriptionPlanId(profile?.subscription)
-    if (!resolved || resolved === 'basic') return null
-    return resolved
-  }, [profile?.subscriptionPlanId, profile?.subscription, successPlanId])
+    const profilePlan = profile?.subscriptionPlanId || resolveProfileSubscriptionPlanId(profile?.subscription)
+    const resolved = billingState
+      ? resolveOwnerSubscriptionPlanId({
+          stripe_subscription_state: { plan_key: billingState.plan, status: billingState.status },
+        }, profilePlan)
+      : profilePlan
+    return resolved && resolved !== 'basic' ? resolved : null
+  }, [billingState, profile?.subscriptionPlanId, profile?.subscription, successPlanId])
 
   const clearCheckoutParams = useCallback(() => {
     setSearchParams((prev) => {
@@ -211,7 +222,7 @@ export default function OwnerSubscriptionsTestPage() {
     async (plan, billingCycleOverride) => {
       if (!plan || plan.id === activePlanId || startingPlanId) return
 
-      const userId = localStorage.getItem('userId')
+      const userId = studio?.data.sellerId ? String(studio.data.sellerId) : localStorage.getItem('userId')
       if (!userId || !/^\d+$/.test(userId)) {
         setCheckoutError(t('ownerTest_checkoutLoginRequired'))
         return
@@ -228,7 +239,7 @@ export default function OwnerSubscriptionsTestPage() {
         customerEmail: profile?.email,
         billingCycle,
         returnPath,
-      })
+      }).catch(() => ({ ok: false, error: 'billing_networkError' }))
       if (!result.ok) {
         setCheckoutError(
           checkoutErrorText[result.error] ||
@@ -237,7 +248,7 @@ export default function OwnerSubscriptionsTestPage() {
         setStartingPlanId(null)
       }
     },
-    [activePlanId, checkoutErrorText, period, profile?.email, startingPlanId, t]
+    [activePlanId, checkoutErrorText, period, profile?.email, startingPlanId, t, studio?.data.sellerId]
   )
 
   const handlePricingStart = useCallback((planId, billingPeriod) => {
@@ -311,15 +322,30 @@ export default function OwnerSubscriptionsTestPage() {
       return
     }
 
-    if (checkout !== 'success' || !sessionId || handledSessionRef.current === sessionId) return
-    handledSessionRef.current = sessionId
+    if (checkout !== 'success' || !sessionId) {
+      confirmationRef.current = null
+      setConfirming(false)
+      return
+    }
+
+    // Replayed effects must subscribe to the in-flight response without confirming twice.
+    const userId = sellerId ? String(sellerId) : localStorage.getItem('userId')
+    const previous = confirmationRef.current
+    if (previous?.sessionId !== sessionId || previous.userId !== userId) {
+      confirmationRef.current = {
+        sessionId,
+        userId,
+        result: confirmCheckoutSession(sessionId, userId).catch(() => ({ ok: false })),
+      }
+    }
 
     let alive = true
     ;(async () => {
       setCheckoutError('')
-      const userId = localStorage.getItem('userId')
-      const confirmed = await confirmCheckoutSession(sessionId, userId)
+      setConfirming(true)
+      const confirmed = await confirmationRef.current.result
       if (!alive) return
+      setConfirming(false)
       if (!confirmed.ok) {
         const readableError =
           checkoutErrorText[confirmed.error] || t('ownerTest_checkoutSyncError')
@@ -331,7 +357,7 @@ export default function OwnerSubscriptionsTestPage() {
       if (confirmedPlanId) {
         setSuccessPlanId(confirmedPlanId)
       }
-      await reloadProfile()
+      await Promise.all([reloadProfile(), reloadWorkspace?.()])
       if (!alive) return
       clearCheckoutParams()
     })()
@@ -339,7 +365,7 @@ export default function OwnerSubscriptionsTestPage() {
     return () => {
       alive = false
     }
-  }, [checkoutErrorText, clearCheckoutParams, reloadProfile, searchParams, t])
+  }, [checkoutErrorText, clearCheckoutParams, reloadProfile, reloadWorkspace, searchParams, sellerId, t])
 
   const renderNavItem = useCallback(
     ({ id, label, icon: Icon, active, badge, href }) => {
@@ -386,7 +412,7 @@ export default function OwnerSubscriptionsTestPage() {
 
   const successPlan = plans.find((plan) => plan.id === successPlanId)
   const successModal = successPlan ? (
-    <div className="ost-success-modal" role="dialog" aria-modal="true" aria-labelledby="ost-success-title">
+    <div className={studio ? 'ost-success-modal ost-studio-success' : 'ost-success-modal'} role="dialog" aria-modal="true" aria-labelledby="ost-success-title">
       <Confetti />
       <button
         type="button"
@@ -470,7 +496,7 @@ export default function OwnerSubscriptionsTestPage() {
                   ctaLabel={t('ownerTest_planBuy')}
                   activeCtaLabel={t('ownerTest_planActiveSubscription')}
                   popularLabel={t('ownerTest_planChipPopular')}
-                  activePlanId={pricingActivePlanId}
+                  activePlanId={activePlanId}
                   loading={Boolean(startingPlanId)}
                   onGetStarted={handlePricingStart}
                 />
@@ -484,7 +510,7 @@ export default function OwnerSubscriptionsTestPage() {
                   plans={desktopPricingPlans}
                   planDetails={planDetails}
                   taglines={planTaglines}
-                  activePlanId={pricingActivePlanId}
+                  activePlanId={activePlanId}
                   loading={Boolean(startingPlanId)}
                   monthlyLabel={t('ownerTest_subscriptionsBillingMonthly')}
                   yearlyLabel={t('ownerTest_subscriptionsBillingYearly')}
@@ -504,6 +530,152 @@ export default function OwnerSubscriptionsTestPage() {
         </div>
       </div>
   )
+
+  if (studio) {
+    const plan = plans.find((p) => p.id === choice)
+    const current = plans.find((p) => p.id === activePlanId)
+    const portal = async () => {
+      const result = await studio.save('/billing-portal', {})
+      if (result?.url && new URL(result.url).origin === 'https://billing.stripe.com') {
+        window.location.assign(result.url)
+      }
+    }
+    const yearly = period === 'yearly'
+    const price = (p) => studio.money(yearly ? p.price * 0.8 * 12 : p.price, 'USD', studio.lang)
+    const selectedCurrent = choice === activePlanId
+    const icons = { standard: Home, pro: Diamond, institutional: Crown }
+    const showDate = billingState?.end && ['active', 'trialing', 'past_due'].includes(billingState.status)
+    return (
+      <>
+        <section className="sy-tool ost-studio">
+          <img
+            className="sy-tool__hero"
+            src={publicAsset('images/seller-studio/subscriptions-hero.webp')}
+            width="840"
+            height="672"
+            alt=""
+          />
+          {confirm ? (
+            <div className="ost-studio__summary">
+              <div>
+                <small>{t('sellerStudio.checkout')}</small>
+                <h1>{plan.name}</h1>
+              </div>
+              <strong aria-live="polite">
+                {t(yearly ? 'ownerTest_planPerYear' : 'ownerTest_planPerMonth', { price: price(plan) })}
+              </strong>
+            </div>
+          ) : (
+            <div className="ost-studio__account">
+              <div className="ost-studio__summary">
+                <div>
+                  <small>{t('ownerTest_planCurrent')}</small>
+                  <h1>{current?.name || t('ownerTest_planBasic')}</h1>
+                </div>
+                {billingState?.portal && (
+                  <button type="button" disabled={studio.saving} onClick={portal}>
+                    {t('sellerStudio.billing')} <ArrowUpRight size={16} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              {showDate && (
+                <small className="ost-studio__date">
+                  {t(billingState.cancel ? 'sellerStudio.expires' : 'sellerStudio.renew')}
+                  {' · '}
+                  <time dateTime={billingState.end}>{studio.date(billingState.end, false)}</time>
+                </small>
+              )}
+            </div>
+          )}
+          <div className="ost-studio__period">
+            {['monthly', 'yearly'].map((cycle) => (
+              <button
+                type="button"
+                key={cycle}
+                disabled={!!startingPlanId}
+                aria-pressed={period === cycle}
+                onClick={() => {
+                  setPeriod(cycle)
+                  setCheckoutError('')
+                }}
+              >
+                {t(cycle === 'yearly' ? 'ownerTest_subscriptionsBillingYearly' : 'ownerTest_subscriptionsBillingMonthly')}
+                {cycle === 'yearly' && <span>{t('ownerTest_subscriptionsYearlySaveBadge')}</span>}
+              </button>
+            ))}
+          </div>
+          {!confirm && (
+            <div className="ost-studio__tiers" role="group" aria-label={t('sellerStudio.pickPlan')}>
+              {plans.map((p) => {
+                const Icon = icons[p.id]
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={p.id === choice}
+                    onClick={() => {
+                      setChoice(p.id)
+                      setCheckoutError('')
+                    }}
+                  >
+                    <Icon size={21} aria-hidden="true" />
+                    <span>{p.name}</span>
+                    <strong>{price(p)}</strong>
+                    {p.id === choice && <Check size={15} aria-hidden="true" />}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+          <div className="ost-studio__features" aria-live="polite">
+            <h2>{planTaglines[choice]}</h2>
+            <ul key={choice}>
+              {planDetails[choice].features.map(({ icon, text }) => (
+                <li key={text}><span aria-hidden="true">{icon}</span>{text}</li>
+              ))}
+            </ul>
+          </div>
+          {checkoutError && <p role="alert">{checkoutError}</p>}
+          <button
+            className="sy-tool__primary"
+            type="button"
+            disabled={selectedCurrent || confirming || !!startingPlanId}
+            onClick={() => {
+              if (confirm) void handlePlanCheckout(plan, period)
+              else {
+                setConfirm(true)
+                studio.panel.current.scrollTo(0, 0)
+              }
+            }}
+          >
+            {confirming
+              ? t('sellerStudio.promo.checking')
+              : startingPlanId
+                ? t('ownerTest_planOpeningStripe')
+                : selectedCurrent
+                  ? t('ownerTest_planCurrent')
+                  : confirm
+                    ? t('sellerStudio.promo.pay', { price: price(plan) })
+                    : t('sellerStudio.choosePlan', { plan: plan.name })}
+          </button>
+          {confirm && (
+            <button
+              type="button"
+              className="ost-studio__back"
+              disabled={!!startingPlanId}
+              onClick={() => {
+                setConfirm(false)
+                setCheckoutError('')
+              }}
+            >
+              {t('oap_publishBack')}
+            </button>
+          )}
+        </section>
+        {successModal && createPortal(successModal, document.body)}
+      </>
+    )
+  }
 
   if (isEmbedded) {
     return (

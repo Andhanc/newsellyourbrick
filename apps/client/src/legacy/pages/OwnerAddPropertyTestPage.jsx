@@ -6,16 +6,10 @@ import {
   ArrowLeft,
   ArrowUpRight,
 } from 'lucide-react'
-import {
-  FiX,
-  FiDollarSign,
-  FiCreditCard,
-  FiGift,
-  FiChevronLeft,
-  FiLoader,
-} from 'react-icons/fi'
+import OapListingFeeDrawer from '../components/OapListingFeeDrawer'
 import { OWNER_VIEWS } from '../context/OwnerTestNavigationContext'
 import { useOwnerTestEmbeddedNav } from '../hooks/useOwnerTestEmbeddedNav'
+import SellerPublish from './SellerPublish'
 import { validateLocationForm } from '../utils/oapLocationGeocode'
 import { applyCalculatedPriceToForm } from '../utils/oapApplyCalculatedPrice'
 import { applyPricingFieldChange } from '../utils/oapAuctionPriceAuto'
@@ -54,7 +48,7 @@ import {
 } from '../utils/purchasedPropertyListingPrefill'
 import { isSellerCabinetRole } from '../utils/cabinetRoutes'
 import { lazyWithRetry } from '../utils/lazyWithRetry'
-import { getUserData } from '../services/authService'
+import { CLERK_DB_USER_SYNCED, getUserData } from '../services/authService'
 import { showNotification } from '../utils/toastHelper'
 import { requestOpenLoginModal } from '../utils/requestOpenLoginModal'
 import { notifyBonusSubmissionsChanged } from '../utils/bonusSubmissionsSync'
@@ -72,7 +66,6 @@ import { OAP_PROPERTY_TYPE_IMAGES } from './oapPropertyTypeImages'
 import { OapAddPropertyMobileWelcome } from '../components/OapAddPropertyMobileScreens'
 import OapPublishSuccessDrawer from '../components/OapPublishSuccessDrawer'
 import OapPurchasedListingBanner from '../components/OapPurchasedListingBanner'
-import OapJourneyPublishLoader from '../components/OapJourneyPublishLoader'
 import OwnerSupportButton from '../components/OwnerSupportButton'
 import '../components/OapAddPropertyMobileScreens.css'
 import '../components/OapAddPropertyMobileMedia.css'
@@ -238,6 +231,7 @@ function validatePricingStep(form) {
   const errors = {}
   const mode = form.listingMode
   if (mode === 'development') return validateDevelopment(form.development)
+  if (mode === 'sale' && !(parseMoneyDigits(form.price) > 0)) errors.price = i18n.t('oap_err_price')
 
   if (mode === 'shares' || mode === 'shares_buy_now') {
     const price = parseMoneyDigits(form.price)
@@ -374,10 +368,21 @@ function isJourneyDocumentsComplete(form, requiredDocuments) {
   return Boolean(requiredDocuments.ownership && requiredDocuments.noDebts)
 }
 
+const PENDING_PUBLICATION = 'oap_listing_fee_publish_pending'
+const COMPLETED_PUBLICATION = 'oap_listing_fee_published'
+
+function readPublicationSession(key) {
+  try {
+    return sessionStorage.getItem(key) || ''
+  } catch {
+    return ''
+  }
+}
+
 const TOTAL_STEPS = 5
 const MOBILE_JOURNEY_SCREENS = 7
 
-export default function OwnerAddPropertyTestPage() {
+export default function OwnerAddPropertyTestPage({studio}) {
   const { t } = useTranslation()
   const isMobile = useOapMobile()
   const { isEmbedded, goTo } = useOwnerTestEmbeddedNav()
@@ -386,6 +391,10 @@ export default function OwnerAddPropertyTestPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [step, setStep] = useState(1)
   const [mobileScreen, setMobileScreen] = useState(1)
+  const [preview,setPreview]=useState(false)
+  const panel=studio?.panel
+  const isStudio=!!studio
+  useEffect(()=>{panel?.current?.scrollTo(0,0)},[panel,mobileScreen,preview])
   const journeyScrollRef = useRef(null)
 
   const scrollJourneyToTop = useCallback(() => {
@@ -429,7 +438,8 @@ export default function OwnerAddPropertyTestPage() {
   const [listingErrors, setListingErrors] = useState({})
   const [pricingErrors, setPricingErrors] = useState({})
   const [selectedAmenities, setSelectedAmenities] = useState([])
-  const [userId, setUserId] = useState(null)
+  const [sessionUser, setSessionUser] = useState(null)
+  const userId = studio?.data?.sellerId || sessionUser
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showListingFeeModal, setShowListingFeeModal] = useState(false)
   const [showPromoInputInFeeModal, setShowPromoInputInFeeModal] = useState(false)
@@ -438,10 +448,18 @@ export default function OwnerAddPropertyTestPage() {
   const [listingFeePromoLoading, setListingFeePromoLoading] = useState(false)
   const [listingFeeStripeLoading, setListingFeeStripeLoading] = useState(false)
   const [showVerificationModal, setShowVerificationModal] = useState(false)
-  const [showJourneyPublishDrawer, setShowJourneyPublishDrawer] = useState(false)
+  const checkout = searchParams.get('listing_fee_checkout')
+  const sessionId = searchParams.get('session_id')
+  const [returnStage, setReturnStage] = useState(checkout === 'success' ? 'checking' : '')
+  const [returnDetail, setReturnDetail] = useState('')
+  const [retryCheck, setRetryCheck] = useState(0)
+  const [paidSession, setPaidSession] = useState('')
+  const [promoRedeemed, setPromoRedeemed] = useState(false)
+  const completed = !!userId && location.state?.publishedFor === String(userId)
+  const stage = completed ? 'submitted' : returnStage
   const [purchasedListingMeta, setPurchasedListingMeta] = useState(null)
   const [draftHydrated, setDraftHydrated] = useState(false)
-  const listingFeeCheckoutHandledRef = useRef(false)
+  const publishingRef = useRef(false)
   const draftReadyRef = useRef(false)
   const handlePublishRef = useRef(null)
   const handleAfterListingFeeSuccessRef = useRef(null)
@@ -613,7 +631,9 @@ export default function OwnerAddPropertyTestPage() {
   }, [])
 
   const handleApplyCalculatedPrice = useCallback((recommendedPrice) => {
-    setForm((prev) => applyCalculatedPriceToForm(prev, recommendedPrice))
+    setForm((prev) => prev.listingMode === 'sale' || prev.listingMode === 'shares_buy_now'
+      ? { ...prev, price: String(Math.round(recommendedPrice)), calculatorApplied: true }
+      : applyCalculatedPriceToForm(prev, recommendedPrice))
     setPricingErrors((prev) => {
       const next = { ...prev }
       delete next.minimumSalePrice
@@ -664,11 +684,7 @@ export default function OwnerAddPropertyTestPage() {
   }, [photos.length])
 
   const removePhoto = useCallback((id) => {
-    setPhotos((prev) => {
-      const item = prev.find((p) => p.id === id)
-      if (item?.preview) URL.revokeObjectURL(item.preview)
-      return prev.filter((p) => p.id !== id)
-    })
+    setPhotos((prev) => prev.filter((p) => p.id !== id))
   }, [])
 
   const addVideo = useCallback((video) => {
@@ -680,13 +696,7 @@ export default function OwnerAddPropertyTestPage() {
   }, [])
 
   const setRequiredDocument = useCallback((key, doc) => {
-    setRequiredDocuments((prev) => {
-      const existing = prev[key]
-      if (existing?.preview?.startsWith('blob:')) {
-        URL.revokeObjectURL(existing.preview)
-      }
-      return { ...prev, [key]: doc }
-    })
+    setRequiredDocuments((prev) => ({ ...prev, [key]: doc }))
     setDocumentErrors((prev) => {
       if (!prev[key]) return prev
       const next = { ...prev }
@@ -696,13 +706,7 @@ export default function OwnerAddPropertyTestPage() {
   }, [])
 
   const removeRequiredDocument = useCallback((key) => {
-    setRequiredDocuments((prev) => {
-      const existing = prev[key]
-      if (existing?.preview?.startsWith('blob:')) {
-        URL.revokeObjectURL(existing.preview)
-      }
-      return { ...prev, [key]: null }
-    })
+    setRequiredDocuments((prev) => ({ ...prev, [key]: null }))
   }, [])
 
   const addAdditionalDocument = useCallback((doc) => {
@@ -764,7 +768,10 @@ export default function OwnerAddPropertyTestPage() {
     const snapshot = draftSnapshotRef.current
     const media = draftMediaRef.current
 
+    if (publishingRef.current) return false
+    publishingRef.current = true
     setIsSubmitting(true)
+    setReturnStage('publishing')
     const result = await publishOapProperty({
       form: snapshot.form,
       photos: media.photos,
@@ -773,8 +780,12 @@ export default function OwnerAddPropertyTestPage() {
       additionalDocuments: media.additionalDocuments,
       selectedAmenities: snapshot.selectedAmenities,
       userId,
-    })
+    }).catch(() => ({ ok: false, error: 'oap_publishSubmitError' }))
+    publishingRef.current = false
     if (!result.ok) {
+      setReturnStage('failed')
+      const key = snapshot.form.listingMode === 'development' ? 'develop.' + result.error : result.error
+      setReturnDetail(key && i18n.exists(key) ? t(key) : t('oap_publishSubmitError'))
       setIsSubmitting(false)
       if (result.error === 'login_required') {
         requestOpenLoginModal({ wizard: true })
@@ -787,24 +798,22 @@ export default function OwnerAddPropertyTestPage() {
           }),
         )
         if (goTo) {
-          goTo(OWNER_VIEWS.PROFILE)
+          goTo(OWNER_VIEWS.PROFILE, isStudio ? { tab: 'settings', studio: true } : undefined)
         } else {
           navigate('/owner-test/profile')
         }
         return false
       }
-      showNotification(snapshot.form.listingMode === 'development'
-        ? t(`develop.${result.error}`, { defaultValue: result.error || t('oap_publishSubmitError') })
-        : t(result.error || 'oap_publishSubmitError', {
-            defaultValue: result.error || t('oap_publishSubmitError'),
-            status: String(result.error || '').startsWith('addPropertyErr_photoUpload:')
-              ? String(result.error).split(':')[1]
-              : undefined,
-          }))
       return false
     }
 
     setShowVerificationModal(false)
+    // Keep a paid checkout recoverable until the property endpoint actually accepts the listing.
+    const paid = paidSession || (promoRedeemed ? '' : readPublicationSession(PENDING_PUBLICATION))
+    try {
+      if (paid) sessionStorage.setItem(COMPLETED_PUBLICATION, String(userId) + ':' + paid)
+      sessionStorage.removeItem(PENDING_PUBLICATION)
+    } catch { /* private browsing */ }
 
     // Stop autosave first — otherwise unmount/debounce rewrites the cleared draft.
     draftReadyRef.current = false
@@ -828,6 +837,7 @@ export default function OwnerAddPropertyTestPage() {
       purchasedListingMeta: null,
     }
     setForm(INITIAL_FORM)
+    setPreview(false)
     setPhotos([])
     setVideos([])
     setRequiredDocuments({ ownership: null, noDebts: null })
@@ -851,20 +861,30 @@ export default function OwnerAddPropertyTestPage() {
     if (result.data?.development) {
       if (result.data.documentWarning) showNotification(t('develop.documentWarning'), 'error')
       navigate(`/development/${result.data.slug}`)
-    } else setShowJourneyPublishDrawer(true)
+    } else {
+      setReturnStage('submitted')
+      const next = new URLSearchParams(searchParams)
+      next.delete('listing_fee_checkout')
+      next.delete('session_id')
+      setSearchParams(next, { replace: true, state: {
+        studio: isStudio, publishedFor: String(userId), feePaid: Boolean(paid),
+      } })
+    }
     setIsSubmitting(false)
     return true
-  }, [userId, goTo, navigate])
+  }, [userId, goTo, navigate, isStudio, t, searchParams, setSearchParams, paidSession, promoRedeemed])
 
   handlePublishRef.current = handlePublish
 
-  const handleAfterListingFeeSuccess = useCallback(async () => {
+  const handleAfterListingFeeSuccess = useCallback(async (isCancelled = () => false) => {
     if (!userId) {
       setShowListingFeeModal(false)
       requestOpenLoginModal({ wizard: true })
       return false
     }
 
+    setReturnDetail('')
+    setReturnStage('publishing')
     const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || '/api'
     let canPublishWithoutSellerKyc = false
 
@@ -877,11 +897,13 @@ export default function OwnerAddPropertyTestPage() {
       console.warn('OAP: не удалось загрузить verification-status', e)
     }
 
+    if (isCancelled()) return false
     setShowListingFeeModal(false)
 
     if (canPublishWithoutSellerKyc) {
       return handlePublishRef.current()
     }
+    setReturnStage('verification')
     setShowVerificationModal(true)
     return 'kyc'
   }, [userId])
@@ -896,6 +918,17 @@ export default function OwnerAddPropertyTestPage() {
       localStorage.removeItem('verificationSubmitted')
     }
   }, [handlePublish])
+
+  function resetFeePromo() {
+    setShowPromoInputInFeeModal(false)
+    setListingFeePromoCode('')
+    setListingFeePromoError(null)
+  }
+
+  function closeFeeDrawer() {
+    setShowListingFeeModal(false)
+    resetFeePromo()
+  }
 
   const handleListingFeePayCard = useCallback(async () => {
     if (!userId) {
@@ -952,6 +985,7 @@ export default function OwnerAddPropertyTestPage() {
         setShowPromoInputInFeeModal(false)
         setListingFeePromoCode('')
         setListingFeePromoError(null)
+        setPromoRedeemed(true)
         await handleAfterListingFeeSuccess()
       } else if (data.reason === 'used') {
         setListingFeePromoError(t('oap_publishPromoUsed'))
@@ -979,24 +1013,22 @@ export default function OwnerAddPropertyTestPage() {
       return
     }
 
-    try {
-      const paidSession = sessionStorage.getItem('oap_listing_fee_publish_pending') || ''
-      if (paidSession.startsWith('cs_')) {
-        void handleAfterListingFeeSuccess()
-        return
-      }
-    } catch {
-      // ignore
+    if (paidSession || promoRedeemed) {
+      void handleAfterListingFeeSuccess()
+      return
     }
 
     setShowListingFeeModal(true)
     setShowPromoInputInFeeModal(false)
     setListingFeePromoCode('')
     setListingFeePromoError(null)
-  }, [form.title, photos.length, userId, handleAfterListingFeeSuccess])
+  }, [form.title, photos.length, userId, handleAfterListingFeeSuccess, paidSession, promoRedeemed])
 
   const handleTypeSelect = useCallback((propertyType) => {
-    setForm((prev) => ({ ...prev, propertyType }))
+    // Land purpose and commercial subtype use the same field but different options.
+    setForm((prev) => prev.propertyType === propertyType
+      ? prev
+      : { ...prev, propertyType, commercialType: '' })
     setParamErrors({})
     setLocationErrors((prev) => {
       if (!prev.propertyType) return prev
@@ -1162,10 +1194,13 @@ export default function OwnerAddPropertyTestPage() {
   }, [])
 
   useEffect(() => {
-    const userData = getUserData()
-    if (userData.isLoggedIn && userData.id) {
-      setUserId(userData.id)
+    const syncUser = () => {
+      const user = getUserData()
+      setSessionUser(user.isLoggedIn && user.id ? user.id : null)
     }
+    syncUser()
+    window.addEventListener(CLERK_DB_USER_SYNCED, syncUser)
+    return () => window.removeEventListener(CLERK_DB_USER_SYNCED, syncUser)
   }, [])
 
   useEffect(() => {
@@ -1180,92 +1215,61 @@ export default function OwnerAddPropertyTestPage() {
   }, [location.state?.openListingFeeModal, location.pathname, location.search, navigate])
 
   useEffect(() => {
-    if (!draftHydrated) return undefined
+    if (checkout !== 'canceled' || !draftHydrated) return
+    const next = new URLSearchParams(searchParams)
+    next.delete('listing_fee_checkout')
+    next.delete('session_id')
+    setSearchParams(next, { replace: true })
+    setStep(TOTAL_STEPS)
+    setShowListingFeeModal(true)
+    resetFeePromo()
+  }, [checkout, draftHydrated, searchParams, setSearchParams])
 
-    const checkout = searchParams.get('listing_fee_checkout')
-    const sessionId = searchParams.get('session_id')
-    let pendingPublish = ''
-    try {
-      pendingPublish = sessionStorage.getItem('oap_listing_fee_publish_pending') || ''
-    } catch {
-      pendingPublish = ''
+  // Only the checkout identity starts the return flow. Router and translation
+  // callbacks can change while confirmation is in flight.
+  useEffect(() => {
+    if (!draftHydrated || completed || checkout === 'canceled') return
+    const id = checkout === 'success' ? sessionId : readPublicationSession(PENDING_PUBLICATION)
+    if (!id?.startsWith('cs_')) {
+      if (checkout === 'success') setReturnStage('unconfirmed')
+      return
     }
-
-    if (checkout === 'canceled') {
-      const next = new URLSearchParams(searchParams)
-      next.delete('listing_fee_checkout')
-      next.delete('session_id')
-      setSearchParams(next, { replace: true })
-      setStep(TOTAL_STEPS)
-      setShowListingFeeModal(true)
-      setShowPromoInputInFeeModal(false)
-      setListingFeePromoCode('')
-      setListingFeePromoError(null)
-      return undefined
+    if (!userId) {
+      setReturnStage('unconfirmed')
+      return
     }
-
-    const paidSessionId =
-      checkout === 'success' && sessionId && sessionId.startsWith('cs_')
-        ? sessionId
-        : pendingPublish.startsWith('cs_')
-          ? pendingPublish
-          : ''
-
-    if (!paidSessionId || !userId) return undefined
-    if (listingFeeCheckoutHandledRef.current === paidSessionId) return undefined
-
+    if (readPublicationSession(COMPLETED_PUBLICATION) === String(userId) + ':' + id) {
+      setPaidSession(id)
+      setReturnStage('submitted')
+      return
+    }
     let cancelled = false
-    const run = async () => {
-      listingFeeCheckoutHandledRef.current = paidSessionId
-      try {
-        const result = await confirmListingPublicationFeeSession(paidSessionId, String(userId))
-        if (cancelled) {
-          listingFeeCheckoutHandledRef.current = false
-          return
-        }
-        if (result.ok) {
-          try {
-            sessionStorage.setItem('oap_listing_fee_publish_pending', paidSessionId)
-          } catch {
-            // ignore
-          }
-          if (result.data?.already) {
-            showNotification(t('oap_publishPaymentAlreadyRecorded'))
-          } else {
-            showNotification(t('oap_publishPaymentReceived'))
-          }
-          setStep(TOTAL_STEPS)
-          const outcome = await handleAfterListingFeeSuccessRef.current?.()
-          if (cancelled) return
-          if (outcome === false) {
-            listingFeeCheckoutHandledRef.current = false
-            return
-          }
-          try {
-            sessionStorage.removeItem('oap_listing_fee_publish_pending')
-          } catch {
-            // ignore
-          }
-          const next = new URLSearchParams(searchParams)
-          next.delete('listing_fee_checkout')
-          next.delete('session_id')
-          setSearchParams(next, { replace: true })
-        } else {
-          showNotification(result.error || t('oap_publishPaymentConfirmError'), 'error')
-          listingFeeCheckoutHandledRef.current = false
-        }
-      } catch (e) {
-        if (!cancelled) {
-          showNotification(e?.message || t('oap_publishPaymentConfirmNetwork'), 'error')
-          listingFeeCheckoutHandledRef.current = false
-        }
+    setReturnStage('checking')
+    setReturnDetail('')
+    const resume = async () => {
+      const result = await confirmListingPublicationFeeSession(id, String(userId))
+      if (cancelled) return
+      if (!result.ok) {
+        setReturnStage('unconfirmed')
+        return
       }
+      try {
+        sessionStorage.setItem(PENDING_PUBLICATION, id)
+      } catch { /* the URL still contains the session until submission */ }
+      setPaidSession(id)
+      await handleAfterListingFeeSuccessRef.current(() => cancelled)
     }
-    run()
+    // StrictMode can run setup and cleanup before the first request starts.
+    const timer = setTimeout(() => {
+      resume().catch(() => {
+        if (!cancelled) setReturnStage('unconfirmed')
+      })
+    }, 0)
     return () => {
       cancelled = true
+      clearTimeout(timer)
     }
-  }, [searchParams, userId, draftHydrated, setSearchParams, t])
+  }, [checkout, sessionId, userId, draftHydrated, completed, retryCheck])
 
   useEffect(() => {
     let cancelled = false
@@ -1312,12 +1316,16 @@ export default function OwnerAddPropertyTestPage() {
       const mergedForm = { ...INITIAL_FORM, ...restored.form }
       if (new URLSearchParams(window.location.search).get('model') === 'development') Object.assign(mergedForm, { listingMode: 'development', testDrive: 'no', sellerGoal: 'partner', sourceAssetTable: new URLSearchParams(window.location.search).get('source_table') || mergedForm.sourceAssetTable, sourceAssetId: new URLSearchParams(window.location.search).get('source_id') || mergedForm.sourceAssetId })
       setForm(mergedForm)
-      const restoredStep = migrateWizardStep(restored.step)
+      // Older studio drafts with a standalone fixed price need a new strategy before pricing.
+      const needsStrategy = isStudio && mergedForm.listingMode === 'sale'
+      const migratedStep = migrateWizardStep(restored.step)
+      const restoredStep = needsStrategy ? Math.min(migratedStep, 3) : migratedStep
       setStep(restoredStep)
-      const nextMobileScreen =
+      const restoredScreen =
         typeof restored.mobileScreen === 'number'
           ? restored.mobileScreen
           : mapStepToJourneyScreen(restoredStep)
+      const nextMobileScreen = needsStrategy ? Math.min(restoredScreen, 5) : restoredScreen
       setMobileScreen(nextMobileScreen)
       const restoredPhotos =
         restored.photos?.length > 0
@@ -1501,16 +1509,19 @@ export default function OwnerAddPropertyTestPage() {
     scrollMainTo(0, 0, 'auto')
   }, [step, isMobile, scrollJourneyToTop])
 
+  // Adding another file must not invalidate earlier previews on the review screen.
+  const previewUrls = useRef(new Set())
   useEffect(() => {
-    return () => {
-      photos.forEach((p) => {
-        if (p.preview) URL.revokeObjectURL(p.preview)
-      })
-      Object.values(requiredDocuments).forEach((doc) => {
-        if (doc?.preview?.startsWith('blob:')) URL.revokeObjectURL(doc.preview)
-      })
+    const current = new Set([...photos, ...videos, ...additionalDocuments, ...Object.values(requiredDocuments)]
+      .map((item) => item?.preview).filter((url) => url?.startsWith('blob:')))
+    for (const url of previewUrls.current) {
+      if (!current.has(url)) URL.revokeObjectURL(url)
     }
-  }, [photos, requiredDocuments])
+    previewUrls.current = current
+  }, [photos, videos, additionalDocuments, requiredDocuments])
+  useEffect(() => () => {
+    for (const url of previewUrls.current) URL.revokeObjectURL(url)
+  }, [])
 
   const canProceedJourney = useMemo(() => {
     switch (mobileScreen) {
@@ -1568,6 +1579,10 @@ export default function OwnerAddPropertyTestPage() {
         <OapAddPropertyMobileMedia
           photos={photos}
           videos={videos}
+          onChooseCover={studio ? (id) => setPhotos(prev => {
+            const cover = prev.find(p => p.id === id)
+            return cover ? [cover, ...prev.filter(p => p !== cover)] : prev
+          }) : undefined}
           onAddPhotos={addPhotos}
           onRemovePhoto={removePhoto}
           onAddVideo={addVideo}
@@ -1575,6 +1590,7 @@ export default function OwnerAddPropertyTestPage() {
           onAddPhotoLink={addPhotoLink}
         />
         <PropertyPresentationUpload
+          promo={Boolean(studio)}
           document={presentation}
           onChange={(doc) => {
             if (presentation) removeAdditionalDocument(presentation.id)
@@ -1644,6 +1660,7 @@ export default function OwnerAddPropertyTestPage() {
 
     return (
     <OwnerAddPropertyVerificationStep
+      studio={isStudio}
       hideWizardChrome={hideWizardChrome}
       listingMode={form.listingMode}
       requiredDocuments={requiredDocuments}
@@ -1750,9 +1767,41 @@ export default function OwnerAddPropertyTestPage() {
 
   const stepClassSuffix = `${step === 1 ? ' oap--step-basics' : ''}${step === 2 ? ' oap--step-description' : ''}${step === 3 ? ' oap--step-listing' : ''}${step === 4 ? ' oap--step-pricing' : ''}${step === 5 ? ' oap--step-documents' : ''}`
 
+  if (stage && !showVerificationModal) {
+    return (
+      <OapPublishSuccessDrawer
+        stage={stage}
+        paid={Boolean(paidSession || (completed && location.state?.feePaid))}
+        detail={returnDetail}
+        onHome={() => studio ? studio.nav('home') : navigate('/owner-test')}
+        onViewProperties={() => studio ? studio.nav('portfolio') : goToProperties()}
+        onRetry={() => {
+          if (stage === 'verification') setShowVerificationModal(true)
+          else setRetryCheck((value) => value + 1)
+        }}
+        onEdit={() => {
+          setReturnStage('')
+          setReturnDetail('')
+          setPreview(false)
+        }}
+      />
+    )
+  }
+
   return (
     <>
-      {isMobile ? (
+      {studio ? (
+        <SellerPublish {...{
+          studio, form, patchForm, locationErrors, photos, videos, propertyTypeOptions, handleTypeSelect, listingModes,
+          updateField, preview, setPreview, mobileScreen, setMobileScreen, syncStepFromMobileScreen,
+          journeyScreenContent, handleJourneyNext, handleJourneyBack, isSubmitting, purchasedBanner,
+          validateJourneyBasicsLocation, validateJourneyBasicsParams, paramErrors, updateParamField,
+          buildingTypeOptions, constructionTypeOptions, commercialTypeOptions, landPurposeOptions,
+          handlePricingFieldChange, handleApplyCalculatedPrice, handleTestDriveChoice, userId,
+          validatePricingStep, validateTestDriveDetails, pricingErrors, requiredDocuments, isJourneyDocumentsComplete,
+          titleLimit: TITLE_MAX_LENGTH, descriptionLimit: DESCRIPTION_MAX_LENGTH,
+        }} />
+      ) : isMobile ? (
         <div className={`oap oap--journey-mobile oap--journey-flow${stepClassSuffix}`}>
           <div className="oap-shell oap-shell--journey">
             <div ref={journeyScrollRef} className="oap-content oap-content--journey">
@@ -1876,148 +1925,30 @@ export default function OwnerAddPropertyTestPage() {
       </LazyMount>
 
       {showListingFeeModal && (
-        <div
-          className="listing-fee-modal-overlay"
-          onClick={() => {
-            if (!showPromoInputInFeeModal) setShowListingFeeModal(false)
+        <OapListingFeeDrawer
+          promo={showPromoInputInFeeModal}
+          code={listingFeePromoCode}
+          error={listingFeePromoError}
+          paying={listingFeeStripeLoading}
+          applying={listingFeePromoLoading}
+          onPay={handleListingFeePayCard}
+          onApply={handleApplyListingFeePromo}
+          onClose={closeFeeDrawer}
+          onPromo={() => setShowPromoInputInFeeModal(true)}
+          onBack={resetFeePromo}
+          onCode={(value) => {
+            setListingFeePromoCode(value)
+            setListingFeePromoError(null)
           }}
-        >
-          <div
-            className={`listing-fee-modal ${showPromoInputInFeeModal ? 'listing-fee-modal--promo' : ''}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="listing-fee-modal__close"
-              onClick={() => {
-                setShowListingFeeModal(false)
-                setShowPromoInputInFeeModal(false)
-                setListingFeePromoCode('')
-                setListingFeePromoError(null)
-              }}
-              aria-label={t('oap_publishClose')}
-            >
-              <FiX size={22} />
-            </button>
-            {!showPromoInputInFeeModal ? (
-              <>
-                <div className="listing-fee-modal__icon">
-                  <FiDollarSign size={32} />
-                </div>
-                <h2 className="listing-fee-modal__title">{t('oap_publishFeeTitle')}</h2>
-                <p
-                  className="listing-fee-modal__text"
-                  dangerouslySetInnerHTML={{ __html: t('oap_publishFeeText') }}
-                />
-                <div className="listing-fee-modal__options">
-                  <button
-                    type="button"
-                    className="listing-fee-modal__option listing-fee-modal__option--card"
-                    onClick={handleListingFeePayCard}
-                    disabled={listingFeeStripeLoading}
-                  >
-                    <FiCreditCard size={24} aria-hidden />
-                    <span>
-                      {listingFeeStripeLoading
-                        ? t('oap_publishStripeLoading')
-                        : t('oap_publishStripeCard')}
-                    </span>
-                    <span className="listing-fee-modal__option-badge listing-fee-modal__option-badge--price">
-                      29 €
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    className="listing-fee-modal__option"
-                    onClick={() => setShowPromoInputInFeeModal(true)}
-                  >
-                    <FiGift size={24} />
-                    <span>{t('oap_publishFeeHasPromo')}</span>
-                  </button>
-                </div>
-                <p className="listing-fee-modal__get-promo">
-                  <button
-                    type="button"
-                    className="listing-fee-modal__get-promo-link"
-                    onClick={() => {
-                      setShowListingFeeModal(false)
-                      setShowPromoInputInFeeModal(false)
-                      setListingFeePromoCode('')
-                      setListingFeePromoError(null)
-                      navigate('/bonuses?tab=seller', {
-                        state: { fromListingFee: true, returnPath: '/owner-test/add-property' },
-                      })
-                    }}
-                  >
-                    {t('oap_publishFeeGetPromo')}
-                  </button>
-                </p>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className="listing-fee-modal__back"
-                  onClick={() => {
-                    setShowPromoInputInFeeModal(false)
-                    setListingFeePromoCode('')
-                    setListingFeePromoError(null)
-                  }}
-                >
-                  <FiChevronLeft size={18} /> {t('oap_publishBack')}
-                </button>
-                <div className="listing-fee-modal__icon listing-fee-modal__icon--promo">
-                  <FiGift size={32} />
-                </div>
-                <h2 className="listing-fee-modal__title">{t('oap_publishFeePromoTitle')}</h2>
-                <p className="listing-fee-modal__text">{t('oap_publishFeePromoText')}</p>
-                <div className="listing-fee-modal__promo-row">
-                  <input
-                    type="text"
-                    className="listing-fee-modal__input"
-                    placeholder={t('oap_publishPromoPlaceholder')}
-                    value={listingFeePromoCode}
-                    onChange={(e) => {
-                      setListingFeePromoCode(e.target.value)
-                      setListingFeePromoError(null)
-                    }}
-                    onKeyDown={(e) => e.key === 'Enter' && handleApplyListingFeePromo()}
-                    disabled={listingFeePromoLoading}
-                  />
-                  <button
-                    type="button"
-                    className="listing-fee-modal__apply"
-                    onClick={handleApplyListingFeePromo}
-                    disabled={listingFeePromoLoading}
-                  >
-                    {listingFeePromoLoading ? (
-                      <FiLoader size={20} className="listing-fee-modal__spinner" />
-                    ) : (
-                      t('oap_publishPromoApply')
-                    )}
-                  </button>
-                </div>
-                {listingFeePromoError && (
-                  <p className="listing-fee-modal__error" role="alert">
-                    {listingFeePromoError}
-                  </p>
-                )}
-              </>
-            )}
-          </div>
-        </div>
+          onGetPromo={() => {
+            closeFeeDrawer()
+            navigate('/bonuses?tab=seller', {
+              state: { fromListingFee: true, returnPath: '/owner-test/add-property' },
+            })
+          }}
+        />
       )}
 
-      {isMobile && isSubmitting && !showJourneyPublishDrawer ? <OapJourneyPublishLoader /> : null}
-
-      <OapPublishSuccessDrawer
-        isOpen={showJourneyPublishDrawer}
-        onClose={() => setShowJourneyPublishDrawer(false)}
-        onViewProperties={() => {
-          setShowJourneyPublishDrawer(false)
-          goToProperties()
-        }}
-      />
     </>
   )
 }

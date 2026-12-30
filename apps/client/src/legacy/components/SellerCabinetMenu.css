@@ -1,0 +1,104 @@
+.seller-menu-dialog {
+  position: fixed;
+  inset: 0 auto 0 0;
+  box-sizing: border-box;
+  width: min(320px, 85vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: 0 16px 16px 0;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+  background: #fff;
+  animation: seller-menu-in 0.3s ease-out;
+}
+
+.seller-menu-dialog > .header-mega-menu {
+  box-sizing: border-box;
+  padding: 0 14px;
+}
+
+.seller-menu-dialog::backdrop {
+  background: rgba(17, 24, 39, 0.4);
+  backdrop-filter: blur(4px);
+}
+
+.seller-menu-dialog.is-closing {
+  animation: seller-menu-out 0.3s ease-in forwards;
+}
+
+.seller-menu-dialog.is-closing::backdrop {
+  transition: background 0.3s, backdrop-filter 0.3s;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+@keyframes seller-menu-in {
+  from { transform: translateX(-100%); opacity: 0; }
+}
+
+@keyframes seller-menu-out {
+  to { transform: translateX(-100%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seller-menu-dialog { animation: none; }
+}
+
+.seller-pro-offer {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: grid;
+  align-content: center;
+  min-height: 114px;
+  gap: 10px;
+  margin: 14px 2px 0;
+  padding: 14px;
+  border: 0;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 98% 28%, #48ddd3, transparent 53%),
+    linear-gradient(115deg, var(--oc-tiffany-deep, #006672), var(--oc-tiffany, #0099a9) 72%);
+  color: #fff;
+  text-align: left;
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+
+.seller-pro-offer__plan {
+  font-size: clamp(11px, 4.65cqi, 12px);
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.seller-pro-offer strong {
+  max-width: 56%;
+  font-size: 15px;
+  font-size: clamp(14px, 6.35cqi, 18px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.seller-pro-offer img {
+  position: absolute;
+  right: 3%;
+  top: 50%;
+  width: 43%;
+  height: auto;
+  transform: translateY(-50%);
+  filter: drop-shadow(0 6px 6px #004a5259);
+  transition: transform 0.2s ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .seller-pro-offer:hover img {
+    transform: translateY(-50%) rotate(-4deg) scale(1.05);
+  }
+}

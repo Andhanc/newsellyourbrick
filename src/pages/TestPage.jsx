@@ -1,3 +1,4 @@
+import { sellerCabinetFetch } from '../services/sellerCrmApi.js'
 import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -1346,7 +1347,7 @@ function TestPage() {
       return Promise.resolve()
     }
     setBookingsSheetLoading(true)
-    return fetch(`${API_BASE_URL}/test-drive-bookings/user/${numericUserId}`)
+    return sellerCabinetFetch(`${API_BASE_URL}/test-drive-bookings/user/${numericUserId}`)
       .then((response) => response.json().catch(() => ({})))
       .then((bookingsJson) => {
         const rows = bookingsJson?.success && Array.isArray(bookingsJson.data) ? bookingsJson.data : []

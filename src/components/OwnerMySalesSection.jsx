@@ -1,3 +1,4 @@
+import { sellerCabinetFetch } from '../services/sellerCrmApi.js'
 import React, { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -87,7 +88,7 @@ export default function OwnerMySalesSection({ userId, apiBaseUrl }) {
       }
       try {
         const base = (apiBaseUrl || '/api').replace(/\/$/, '')
-        const res = await fetch(`${base}/owner/${userId}/my-sales`)
+        const res = await sellerCabinetFetch(`${base}/owner/${userId}/my-sales`)
         const json = await res.json()
         if (!res.ok || !json.success) {
           throw new Error(json.error || 'load_failed')
@@ -160,7 +161,7 @@ export default function OwnerMySalesSection({ userId, apiBaseUrl }) {
     try {
       setCancellingBookingId(bookingId)
       const base = (apiBaseUrl || '/api').replace(/\/$/, '')
-      const res = await fetch(`${base}/test-drive-bookings/${bookingId}/cancel-by-owner`, {
+      const res = await sellerCabinetFetch(`${base}/test-drive-bookings/${bookingId}/cancel-by-owner`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_id: userId, reason }),
@@ -190,7 +191,7 @@ export default function OwnerMySalesSection({ userId, apiBaseUrl }) {
     try {
       setConfirmResponding(true)
       const base = (apiBaseUrl || '/api').replace(/\/$/, '')
-      const res = await fetch(`${base}/test-drive-bookings/${confirmingBooking.booking_id}/respond`, {
+      const res = await sellerCabinetFetch(`${base}/test-drive-bookings/${confirmingBooking.booking_id}/respond`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

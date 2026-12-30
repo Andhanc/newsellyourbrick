@@ -1,5 +1,6 @@
 import { syncDevelopmentInvestment } from './developmentInvestments.js';
 import Stripe from 'stripe';
+import { fulfillBoost } from './services/listingBoosts.js';
 import crypto from 'crypto';
 import {
   stripeSubscriptionQueries,
@@ -36,9 +37,20 @@ import { getShareBuyNowCheckoutBlock } from './shareBuyNowRules.js';
  * отдельный Product/Price в Dashboard под каждую сумму не нужен.
  */
 
-function getStripe() {
+export function getStripe() {
   const secret = (process.env.STRIPE_SECRET_KEY || '').trim();
   return secret ? new Stripe(secret) : null;
+}
+
+// Only called with the Stripe customer resolved from the authenticated seller account.
+export async function createSellerBillingPortal(req, customer) {
+  const stripe = getStripe();
+  if (!stripe || !customer) return null;
+  const session = await stripe.billingPortal.sessions.create({
+    customer,
+    return_url: resolvePublicFrontendBase(process.env, req) + '/owner-test/subscriptions',
+  });
+  return session.url;
 }
 
 /** Валюты без дробной части в Stripe (unit_amount = основные единицы). */
@@ -1366,18 +1378,8 @@ export async function processTestDriveBookingPaidSession(stripe, session) {
   });
 
   try {
-    const buyer = await userQueries.getById(userId);
-    const buyerName =
-      [buyer?.first_name, buyer?.last_name].filter(Boolean).join(' ') ||
-      buyer?.email ||
-      `User #${userId}`;
     const title = 'Test-drive request';
-    const prefCh = normalizeTestDriveContactChannel(sess.metadata?.buyer_contact_channel);
-    const prefLabel =
-      prefCh === 'telegram' ? 'Telegram' : prefCh === 'whatsapp' ? 'WhatsApp' : prefCh === 'email' ? 'email' : '';
-    const message = `${buyerName} paid for a test drive of “${
-      property.title || `Property #${propertyId}`
-    }” from ${startDate} to ${endDate}.${prefLabel ? ` Preferred contact: ${prefLabel}.` : ''} Confirm and add a check-in note (keys, arrival time).`;
+    const message = `#${userId} · ${startDate} – ${endDate}`;
     const notifRun = await notificationQueries.create({
       user_id: Number(property.user_id),
       type: 'test_drive_request',
@@ -2006,6 +2008,12 @@ export function createStripeWebhookHandler() {
         case 'checkout.session.async_payment_succeeded':
         case 'checkout.session.completed': {
           const session = event.data.object;
+          if (session.metadata?.checkout_purpose === 'listing_boost') {
+            if (event.type === 'checkout.session.expired') break;
+            if (!whSecret || !req.headers['stripe-signature']) return res.sendStatus(400);
+            await fulfillBoost(getPrisma(), stripe, session.id);
+            break;
+          }
           if (session.metadata?.checkout_purpose === 'development_investment') {
             await syncDevelopmentInvestment(stripe, session.id);
             break;

@@ -25,6 +25,7 @@ import { setAppVersion } from '../legacy/utils/appVersion'
 import { setNativeSellerCrmRequest } from '../legacy/services/sellerCrmApi'
 import { setNativeSellerCalendarRequest } from '../legacy/services/sellerCalendarApi'
 import { setNativeSellerMcpActions } from '../legacy/services/sellerMcpApi'
+import { publishNativeSellerValuationProgress, setNativeSellerValuationActions } from '../legacy/services/sellerValuationApi'
 import {
   setNativeClerkSignOut,
   setNativeClerkUser,
@@ -79,6 +80,15 @@ export type SellerMcpAction = 'status' | 'connections' | 'disconnect' | 'persona
 export type SellerMcpProvider = 'claude' | 'chatgpt' | 'gemini'
 type SellerMcpResult = { status: number; data: Record<string, unknown> | null }
 
+export type SellerValuationInput = {
+  locale: string
+  messages: { role: 'user' | 'assistant'; content: string }[]
+  propertyRef?: string
+  subjectView?: 'none' | 'sea' | 'panoramic'
+} | { operation: 'properties'; offset: number }
+
+export type SellerValuationProgress = { requestId: string; progress: Record<string, unknown> }
+
 type PublicPageProps = {
   initialPath: string
   onNavigate: (path: string) => Promise<void>
@@ -90,7 +100,10 @@ type PublicPageProps = {
   onSellerCrm: (path: string, method: string, body: Record<string, unknown> | null) => Promise<{ status: number; data: unknown }>
   onSellerCalendar: (action: SellerCalendarAction, input?: SellerCalendarInput) => Promise<Record<string, unknown>>
   onSellerMcp: (action: SellerMcpAction, provider?: SellerMcpProvider) => Promise<SellerMcpResult>
-  onOpenSellerPluginLink?: (url: string) => Promise<void>
+  onSellerValuation: (requestId: string, input: SellerValuationInput) => Promise<Record<string, unknown>>
+  sellerValuationProgress: SellerValuationProgress | null
+  onCancelSellerValuation: (requestId: string) => Promise<void>
+  onOpenValuationLink?: (url: string) => Promise<void>
   onReady: () => Promise<void>
   nativeAppVersion: string
   nativeUser: (NativeClerkUser & { role?: string }) | null
@@ -237,7 +250,10 @@ export default function PublicPage({
   onSellerCrm,
   onSellerCalendar,
   onSellerMcp,
-  onOpenSellerPluginLink,
+  onSellerValuation,
+  sellerValuationProgress,
+  onCancelSellerValuation,
+  onOpenValuationLink,
   onReady,
   nativeAppVersion,
   nativeUser,
@@ -264,9 +280,22 @@ export default function PublicPage({
     return () => setNativeSellerCalendarRequest(undefined)
   }, [onSellerCalendar])
   useLayoutEffect(() => {
-    setNativeSellerMcpActions({ request: onSellerMcp, open: onOpenSellerPluginLink })
+    setNativeSellerMcpActions({ request: onSellerMcp, open: onOpenValuationLink })
     return () => setNativeSellerMcpActions(undefined)
-  }, [onSellerMcp, onOpenSellerPluginLink])
+  }, [onSellerMcp, onOpenValuationLink])
+  useEffect(() => {
+    setNativeSellerValuationActions({
+      run: onSellerValuation,
+      cancel: onCancelSellerValuation,
+      openLink: onOpenValuationLink,
+    })
+    return () => setNativeSellerValuationActions(undefined)
+  }, [onSellerValuation, onCancelSellerValuation, onOpenValuationLink])
+  useEffect(() => {
+    if (sellerValuationProgress) {
+      publishNativeSellerValuationProgress(sellerValuationProgress.requestId, sellerValuationProgress.progress)
+    }
+  }, [sellerValuationProgress])
   return (
     <MemoryRouter initialEntries={[initialPath]}>
       <PublicRoutes initialPath={initialPath} onNavigate={onNavigate} />

@@ -1,0 +1,241 @@
+.sp-scroll .sy-studio[data-screen='portfolio'] {
+  --pf-side: clamp(14px, 4.5vw, 24px);
+  --pf-width: min(100vw, 560px);
+  --pf-cover-height: clamp(var(--pf-width), 100svh - 443px, calc(1.12 * var(--pf-width)));
+  --pf-fade-start: calc(env(safe-area-inset-top) + var(--pf-cover-height) + 60px);
+  background: linear-gradient(
+    var(--oc-tiffany, #0099a9) var(--pf-fade-start),
+    #3ab4c0 calc(var(--pf-fade-start) + 65px),
+    #c4edf0 calc(var(--pf-fade-start) + 170px),
+    #fff calc(var(--pf-fade-start) + 290px)
+  );
+  padding: env(safe-area-inset-top) 0 calc(104px + env(safe-area-inset-bottom));
+}
+.sy-studio > header.pf-cover {
+  position: relative;
+  display: block;
+  color: #fff;
+  container-type: inline-size;
+  margin-bottom: 0;
+}
+.pf-tools {
+  position: absolute;
+  z-index: 1;
+  inset: 14px var(--pf-side) auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+.pf-tools button,
+.pf-bar .pf-toggle {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  border-radius: 50%;
+  background: #ffffff38;
+  pointer-events: auto;
+}
+.pf-slides {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.pf-slides > * {
+  flex: none;
+  width: 100%;
+  height: var(--pf-cover-height);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  position: relative;
+}
+.pf-intro img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 36%;
+  mask-image: linear-gradient(
+    #000 84%,
+    #000e 87%,
+    #0009 91%,
+    #0003 94%,
+    transparent 97%
+  );
+}
+.sy-studio .pf-intro h1,
+.sy-studio .pf-service strong {
+  position: absolute;
+  top: max(50px, 13.8cqw);
+  inset-inline: 4%;
+  font-family: Montserrat, Inter, sans-serif;
+  font-weight: 900;
+  font-size: min(12.1cqw, calc(105cqw / var(--longest)));
+  text-align: center;
+  letter-spacing: -0.033em;
+  line-height: 0.94;
+  text-transform: uppercase;
+  text-shadow: 0 2px 6px #00383f29;
+}
+.pf-intro h1 span {
+  display: block;
+}
+.sy-studio .pf-service {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 3%;
+}
+.sy-studio .pf-service strong {
+  font-size: min(7.6cqw, calc(103cqw / var(--longest)));
+  line-height: 1;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.pf-service svg {
+  display: inline;
+  vertical-align: middle;
+}
+.pf-service img {
+  width: 90%;
+  height: 68%;
+  object-fit: contain;
+}
+.pf-dots {
+  display: flex;
+  justify-content: center;
+  margin-top: -6px;
+  position: relative;
+}
+.pf-dots button {
+  width: 22px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+}
+.pf-dots button::after {
+  content: '';
+  height: 5px;
+  width: 5px;
+  border-radius: 10px;
+  background: #ffffff80;
+}
+.pf-dots button[aria-current]::after {
+  width: 21px;
+  background: #fff;
+}
+.sy-studio[data-screen='portfolio'] > main {
+  padding: 5px var(--pf-side) 0;
+  gap: clamp(16px, 5vw, 24px);
+}
+.pf-bar,
+.pf-categories,
+.pf-categories button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pf-categories {
+  margin-right: calc(-1 * var(--pf-side));
+  padding-right: var(--pf-side);
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.pf-categories::-webkit-scrollbar,
+.pf-slides::-webkit-scrollbar {
+  display: none;
+}
+.pf-categories button {
+  min-height: 42px;
+  flex: none;
+  border-radius: 24px;
+  color: white;
+  padding-inline: 9px;
+  font-size: 14px;
+  text-shadow: 0 1px 3px #00383f73;
+  white-space: nowrap;
+}
+.pf-categories button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--ink);
+  text-shadow: none;
+}
+.pf-categories button[aria-pressed='true'] svg {
+  color: var(--oc-tiffany, #0099a9);
+}
+.sy-studio .pf-filters input {
+  border-radius: 30px;
+  margin-top: 12px;
+}
+.sy-studio .pf-empty {
+  background: white;
+  border-radius: 20px;
+  padding: 22px;
+  text-align: center;
+}
+.sy-studio[data-screen='portfolio'] > main > .sy-pill {
+  background: #fff;
+}
+.sy-studio[data-screen='portfolio'] + .sp-site-footer {
+  padding-bottom: calc(94px + env(safe-area-inset-bottom));
+}
+.sy-studio .sy-pill.pf-add {
+  position: fixed;
+  right: max(var(--pf-side), calc(50% - 256px));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  z-index: 5;
+  min-height: 54px;
+  padding-inline: 20px;
+  gap: 8px;
+  font-size: 15px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf-slides {
+    scroll-behavior: smooth;
+  }
+}
+
+.sy-studio[data-screen='home'] .pf-filters {
+  --pf-side: clamp(14px, 4.2vw, 22px);
+  margin-bottom: 16px;
+}
+.sy-studio[data-screen='home'] .pf-filters input:focus {
+  outline: 2px solid var(--oc-tiffany, #0099a9);
+  outline-offset: 1px;
+}
+.sy-studio[data-screen='home'] .pf-toggle {
+  background: #f1f1f1;
+  color: #141414;
+  width: 46px;
+  height: 46px;
+}
+.sy-studio[data-screen='home'] .pf-bar {
+  gap: 12px;
+}
+.sy-studio[data-screen='home'] .pf-categories {
+  gap: 4px;
+  scroll-snap-type: x proximity;
+}
+.sy-studio[data-screen='home'] .pf-categories button {
+  min-height: 46px;
+  padding-inline: 16px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #646872;
+  text-shadow: none;
+  scroll-snap-align: start;
+}
+.sy-studio[data-screen='home'] .pf-categories button[aria-pressed='true'] {
+  color: #fff;
+  background: #000;
+}
+.pf-categories button:focus-visible {
+  outline-offset: -3px;
+}

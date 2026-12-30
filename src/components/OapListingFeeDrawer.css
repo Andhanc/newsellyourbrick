@@ -1,0 +1,206 @@
+.oap-fee-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  z-index: 2000;
+  background: #101d3361;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  overscroll-behavior: contain;
+}
+body:has(.oap-fee-overlay) .sp-scroll {
+  overflow: hidden;
+}
+.oap-fee-sheet, .oap-fee-sheet * { box-sizing: border-box; }
+.oap-fee-sheet {
+  position: relative;
+  outline: none;
+  width: min(100%, 480px);
+  max-height: 94dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 32px 32px 0 0;
+  background: #fff;
+  color: #10151b;
+  box-shadow: 0 -12px 60px #10253321;
+  font: 500 16px/1.35 Inter, Arial, sans-serif;
+  letter-spacing: -.025em;
+  text-align: left;
+}
+.oap-fee-handle {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  cursor: grab;
+  touch-action: none;
+}
+.oap-fee-handle::before {
+  content: '';
+  width: 40px;
+  height: 4px;
+  border-radius: 8px;
+  background: #d7dce0;
+}
+.oap-fee-sheet button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 0;
+  border: none;
+  padding: 0;
+  border-radius: 40px;
+  font: inherit;
+  font-weight: 670;
+  letter-spacing: -.03em;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.oap-fee-sheet svg { flex: none; }
+.oap-fee-sheet button:disabled { opacity: .63; cursor: wait; }
+.oap-fee-sheet button:focus-visible { outline: 3px solid #0094a2; outline-offset: 2px; }
+.oap-fee-top {
+  position: absolute;
+  inset: 20px 16px auto;
+  z-index: 1;
+  display: flex;
+  pointer-events: none;
+}
+.oap-fee-top button {
+  width: 40px;
+  height: 40px;
+  background: #f3f6f8;
+  pointer-events: auto;
+}
+.oap-fee-top button:last-child { margin-left: auto; }
+.oap-fee-content {
+  padding: 0 18px max(16px, env(safe-area-inset-bottom));
+}
+.oap-fee-hero {
+  position: relative;
+  display: grid;
+  align-content: center;
+  padding: 17px 37% 22px 4px;
+  min-height: 162px;
+}
+.oap-fee-sheet h2 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(22px, 6vw, 27px);
+  font-weight: 760;
+  line-height: 1.09;
+  letter-spacing: -.05em;
+  text-align: left;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.oap-fee-hero strong {
+  margin-top: 10px;
+  color: #007c84;
+  font-size: 41px;
+  font-weight: 760;
+  line-height: 1.1;
+  letter-spacing: -.06em;
+}
+.oap-fee-hero img {
+  position: absolute;
+  width: 35%;
+  height: 78%;
+  object-fit: contain;
+  right: 2%;
+  bottom: 6%;
+  filter: drop-shadow(0 8px 8px #00717424);
+}
+.oap-fee-sheet .oap-fee-primary {
+  width: 100%;
+  min-height: 56px;
+  padding: 11px 15px;
+  color: #fff;
+  background: linear-gradient(160deg, #30333e, #08090d 76%);
+  box-shadow: 0 6px 16px #2c3c5730;
+}
+.oap-fee-sheet .oap-fee-promo {
+  width: 100%;
+  min-height: 62px;
+  margin: 17px 0 4px;
+  padding: 10px 15px 10px 11px;
+  gap: 12px;
+  border-radius: 21px;
+  background: linear-gradient(105deg, #d7f9f5, #eaf8fb);
+  color: #103c42;
+  text-align: left;
+}
+.oap-fee-promo > svg { margin-left: auto; }
+.oap-fee-gift {
+  flex: none;
+  color: #007983;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  width: 40px;
+  height: 40px;
+  background: white;
+}
+.oap-fee-sheet .oap-fee-link {
+  min-height: 44px;
+  margin-inline: auto;
+  padding-inline: 12px;
+  color: #00737b;
+  gap: 4px;
+  font-size: 14px;
+}
+.oap-fee-content form { margin: 0; padding: 0; }
+.oap-fee-content form .oap-fee-gift {
+  margin: 0 auto 17px;
+  width: 56px;
+  height: 56px;
+  background: #dcfaf6;
+  border-radius: 18px;
+}
+.oap-fee-content form h2, .oap-fee-content form p { text-align: center; }
+.oap-fee-content form p {
+  margin: 10px 5px 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #515c6b;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.oap-fee-content form input {
+  width: 100%;
+  padding: 15px 16px;
+  margin: 20px 0 0;
+  background: #f4f6f9;
+  border: 1.5px solid #e8ebee;
+  color: #10151b;
+  border-radius: 18px;
+  font: inherit;
+  letter-spacing: inherit;
+  outline: none;
+}
+.oap-fee-content form input:focus { border-color: #00a7af; }
+.oap-fee-content form input[aria-invalid='true'] { border-color: #c44348; }
+.oap-fee-content form p[role='alert'] { text-align: left; color: #ad3038; font-size: 14px; }
+.oap-fee-content form button { margin-top: 16px; }
+@media (min-width: 640px) {
+  .oap-fee-overlay { align-items: center; }
+  .oap-fee-sheet { border-radius: 32px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .oap-fee-sheet { animation: oap-fee-enter .3s cubic-bezier(.2,.8,.25,1); }
+  .oap-fee-content { animation: oap-fee-enter .22s ease-out; }
+  .oap-fee-sheet button { transition: transform .18s, filter .18s; }
+  .oap-fee-sheet button:active { transform: scale(.97); }
+  .oap-fee-sheet button:hover:not(:disabled) { filter: brightness(.96); }
+  .oap-fee-spin { animation: oap-fee-spin .8s linear infinite; }
+  @keyframes oap-fee-enter {
+    from { opacity: 0; transform: translateY(28px); }
+  }
+  @keyframes oap-fee-spin {
+    to { transform: rotate(360deg); }
+  }
+}

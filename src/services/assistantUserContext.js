@@ -170,7 +170,9 @@ export function buildAssistantUserContext({ identity = {}, payloads = {}, catalo
 
 async function fetchPayload(url) {
   try {
-    const response = await fetch(url, { cache: 'no-store' })
+    const request = typeof window !== 'undefined' && url.includes('/test-drive-bookings/user/')
+      ? (await import('./sellerCrmApi.js')).sellerCabinetFetch : fetch
+    const response = await request(url, { cache: 'no-store' })
     if (!response.ok) return null
     return await response.json()
   } catch {

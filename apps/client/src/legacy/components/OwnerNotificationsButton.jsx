@@ -1,10 +1,10 @@
+import { sellerCabinetFetch } from '../services/sellerCrmApi.js'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Bell, CalendarCheck, DollarSign } from 'lucide-react'
 import OwnerNotificationsDrawer from './OwnerNotificationsDrawer'
 import { useOwnerTestNavOptional } from '../context/OwnerTestNavigationContext'
 import useOwnerDismissedNotifications from '../hooks/useOwnerDismissedNotifications'
-import { fetchDedupe } from '../utils/fetchDedupe'
 import {
   CLERK_DB_USER_SYNCED,
   fetchOwnerProperties,
@@ -53,7 +53,7 @@ function formatTestDriveDates(start, end, locale) {
 async function fetchOwnerTestDriveRows(userId) {
   if (!userId) return []
   try {
-    const response = await fetchDedupe(`${API_BASE_URL}/test-drive-bookings/owner/${userId}`)
+    const response = await sellerCabinetFetch(`${API_BASE_URL}/test-drive-bookings/owner/${userId}`)
     if (!response.ok) return []
     const json = await response.json().catch(() => ({}))
     return json.success && Array.isArray(json.data) ? json.data : []

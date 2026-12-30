@@ -1,3 +1,4 @@
+import { sellerCabinetFetch } from '../services/sellerCrmApi.js'
 import { useState, useEffect, useCallback, useMemo, useRef, useId } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -75,7 +76,11 @@ import {
   isValidSpainDniNie,
   normalizeIdentificationInput,
 } from '../utils/profileIdentification'
-import { getOwnerProfileCompletion, OWNER_PROFILE_COMPLETION_FIELDS } from '../utils/ownerTestProfile'
+import {
+  getOwnerProfileCompletion,
+  OWNER_PROFILE_COMPLETION_FIELDS,
+  OWNER_WELCOME_MIN_COMPLETE_PCT,
+} from '../utils/ownerTestProfile'
 import { getCurrencySymbol } from '../utils/currency'
 import { showNotification } from '../utils/toastHelper'
 import './OwnerProfileTestPage.css'
@@ -282,11 +287,11 @@ function ProfileAvatar({ large = false }) {
   )
 }
 
-export default function OwnerProfileTestPage() {
+export default function OwnerProfileTestPage({studio}) {
   const { t, i18n } = useTranslation()
   const welcomeUi = useOwnerWelcomeUi()
   const intlLocale = useMemo(() => getOwnerTestIntlLocale(i18n.language), [i18n.language])
-  const { profile, loading, saving, fullName, roleLabel, updateProfile, saveProfile } =
+  const { profile, profileUnavailable, loading, saving, fullName, roleLabel, updateProfile, saveProfile } =
     useOwnerTestProfile()
   useRoleSwitchDestinationReady(!loading && Boolean(profile))
   const { hasBoth: hasBothLinkedRoles } = useHasBothLinkedRoles()
@@ -343,6 +348,7 @@ export default function OwnerProfileTestPage() {
   const [statsError, setStatsError] = useState('')
   const [exportingExcel, setExportingExcel] = useState(false)
   const [saveReleased, setSaveReleased] = useState(false)
+  const [profileSaveError, setProfileSaveError] = useState('')
   const [foldersDotIndex, setFoldersDotIndex] = useState(0)
   const [mobileSheetId, setMobileSheetId] = useState(null)
   const [registrationCelebrationOpen, setRegistrationCelebrationOpen] = useState(false)
@@ -481,7 +487,7 @@ export default function OwnerProfileTestPage() {
       const [properties, testDrives, salesResponse] = await Promise.all([
         fetchOwnerProperties(userId),
         fetchOwnerTestDriveBookings(userId),
-        fetch(`${API_BASE_URL}/owner/${userId}/my-sales`),
+        sellerCabinetFetch(`${API_BASE_URL}/owner/${userId}/my-sales`),
       ])
       const salesJson = await salesResponse.json().catch(() => ({}))
       setOwnerProperties(properties)
@@ -586,6 +592,7 @@ export default function OwnerProfileTestPage() {
     async (event) => {
       event.preventDefault()
       if (saving) return
+      setProfileSaveError('')
       if (
         profile?.identificationNumber?.trim() &&
         isSpainCountry(profile?.country) &&
@@ -596,15 +603,24 @@ export default function OwnerProfileTestPage() {
         return
       }
       const result = await saveProfile()
-      if (result.success) {
-        setMobileSheetId(null)
-        setRegistrationCelebrationOpen(true)
-      } else {
-        showNotification(result.error || t('ownerTest_profileSaveError'))
+      if (!result) return
+      if (!result.success) {
+        const message = result.error || t('ownerTest_profileSaveError')
+        setProfileSaveError(message)
+        showNotification(message, 'error')
+        return
       }
+      const incomplete = getOwnerProfileCompletion(result.profile).pct < OWNER_WELCOME_MIN_COMPLETE_PCT
+      if (result.hasPendingEdits || (welcomeUi.gateLocked && incomplete)) {
+        showNotification(t('ownerTest_profileSaved'), 'success')
+        return
+      }
+      setMobileSheetId(null)
+      setRegistrationCelebrationOpen(true)
     },
-    [profile?.country, profile?.identificationNumber, focusProfileField, saveProfile, saving, t]
+    [profile?.country, profile?.identificationNumber, focusProfileField, saveProfile, saving, t, welcomeUi.gateLocked]
   )
+  const profileFormNotice = profileSaveError || (profileUnavailable && t('ownerTest_profileLoadUnavailable'))
 
   useEffect(() => {
     if (!highlight || loading || !profile) return
@@ -1037,6 +1053,149 @@ export default function OwnerProfileTestPage() {
     },
   ]
 
+  const personalForm = (
+    <form className="opr-profile-form" ref={profileFormRef} onSubmit={handleSaveProfile}>
+      <section className="opr-form-section" ref={welcomeUi.personalDataSectionRef}>
+        <div className="opr-form-section__head">
+          <span className="opr-form-section__icon" aria-hidden>
+            <UserRound size={18} strokeWidth={2.3} />
+          </span>
+          <div>
+            <h3 className="opr-form-section__title">{t('ownerTest_profileTabPersonal')}</h3>
+            <p className="opr-form-section__subtitle">{t('profileFieldsModalSubtitle')}</p>
+          </div>
+        </div>
+        <div className="opr-form-row">
+          <label className="opr-field">
+            <span className="opr-field__label">{getOwnerProfileFieldLabel('firstName')}</span>
+            <input
+              id="owner-profile-field-firstName"
+              type="text"
+              className="opr-field__input"
+              value={profile.firstName}
+              onChange={(e) => updateProfile('firstName', e.target.value)}
+            />
+          </label>
+          <label className="opr-field">
+            <span className="opr-field__label">{getOwnerProfileFieldLabel('lastName')}</span>
+            <input
+              id="owner-profile-field-lastName"
+              type="text"
+              className="opr-field__input"
+              value={profile.lastName}
+              onChange={(e) => updateProfile('lastName', e.target.value)}
+            />
+          </label>
+          <div className="opr-field opr-field--country" id="owner-profile-field-country">
+            <span className="opr-field__label">{getOwnerProfileFieldLabel('country')}</span>
+            <CountrySelect
+              value={profile.country}
+              onChange={handleCountryChange}
+              placeholder={t('ownerProfilePlaceholderCountry')}
+            />
+          </div>
+        </div>
+
+        <div className="opr-form-row">
+          <div className="opr-field opr-field--phone" id="owner-profile-field-phone">
+            <span className="opr-field__label">{getOwnerProfileFieldLabel('phone')}</span>
+            <PhoneInput
+              variant="split"
+              autoDetectCountry
+              value={profile.phone}
+              onChange={handlePhoneChange}
+              placeholder={
+                profile.country
+                  ? t('ownerTest_profilePhonePlaceholder')
+                  : t('ownerTest_profilePhoneSelectCountry')
+              }
+            />
+          </div>
+          <label className="opr-field">
+            <span className="opr-field__label">{getOwnerProfileFieldLabel('email')}</span>
+            <input
+              id="owner-profile-field-email"
+              type="email"
+              className="opr-field__input"
+              value={profile.email}
+              onChange={(e) => updateProfile('email', e.target.value)}
+            />
+          </label>
+          <label className="opr-field">
+            <span className="opr-field__label">{getOwnerProfileFieldLabel('address')}</span>
+            <input
+              id="owner-profile-field-address"
+              type="text"
+              className="opr-field__input"
+              value={profile.address}
+              onChange={(e) => updateProfile('address', e.target.value)}
+              autoComplete="street-address"
+            />
+          </label>
+        </div>
+      </section>
+
+      <section className="opr-form-section">
+        <div className="opr-form-section__head">
+          <span className="opr-form-section__icon" aria-hidden>
+            <FileText size={18} strokeWidth={2.3} />
+          </span>
+          <div>
+            <h3 className="opr-form-section__title">{t('oap_documentsVerificationTitle')}</h3>
+            <p className="opr-form-section__subtitle">{t('oap_documentsVerificationSubtitle')}</p>
+          </div>
+        </div>
+        <div className="opr-form-row">
+          <label className="opr-field">
+            <span className="opr-field__label">{getOwnerProfileFieldLabel('passportNumber')}</span>
+            <input
+              id="owner-profile-field-passportNumber"
+              type="text"
+              className="opr-field__input"
+              value={profile.passportNumber}
+              onChange={(e) => updateProfile('passportNumber', e.target.value)}
+              autoComplete="off"
+            />
+          </label>
+          <label className="opr-field">
+            <span className="opr-field__label">
+              {getOwnerProfileFieldLabel('identificationNumber', profile.country)}
+            </span>
+            <input
+              id="owner-profile-field-identificationNumber"
+              type="text"
+              className="opr-field__input"
+              value={profile.identificationNumber}
+              onChange={handleIdentificationChange}
+              autoComplete="off"
+              placeholder={isSpainCountry(profile.country) ? '12345678Z / X1234567L' : undefined}
+            />
+          </label>
+        </div>
+      </section>
+
+      {profileFormNotice && (
+        <p className="opr-profile-form__notice" role="status">
+          {profileFormNotice}
+        </p>
+      )}
+      <div className="opr-profile-form__save-slot" ref={saveReleaseRef}>
+        <button
+          type="submit"
+          className={[
+            'opr-btn opr-btn--primary opr-profile-form__save',
+            saveReleased && 'opr-profile-form__save--released',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          disabled={saving}
+        >
+          {saving ? t('ownerProfileSaving') : t('ownerTest_profileSaveChanges')}
+        </button>
+      </div>
+    </form>
+  )
+
   const mainColumn = (
       <div className="opr-body">
         <header className="opr-header opr-desktop-only">
@@ -1414,148 +1573,7 @@ export default function OwnerProfileTestPage() {
                   .join(' ')}
               >
 <div className="opr-profile-layout">
-                <form className="opr-profile-form" ref={profileFormRef} onSubmit={handleSaveProfile}>
-                  <section
-                    className="opr-form-section"
-                    ref={welcomeUi.personalDataSectionRef}
-                  >
-                    <div className="opr-form-section__head">
-                      <span className="opr-form-section__icon" aria-hidden>
-                        <UserRound size={18} strokeWidth={2.3} />
-                      </span>
-                      <div>
-                        <h3 className="opr-form-section__title">{t('ownerTest_profileTabPersonal')}</h3>
-                        <p className="opr-form-section__subtitle">{t('profileFieldsModalSubtitle')}</p>
-                      </div>
-                    </div>
-                    <div className="opr-form-row">
-                      <label className="opr-field">
-                        <span className="opr-field__label">{getOwnerProfileFieldLabel('firstName')}</span>
-                        <input
-                          id="owner-profile-field-firstName"
-                          type="text"
-                          className="opr-field__input"
-                          value={profile.firstName}
-                          onChange={(e) => updateProfile('firstName', e.target.value)}
-                        />
-                      </label>
-                      <label className="opr-field">
-                        <span className="opr-field__label">{getOwnerProfileFieldLabel('lastName')}</span>
-                        <input
-                          id="owner-profile-field-lastName"
-                          type="text"
-                          className="opr-field__input"
-                          value={profile.lastName}
-                          onChange={(e) => updateProfile('lastName', e.target.value)}
-                        />
-                      </label>
-                      <div className="opr-field opr-field--country" id="owner-profile-field-country">
-                        <span className="opr-field__label">{getOwnerProfileFieldLabel('country')}</span>
-                        <CountrySelect
-                          value={profile.country}
-                          onChange={handleCountryChange}
-                          placeholder={t('ownerProfilePlaceholderCountry')}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="opr-form-row">
-                      <div className="opr-field opr-field--phone" id="owner-profile-field-phone">
-                        <span className="opr-field__label">{getOwnerProfileFieldLabel('phone')}</span>
-                        <PhoneInput
-                          variant="split"
-                          autoDetectCountry
-                          value={profile.phone}
-                          onChange={handlePhoneChange}
-                          placeholder={
-                            profile.country
-                              ? t('ownerTest_profilePhonePlaceholder')
-                              : t('ownerTest_profilePhoneSelectCountry')
-                          }
-                        />
-                      </div>
-                      <label className="opr-field">
-                        <span className="opr-field__label">{getOwnerProfileFieldLabel('email')}</span>
-                        <input
-                          id="owner-profile-field-email"
-                          type="email"
-                          className="opr-field__input"
-                          value={profile.email}
-                          onChange={(e) => updateProfile('email', e.target.value)}
-                        />
-                      </label>
-                      <label className="opr-field">
-                        <span className="opr-field__label">{getOwnerProfileFieldLabel('address')}</span>
-                        <input
-                          id="owner-profile-field-address"
-                          type="text"
-                          className="opr-field__input"
-                          value={profile.address}
-                          onChange={(e) => updateProfile('address', e.target.value)}
-                          autoComplete="street-address"
-                        />
-                      </label>
-                    </div>
-                  </section>
-
-                  <section className="opr-form-section">
-                    <div className="opr-form-section__head">
-                      <span className="opr-form-section__icon" aria-hidden>
-                        <FileText size={18} strokeWidth={2.3} />
-                      </span>
-                      <div>
-                        <h3 className="opr-form-section__title">{t('oap_documentsVerificationTitle')}</h3>
-                        <p className="opr-form-section__subtitle">{t('oap_documentsVerificationSubtitle')}</p>
-                      </div>
-                    </div>
-                    <div className="opr-form-row">
-                      <label className="opr-field">
-                        <span className="opr-field__label">{getOwnerProfileFieldLabel('passportNumber')}</span>
-                        <input
-                          id="owner-profile-field-passportNumber"
-                          type="text"
-                          className="opr-field__input"
-                          value={profile.passportNumber}
-                          onChange={(e) => updateProfile('passportNumber', e.target.value)}
-                          autoComplete="off"
-                        />
-                      </label>
-                      <label className="opr-field">
-                        <span className="opr-field__label">
-                          {getOwnerProfileFieldLabel('identificationNumber', profile.country)}
-                        </span>
-                        <input
-                          id="owner-profile-field-identificationNumber"
-                          type="text"
-                          className="opr-field__input"
-                          value={profile.identificationNumber}
-                          onChange={handleIdentificationChange}
-                          autoComplete="off"
-                          placeholder={
-                            isSpainCountry(profile.country)
-                              ? '12345678Z / X1234567L'
-                              : undefined
-                          }
-                        />
-                      </label>
-                    </div>
-                  </section>
-
-                  <div className="opr-profile-form__save-slot" ref={saveReleaseRef}>
-                    <button
-                      type="submit"
-                      className={[
-                        'opr-btn opr-btn--primary opr-profile-form__save',
-                        saveReleased && 'opr-profile-form__save--released',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                      disabled={saving}
-                    >
-                      {saving ? t('ownerProfileSaving') : t('ownerTest_profileSaveChanges')}
-                    </button>
-                  </div>
-                </form>
+                {personalForm}
               </div>
               </div>
             ) : null}
@@ -1742,148 +1760,7 @@ export default function OwnerProfileTestPage() {
                       <p className="profile-data-panel__lead">{t('ownerCabinet_sheetPersonalLead')}</p>
                     </div>
 <div className="opr-profile-layout">
-                <form className="opr-profile-form" ref={profileFormRef} onSubmit={handleSaveProfile}>
-                  <section
-                    className="opr-form-section"
-                    ref={welcomeUi.personalDataSectionRef}
-                  >
-                    <div className="opr-form-section__head">
-                      <span className="opr-form-section__icon" aria-hidden>
-                        <UserRound size={18} strokeWidth={2.3} />
-                      </span>
-                      <div>
-                        <h3 className="opr-form-section__title">{t('ownerTest_profileTabPersonal')}</h3>
-                        <p className="opr-form-section__subtitle">{t('profileFieldsModalSubtitle')}</p>
-                      </div>
-                    </div>
-                    <div className="opr-form-row">
-                      <label className="opr-field">
-                        <span className="opr-field__label">{getOwnerProfileFieldLabel('firstName')}</span>
-                        <input
-                          id="owner-profile-field-firstName"
-                          type="text"
-                          className="opr-field__input"
-                          value={profile.firstName}
-                          onChange={(e) => updateProfile('firstName', e.target.value)}
-                        />
-                      </label>
-                      <label className="opr-field">
-                        <span className="opr-field__label">{getOwnerProfileFieldLabel('lastName')}</span>
-                        <input
-                          id="owner-profile-field-lastName"
-                          type="text"
-                          className="opr-field__input"
-                          value={profile.lastName}
-                          onChange={(e) => updateProfile('lastName', e.target.value)}
-                        />
-                      </label>
-                      <div className="opr-field opr-field--country" id="owner-profile-field-country">
-                        <span className="opr-field__label">{getOwnerProfileFieldLabel('country')}</span>
-                        <CountrySelect
-                          value={profile.country}
-                          onChange={handleCountryChange}
-                          placeholder={t('ownerProfilePlaceholderCountry')}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="opr-form-row">
-                      <div className="opr-field opr-field--phone" id="owner-profile-field-phone">
-                        <span className="opr-field__label">{getOwnerProfileFieldLabel('phone')}</span>
-                        <PhoneInput
-                          variant="split"
-                          autoDetectCountry
-                          value={profile.phone}
-                          onChange={handlePhoneChange}
-                          placeholder={
-                            profile.country
-                              ? t('ownerTest_profilePhonePlaceholder')
-                              : t('ownerTest_profilePhoneSelectCountry')
-                          }
-                        />
-                      </div>
-                      <label className="opr-field">
-                        <span className="opr-field__label">{getOwnerProfileFieldLabel('email')}</span>
-                        <input
-                          id="owner-profile-field-email"
-                          type="email"
-                          className="opr-field__input"
-                          value={profile.email}
-                          onChange={(e) => updateProfile('email', e.target.value)}
-                        />
-                      </label>
-                      <label className="opr-field">
-                        <span className="opr-field__label">{getOwnerProfileFieldLabel('address')}</span>
-                        <input
-                          id="owner-profile-field-address"
-                          type="text"
-                          className="opr-field__input"
-                          value={profile.address}
-                          onChange={(e) => updateProfile('address', e.target.value)}
-                          autoComplete="street-address"
-                        />
-                      </label>
-                    </div>
-                  </section>
-
-                  <section className="opr-form-section">
-                    <div className="opr-form-section__head">
-                      <span className="opr-form-section__icon" aria-hidden>
-                        <FileText size={18} strokeWidth={2.3} />
-                      </span>
-                      <div>
-                        <h3 className="opr-form-section__title">{t('oap_documentsVerificationTitle')}</h3>
-                        <p className="opr-form-section__subtitle">{t('oap_documentsVerificationSubtitle')}</p>
-                      </div>
-                    </div>
-                    <div className="opr-form-row">
-                      <label className="opr-field">
-                        <span className="opr-field__label">{getOwnerProfileFieldLabel('passportNumber')}</span>
-                        <input
-                          id="owner-profile-field-passportNumber"
-                          type="text"
-                          className="opr-field__input"
-                          value={profile.passportNumber}
-                          onChange={(e) => updateProfile('passportNumber', e.target.value)}
-                          autoComplete="off"
-                        />
-                      </label>
-                      <label className="opr-field">
-                        <span className="opr-field__label">
-                          {getOwnerProfileFieldLabel('identificationNumber', profile.country)}
-                        </span>
-                        <input
-                          id="owner-profile-field-identificationNumber"
-                          type="text"
-                          className="opr-field__input"
-                          value={profile.identificationNumber}
-                          onChange={handleIdentificationChange}
-                          autoComplete="off"
-                          placeholder={
-                            isSpainCountry(profile.country)
-                              ? '12345678Z / X1234567L'
-                              : undefined
-                          }
-                        />
-                      </label>
-                    </div>
-                  </section>
-
-                  <div className="opr-profile-form__save-slot" ref={saveReleaseRef}>
-                    <button
-                      type="submit"
-                      className={[
-                        'opr-btn opr-btn--primary opr-profile-form__save',
-                        saveReleased && 'opr-profile-form__save--released',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                      disabled={saving}
-                    >
-                      {saving ? t('ownerProfileSaving') : t('ownerTest_profileSaveChanges')}
-                    </button>
-                  </div>
-                </form>
+                {personalForm}
               </div>
                   </div>
                 </div>
@@ -2101,6 +1978,41 @@ export default function OwnerProfileTestPage() {
         </div>
       </div>
   )
+
+  if (studio)
+    return (
+      <>
+        <div className="sf-settings">
+          <h1 ref={welcomeUi.personalFolderRef}>{t('ownerTest_profileTabPersonal')}</h1>
+          {personalForm}
+        </div>
+        <button className="sy-card sy-route" onClick={() => setLanguageDrawerOpen(true)}>
+          {t('selectLanguage')}
+          <strong>{currentLanguage.name}</strong>
+        </button>
+        <button
+          className="sy-pill"
+          onClick={() => void buyerRoleFlow.openFlow()}
+          disabled={buyerRoleFlow.loading}
+        >
+          {t(hasBothLinkedRoles ? 'roleSwitch_buyerCabinet' : 'propertyDetail_becomeBuyer')}
+        </button>
+        <RoleSwitchModals flow={buyerRoleFlow} />
+        <LanguageDrawer
+          isOpen={languageDrawerOpen}
+          onClose={() => setLanguageDrawerOpen(false)}
+          titleId="owner-profile-language-drawer-title"
+        />
+        <BuyerCelebrationModal
+          open={registrationCelebrationOpen}
+          titleId="owner-registration-celebration-title"
+          title={t('ownerTest_registrationCompleteTitle')}
+          text={t('ownerTest_registrationCompleteBody')}
+          ctaLabel={t('ownerTest_registrationCompleteCta')}
+          onCta={() => setRegistrationCelebrationOpen(false)}
+        />
+      </>
+    )
 
   if (isEmbedded) return mainColumn
 

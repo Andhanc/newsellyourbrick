@@ -1,3 +1,4 @@
+import { sellerCabinetFetch } from '../services/sellerCrmApi.js'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -835,7 +836,7 @@ export default function OwnerPropertyAnalyticsTestPage() {
 
     setExportingExcel(true)
     try {
-      const response = await fetch(`/api/owner/${userId}/my-sales`)
+      const response = await sellerCabinetFetch(`/api/owner/${userId}/my-sales`)
       const json = await response.json().catch(() => ({}))
       const salesData =
         response.ok && json.success && json.data ? json.data : EMPTY_OWNER_SALES

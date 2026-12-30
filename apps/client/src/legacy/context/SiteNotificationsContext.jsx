@@ -1,3 +1,4 @@
+import { sellerCabinetFetch, setCabinetTokenProvider } from '../services/sellerCrmApi.js'
 import {
   createContext,
   lazy,
@@ -6,6 +7,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
@@ -108,6 +110,8 @@ function showPropertyAuthRequiredToast(t) {
 }
 
 export function SiteNotificationsProvider({ children }) {
+  const { getToken } = useAuth()
+  useLayoutEffect(() => setCabinetTokenProvider(getToken), [getToken])
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
 
@@ -419,7 +423,7 @@ export function SiteNotificationsProvider({ children }) {
             return
           }
         }
-        const res = await fetch(`${API_BASE_URL}/test-drive-bookings/${payload.booking_id}/respond`, {
+        const res = await sellerCabinetFetch(`${API_BASE_URL}/test-drive-bookings/${payload.booking_id}/respond`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

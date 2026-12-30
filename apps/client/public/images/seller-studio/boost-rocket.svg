@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <defs>
+    <linearGradient id="shell">
+      <stop stop-color="#bda29b"/><stop offset=".045" stop-color="#fde7cf"/><stop offset=".16" stop-color="#ffb59d"/>
+      <stop offset=".32" stop-color="#ffe2cf"/><stop offset=".43" stop-color="#fffaf5"/><stop offset=".66" stop-color="#f6f7f6"/>
+      <stop offset=".9" stop-color="#c5c6c6"/><stop offset=".97" stop-color="#e6e5e3"/><stop offset="1" stop-color="#b9b7b7"/>
+    </linearGradient>
+    <linearGradient id="nose" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#d7d6d6"/><stop offset=".45" stop-color="#e2e2e2" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="band">
+      <stop stop-color="#351e20"/><stop offset=".2" stop-color="#aa604b"/><stop offset=".38" stop-color="#693129"/>
+      <stop offset=".57" stop-color="#271f21"/><stop offset=".85" stop-color="#07080a"/><stop offset="1" stop-color="#584f4b"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#996b5f"/><stop offset=".16" stop-color="#ffc4a5"/><stop offset=".4" stop-color="#fff1d9"/>
+      <stop offset=".62" stop-color="#de836d"/><stop offset=".83" stop-color="#a78579"/><stop offset="1" stop-color="#3b3634"/>
+    </linearGradient>
+    <g id="booster">
+      <path d="M56 77 63 64v71l-9 5V89Z" fill="#bba59c"/>
+      <path d="M48 132h9l2 15H46Z" fill="url(#metal)"/>
+      <rect x="48" y="130" width="9" height="6" rx="1" fill="url(#band)"/>
+      <path d="M46 129V87q0-5 3-10l7-10q3-3 3 2v60q0 4-4 4h-5q-4 0-4-4" fill="url(#shell)"/>
+      <path d="M46 87h13M46 128h13" stroke="#812515" stroke-opacity=".23"/>
+    </g>
+    <path id="core" d="M61 117V48c0-15 6-29 15-38q4-5 8 0c9 9 15 23 15 38v69l-6 15H67Z"/>
+  </defs>
+  <use href="#booster"/><use href="#booster" transform="translate(160) scale(-1 1)"/>
+  <path d="m70 128-4 12h12l-2-12zm14 0-2 12h12l-4-12z" fill="url(#metal)"/>
+  <use href="#core" fill="url(#shell)"/>
+  <use href="#core" fill="url(#nose)"/>
+  <path d="M61 69q19 1 38 0v48l-6 15H67l-6-15Z" fill="#8b6559" opacity=".14"/>
+  <path d="M61 109q19 1 38 0v7q-19 1-38 0Z" fill="url(#band)"/>
+  <path d="m77 133 2-36q1-3 2 0l2 36-3 17Z" fill="url(#metal)"/>
+  <path d="M65 45q0-13 9-27" stroke="#fff9f0" stroke-width="2" opacity=".6" stroke-linecap="round"/>
+</svg>

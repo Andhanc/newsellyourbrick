@@ -89,6 +89,55 @@ export default function OwnerCabinetOnboardingDrawer({
   const titleAfter = t(`${translationPrefix}_onboardingStep${step + 1}TitleAfter`, { defaultValue: '' })
   const titleLine2 = t(`${translationPrefix}_onboardingStep${step + 1}TitleLine2`, { defaultValue: '' })
 
+  if (translationPrefix === 'ownerWelcome' && window.matchMedia('(max-width: 900px)').matches) {
+    return createPortal(
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sf-intro-title"
+        className={'sf-intro' + (isClosing ? ' closing' : '')}
+        data-seller-welcome
+      >
+        <div className="sf-intro-nav">
+          <div>
+            {[0, 1, 2].map((n) => (
+              <button
+                key={n}
+                aria-label={t('ownerWelcome_onboardingStepDot', { step: n + 1, total: 3 })}
+                data-active={n <= step}
+                onClick={() => setStep(n)}
+              />
+            ))}
+          </div>
+          {step ? (
+            <button aria-label={t('oap_publishBack')} onClick={() => setStep(step - 1)}>
+              ←
+            </button>
+          ) : (
+            <b>{t('ownerTest_brandName')}</b>
+          )}
+          <button onClick={requestClose}>{t('sellerStudio.skip')}</button>
+        </div>
+        <div key={step} className={'sf-intro-art art' + step}>
+          {(step === 0 ? ['hero2'] : step === 1 ? ['living', 'hero2', 'villa'] : [1, 2, 0, 4, 6]).map((img) => (
+            <img key={img} alt="" src={'/images/seller-studio/' + img + '.webp'} />
+          ))}
+        </div>
+        <div className="sf-intro-copy">
+          <h2 id="sf-intro-title">
+            {t('sellerStudio.intro' + step)}
+            <em>{t('sellerStudio.accent' + step)}</em>
+          </h2>
+          <p>{t('sellerStudio.copy' + step)}</p>
+          <button onClick={handlePrimary}>
+            {t(isLastStep ? 'sellerStudio.begin' : 'ownerWelcome_onboardingNext')}　→
+          </button>
+        </div>
+      </div>,
+      document.body,
+    )
+  }
+
   return createPortal(
     <>
       <div
@@ -101,6 +150,7 @@ export default function OwnerCabinetOnboardingDrawer({
         }`}
         role="dialog"
         aria-modal="true"
+        data-seller-welcome={translationPrefix === 'ownerWelcome' || undefined}
         aria-labelledby="owner-onboarding-drawer-title"
       >
         <div

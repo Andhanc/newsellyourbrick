@@ -269,3 +269,16 @@
     display: inline;
   }
 }
+
+@media (max-width: 900px) {
+  .oap-mobile-screen:has(.oap-mobile-screen__fields) .oap-mobile-screen__title {
+    display: block;
+    padding: 20px 34% 20px 16px;
+    background: url(/images/seller-studio/art12.webp) right center / 33% auto no-repeat, linear-gradient(120deg, #ebfafa, #bff1fa, #ddd5ff);
+    border-radius: 24px;
+    letter-spacing: -.045em;
+    overflow-wrap: anywhere;
+    min-height: 100px;
+  }
+  .oap-mobile-screen__title .oap-mobile-screen__pill { background: #101318; color: white }
+}

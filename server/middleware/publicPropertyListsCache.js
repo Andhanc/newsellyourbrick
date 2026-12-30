@@ -9,6 +9,10 @@ const cache = new Map()
 /** @type {Map<string, Promise<{ statusCode: number, body: string, cacheControl?: string }>>} */
 const inflight = new Map()
 
+export function invalidatePropertyLists() {
+  cache.clear()
+}
+
 function trimCache() {
   while (cache.size > MAX_KEYS) {
     const first = cache.keys().next().value

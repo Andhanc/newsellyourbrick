@@ -1,3 +1,4 @@
+import { sellerCabinetFetch } from '../services/sellerCrmApi.js'
 import React, { useEffect, useState, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -104,7 +105,7 @@ export default function OwnerTestDriveSection({
     setError(null)
     try {
       const base = (apiBaseUrl || '/api').replace(/\/$/, '')
-      const res = await fetch(`${base}/test-drive-bookings/owner/${userId}`)
+      const res = await sellerCabinetFetch(`${base}/test-drive-bookings/owner/${userId}`)
       const json = await res.json()
       if (!res.ok || !json.success) {
         throw new Error(json.error || 'load_failed')

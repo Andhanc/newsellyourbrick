@@ -34,7 +34,7 @@ const SOCIAL_LINKS = [
 
 /** @typedef {{ title: string; links: FooterLinkItem[] }} FooterColumn */
 
-const Footer = () => {
+const Footer = ({ sellerNav } = {}) => {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
@@ -94,6 +94,7 @@ const Footer = () => {
   }, [])
 
   const goWallet = () => {
+    if (sellerNav) return sellerNav('wallet')
     scrollToTop()
     if (!isSiteUserSignedIn(user, userLoaded)) {
       requestOpenLoginModal({ wizard: true })
@@ -103,6 +104,7 @@ const Footer = () => {
   }
 
   const openAiAssistant = () => {
+    if (sellerNav) return sellerNav('assistant')
     if (isSoftLaunchFeatureBlocked('aiAssistant')) {
       navigate('/chat?assistant=1')
       return
@@ -110,9 +112,9 @@ const Footer = () => {
     window.dispatchEvent(new CustomEvent('openAIChat'))
   }
 
-  const cabinetProfilePath = getCabinetProfilePath()
-  const cabinetBookingsPath = getCabinetBookingsPath()
-  const cabinetHistoryPath = getCabinetHistoryPath()
+  const cabinetProfilePath = sellerNav ? '/owner-test/profile' : getCabinetProfilePath()
+  const cabinetBookingsPath = sellerNav ? '/owner-test/test-drive' : getCabinetBookingsPath()
+  const cabinetHistoryPath = sellerNav ? '/owner-test?tab=timeline' : getCabinetHistoryPath()
 
   const handleFooterProtectedNav = (to, requiresAuth = false) => {
     scrollToTop()
@@ -154,7 +156,7 @@ const Footer = () => {
     {
       title: t('footerColForYou'),
       links: [
-        { to: '/subscriptions#subscriptions-pricing-section', label: t('tariffs'), requiresAuth: true },
+        { to: sellerNav ? '/owner-test/subscriptions' : '/subscriptions#subscriptions-pricing-section', label: t('tariffs'), requiresAuth: true },
         { to: '/bonuses', label: t('bonuses'), requiresAuth: true },
         { to: '/news', label: t('news') },
         { onClick: openAiAssistant, label: t('aiAssistant') },
@@ -165,7 +167,7 @@ const Footer = () => {
       title: t('footerColProfile'),
       links: [
         { to: cabinetProfilePath, label: t('profile'), requiresAuth: true },
-        { to: '/wallet', label: t('footerAssets'), requiresAuth: true },
+        { to: sellerNav ? '/owner-test/wallet' : '/wallet', label: t('footerAssets'), requiresAuth: true },
         { to: cabinetBookingsPath, label: t('buyerCabinet_myBookings'), requiresAuth: true },
         { to: cabinetHistoryPath, label: t('history'), requiresAuth: true },
         { to: '/private-club', label: t('privateClubPageTitle') },

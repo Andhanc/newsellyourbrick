@@ -1,3 +1,4 @@
+import { sellerCabinetFetch } from '../services/sellerCrmApi.js'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getApiBaseUrl } from '../utils/apiConfig'
@@ -41,7 +42,7 @@ export default function TestDriveBuyerCancelModal({ open, booking, hasOnlinePaym
     setSubmitting(true)
     try {
       const base = await getApiBaseUrl()
-      const res = await fetch(`${base.replace(/\/$/, '')}/test-drive-bookings/${booking.id}/cancel-by-buyer`, {
+      const res = await sellerCabinetFetch(`${base.replace(/\/$/, '')}/test-drive-bookings/${booking.id}/cancel-by-buyer`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

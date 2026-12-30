@@ -1,6 +1,6 @@
+import { sellerCabinetFetch } from '../services/sellerCrmApi.js'
 import { CLERK_DB_USER_SYNCED, getStoredNumericUserId } from '../services/authService'
 import { getCurrencySymbol } from './currency'
-import { fetchDedupe } from './fetchDedupe'
 import { formatMoneyFromMinorUnits } from './formatStripeMoney'
 import { getPropertyCardImage } from './propertyImage'
 import { getUiIntlLocale } from './uiIntlLocale'
@@ -170,7 +170,7 @@ export function mapOwnerTestDriveBooking(booking, locationByKey = new Map()) {
 export async function fetchOwnerTestDriveBookings(ownerUserId) {
   if (!ownerUserId) return []
 
-  const response = await fetch(`${API_BASE_URL}/test-drive-bookings/owner/${ownerUserId}`)
+  const response = await sellerCabinetFetch(`${API_BASE_URL}/test-drive-bookings/owner/${ownerUserId}`)
   if (!response.ok) {
     throw new Error('ownerTdLoadBookingsFailed')
   }
@@ -216,7 +216,7 @@ export function formatOwnerNavBadge(count) {
 export async function fetchOwnerTestDriveNavBadgeCount(ownerUserId) {
   if (!ownerUserId) return 0
 
-  const response = await fetchDedupe(`${API_BASE_URL}/test-drive-bookings/owner/${ownerUserId}`)
+  const response = await sellerCabinetFetch(`${API_BASE_URL}/test-drive-bookings/owner/${ownerUserId}`)
   if (!response.ok) return 0
 
   const result = await response.json().catch(() => ({}))
@@ -235,7 +235,7 @@ export function getOwnerTestDriveUserId() {
 }
 
 export async function respondOwnerTestDriveBooking(userId, bookingId, action, ownerComment = '') {
-  const response = await fetch(`${API_BASE_URL}/test-drive-bookings/${bookingId}/respond`, {
+  const response = await sellerCabinetFetch(`${API_BASE_URL}/test-drive-bookings/${bookingId}/respond`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -253,7 +253,7 @@ export async function respondOwnerTestDriveBooking(userId, bookingId, action, ow
 }
 
 export async function cancelOwnerTestDriveBooking(userId, bookingId, reason) {
-  const response = await fetch(`${API_BASE_URL}/test-drive-bookings/${bookingId}/cancel-by-owner`, {
+  const response = await sellerCabinetFetch(`${API_BASE_URL}/test-drive-bookings/${bookingId}/cancel-by-owner`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ user_id: userId, reason }),

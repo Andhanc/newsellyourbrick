@@ -1,0 +1,559 @@
+.owner-assistant-test {
+  --syb-card-width: clamp(126px, 41%, 152px);
+  --syb-card-height: 124px;
+  --syb-card-radius: 21px;
+  --syb-card-gap: 10px;
+  box-sizing: border-box;
+  display: grid;
+  height: 100dvh;
+  min-height: 320px;
+  justify-items: center;
+  overflow: hidden;
+  color: #fff;
+  background: #05454d var(--owner-assistant-backdrop) 54% center / cover no-repeat;
+  font-family: Inter, system-ui, sans-serif;
+  animation: owner-assistant-enter 480ms ease-out both;
+}
+
+.owner-assistant-test:has(.chat-widget--started) {
+  background-image:
+    linear-gradient(155deg, rgb(0 33 41 / 34%), rgb(1 41 48 / 55%)),
+    var(--owner-assistant-backdrop);
+}
+
+.owner-assistant-test__layout {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 620px);
+  min-height: 0;
+  padding: max(18px, env(safe-area-inset-top)) clamp(16px, 5vw, 28px)
+    max(24px, calc(12px + env(safe-area-inset-bottom)));
+}
+
+.owner-assistant-test__header {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 12px;
+  min-height: 44px;
+  color: #fff;
+  font-size: clamp(15px, 4.35vw, 19px);
+  font-weight: 650;
+  letter-spacing: -.025em;
+  text-shadow: 0 1px 8px rgb(1 42 48 / 70%);
+}
+
+.owner-assistant-test__header a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 34%);
+  border-radius: 50%;
+  background: rgb(0 43 50 / 27%);
+  color: inherit;
+  backdrop-filter: blur(14px);
+}
+
+.owner-assistant-test__title {
+  align-self: center;
+  margin: auto 0;
+  color: #fff;
+  font: inherit;
+  font-size: clamp(35px, 10.7vw, 68px);
+  font-weight: 660;
+  line-height: 1.06;
+  letter-spacing: -.06em;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 4px 32px rgb(0 43 52 / 70%);
+  animation: owner-assistant-rise 760ms 140ms cubic-bezier(.2, .7, .22, 1) both;
+}
+
+.owner-assistant-test__shortcuts {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  gap: var(--syb-card-gap);
+  min-width: 0;
+  margin-block-end: 9px;
+  padding: 5px 4px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: 4px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  animation: owner-assistant-rise 660ms 420ms cubic-bezier(.2, .7, .22, 1) both;
+}
+
+.owner-assistant-test__shortcuts::-webkit-scrollbar {
+  display: none;
+}
+
+.owner-assistant-test__shortcut {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 0 0 var(--syb-card-width);
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  min-height: var(--syb-card-height);
+  overflow: hidden;
+  padding: 12px 11px;
+  border: 1px solid rgb(255 255 255 / 48%);
+  border-radius: var(--syb-card-radius);
+  background: linear-gradient(155deg, var(--shortcut-base), var(--shortcut-wash));
+  color: #172835;
+  box-shadow: 0 7px 17px rgb(2 42 48 / 13%);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.owner-assistant-test__shortcut::before,
+.owner-assistant-test__shortcut::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.owner-assistant-test__shortcut::before {
+  inset: -34% -10% auto auto;
+  width: 81%;
+  aspect-ratio: 1;
+  border-radius: 44% 56% 38% 62%;
+  transform: rotate(-16deg);
+  background: linear-gradient(150deg, var(--shortcut-wash), var(--shortcut-accent));
+}
+
+.owner-assistant-test__shortcut::after {
+  inset: 39% -33% auto auto;
+  width: 74%;
+  aspect-ratio: 1.2;
+  border-radius: 50%;
+  transform: rotate(26deg);
+  background: rgb(255 255 255 / 27%);
+}
+
+.owner-assistant-test__shortcut--valuation {
+  --shortcut-base: #e1e6ff;
+  --shortcut-wash: #bab7f5;
+  --shortcut-accent: #8371e6;
+}
+
+.owner-assistant-test__shortcut--presentation {
+  --shortcut-base: #fff3ba;
+  --shortcut-wash: #ffdd81;
+  --shortcut-accent: #ffad3e;
+}
+
+.owner-assistant-test__shortcut--data {
+  --shortcut-base: #d6f9ee;
+  --shortcut-wash: #ace9e1;
+  --shortcut-accent: #43c5c7;
+}
+
+.owner-assistant-test__shortcut--questions {
+  --shortcut-base: #ffe2ed;
+  --shortcut-wash: #f7c0de;
+  --shortcut-accent: #ef89c6;
+}
+
+.owner-assistant-test__shortcut:hover {
+  color: #172835;
+  box-shadow: 0 10px 22px rgb(2 42 48 / 25%);
+  transform: translateY(-2px);
+}
+
+.owner-assistant-test__shortcut-icon {
+  display: block;
+  width: 53px;
+  height: 46px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.owner-assistant-test__shortcut-arrow {
+  position: absolute;
+  inset: 8px 8px auto auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 90%);
+}
+
+.owner-assistant-test__shortcut-title {
+  max-width: 100%;
+  font-size: clamp(13px, 3.6vw, 15px);
+  font-weight: 670;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.owner-assistant-test .chat-widget.chat-widget--sheet-drawer {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  flex: 1 1 0;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  padding-top: 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  animation: none;
+}
+
+.owner-assistant-test .chat-widget__messages {
+  min-height: 0;
+  padding: 12px 0 18px;
+  background: transparent;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.owner-assistant-test .chat-widget__messages::-webkit-scrollbar {
+  display: none;
+}
+
+.owner-assistant-test .chat-widget__message-content {
+  overflow-wrap: anywhere;
+}
+
+.owner-assistant-test .chat-widget__message--user .chat-widget__message-content {
+  background: #033f47;
+  color: white;
+}
+
+.owner-assistant-test .chat-widget__message--bot .chat-widget__message-content {
+  padding: 3px 0 5px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #f4fffd;
+  white-space: pre-wrap;
+  text-shadow: 0 1px 4px rgb(0 34 38 / 60%);
+}
+
+.owner-assistant-test .chat-widget__message--bot:has(.seller-team-progress) {
+  width: 100%;
+  max-width: none;
+}
+
+.owner-assistant-test .chat-widget__navigation-title {
+  color: #d1eeeb;
+}
+
+.owner-assistant-test .chat-widget__navigation {
+  border: 0;
+}
+
+.owner-assistant-test .chat-widget__navigation-list {
+  gap: 0;
+}
+
+.owner-assistant-test .chat-widget__navigation-link {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  gap: 8px;
+  padding: 0 6px 0 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.owner-assistant-test .chat-widget__navigation-link:hover {
+  background: transparent;
+  box-shadow: none;
+}
+
+.owner-assistant-test :is(.chat-widget__navigation-icon, .chat-widget__navigation-arrow) {
+  width: 19px;
+  height: 19px;
+  border: 0;
+  background: transparent;
+  color: #abf5e6;
+}
+
+.owner-assistant-test .chat-widget__navigation-label {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.seller-team-progress {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 2px 0;
+  color: #effffb;
+  text-shadow: 0 1px 5px rgb(0 38 43 / 55%);
+}
+
+.seller-team-progress__summary {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.seller-team-progress__summary::-webkit-details-marker {
+  display: none;
+}
+
+.seller-team-progress__summary:focus-visible {
+  outline: 2px solid #c5fdf3;
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.seller-team-progress__mark,
+.seller-team-progress__agent-icon {
+  display: grid;
+  place-items: center;
+  color: #9dfbe4;
+}
+
+.seller-team-progress__mark {
+  width: 26px;
+  height: 26px;
+}
+
+.seller-team-progress__heading,
+.seller-team-progress__agent-details {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.seller-team-progress__heading strong {
+  font-size: 15px;
+}
+
+.seller-team-progress__heading small,
+.seller-team-progress__agent-details small {
+  color: #d1eeeb;
+  font-size: 11px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.seller-team-progress__chevron {
+  color: #b9e5e2;
+}
+
+.seller-team-progress[open] .seller-team-progress__chevron {
+  transform: rotate(180deg);
+}
+
+.seller-team-progress__list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 6px 0 8px;
+  list-style: none;
+}
+
+.seller-team-progress__agent {
+  display: grid;
+  grid-template-columns: 27px minmax(0, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: 8px;
+}
+
+.seller-team-progress__agent-icon {
+  width: 27px;
+  height: 27px;
+}
+
+.seller-team-progress__agent-details strong {
+  font-size: 12px;
+  line-height: 1.28;
+}
+
+.seller-team-progress__status {
+  color: #d1eeeb;
+  font-size: 10px;
+  text-align: end;
+}
+
+.seller-team-progress__agent[data-status="running"] .seller-team-progress__status {
+  color: #aaf4db;
+}
+
+.seller-team-progress__agent[data-status="failed"] .seller-team-progress__agent-icon {
+  color: #ffdfbe;
+}
+
+.seller-team-progress:not([data-phase="finished"], [data-phase="failed"]) .seller-team-progress__heading strong,
+.seller-team-progress__agent[data-status="running"] .seller-team-progress__agent-details strong {
+  width: fit-content;
+  background: linear-gradient(110deg, #f5fffe 30%, #83efd5 48%, #d0fff4 57%, #f5fffe 72%);
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: seller-team-shimmer 2.3s ease-in-out infinite;
+}
+
+@keyframes seller-team-shimmer {
+  from { background-position: 100% 50%; }
+  to { background-position: -100% 50%; }
+}
+
+.owner-assistant-test .chat-widget__message-time {
+  color: #fff;
+  text-shadow: 0 1px 5px #02424b;
+}
+
+.owner-assistant-test .chat-widget__input-form {
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid rgb(224 255 254 / 48%);
+  border-radius: 31px;
+  background: linear-gradient(150deg, rgb(220 255 251 / 23%), rgb(140 217 220 / 12%));
+  box-shadow: 0 12px 36px rgb(1 36 43 / 27%), inset 0 1px 0 rgb(255 255 255 / 22%);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  animation: owner-assistant-rise 640ms 880ms cubic-bezier(.2, .7, .22, 1) both;
+}
+
+.owner-assistant-test .assistant-composer-row {
+  gap: 4px;
+}
+
+.owner-assistant-test .chat-widget__input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  box-shadow: none;
+}
+
+.owner-assistant-test .chat-widget__input::placeholder {
+  color: #e3f5f5;
+}
+
+.owner-assistant-test .chat-widget__attach {
+  border-color: transparent;
+  background: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+
+.owner-assistant-test .chat-widget__send {
+  width: 44px;
+  height: 44px;
+  background: #d3faf5;
+  color: #08474c;
+  box-shadow: none;
+}
+
+.owner-assistant-test .chat-widget__send:hover:not(:disabled) {
+  background: #fff;
+  transform: none;
+}
+
+.owner-assistant-test .chat-widget__send:disabled {
+  background: rgb(221 255 252 / 26%);
+  color: #e5f7f7;
+}
+
+.owner-assistant-test .assistant-composer-hint,
+.owner-assistant-test .assistant-composer-hint__link,
+.owner-assistant-test .assistant-composer-error {
+  color: #f0ffff;
+}
+
+.owner-assistant-test .chat-widget__input-form:focus-within {
+  animation: none;
+}
+
+.owner-assistant-test__shortcuts:focus-visible,
+.owner-assistant-test :is(a, button):focus-visible {
+  outline: 2px solid #dcfffb;
+  outline-offset: 3px;
+}
+
+@keyframes owner-assistant-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes owner-assistant-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owner-assistant-test,
+  .owner-assistant-test__title,
+  .owner-assistant-test__shortcuts,
+  .owner-assistant-test .chat-widget__input-form {
+    animation: none;
+  }
+
+  .seller-team-progress:not([data-phase="finished"], [data-phase="failed"]) .seller-team-progress__heading strong,
+  .seller-team-progress__agent[data-status="running"] .seller-team-progress__agent-details strong {
+    animation: none;
+    background: transparent;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .owner-assistant-test__shortcut {
+    transition: none;
+  }
+}
+
+.seller-voice {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.seller-voice__error {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: -32px;
+  inset-block-end: calc(100% + 12px);
+  width: max-content;
+  max-width: min(68vw, 235px);
+  padding: 8px 10px;
+  border: 1px solid #ffffff33;
+  border-radius: 9px;
+  background: #153234;
+  color: #effffb;
+  font-size: 12px;
+}
+
+.owner-assistant-test .seller-voice button[aria-pressed="true"] {
+  background: #8affd94d;
+}

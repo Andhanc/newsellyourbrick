@@ -181,7 +181,7 @@ export default function OwnerTestDriveSplitView({
 }) {
   // Mobile calendar toolbar (menu / month / profile) removed — chrome header covers it.
   const { t, i18n } = useTranslation()
-  const { isEmbedded, goTo } = useOwnerTestEmbeddedNav()
+  const { isEmbedded, goTo, highlight } = useOwnerTestEmbeddedNav()
   const userId = userIdProp || getOwnerTestDriveUserId()
   const [properties, setProperties] = useState([])
   const [bookings, setBookings] = useState([])
@@ -189,6 +189,15 @@ export default function OwnerTestDriveSplitView({
   const [selectedKey, setSelectedKey] = useState(null)
   const [activeTab, setActiveTab] = useState('all')
   const [selectedRow, setSelectedRow] = useState(null)
+  const openedBooking = useRef(null)
+  useEffect(() => {
+    if (!highlight || openedBooking.current === highlight) return
+    const match = bookings.find(row => String(row.bookingId) === highlight)
+    if (match) {
+      openedBooking.current = highlight
+      setSelectedRow(match)
+    }
+  }, [bookings, highlight])
   const [calYear, setCalYear] = useState(() => new Date().getFullYear())
   const [calMonth, setCalMonth] = useState(() => new Date().getMonth())
   const [selectedAggregateDate, setSelectedAggregateDate] = useState('')

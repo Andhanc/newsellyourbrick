@@ -8,12 +8,18 @@ const ownerPage = await readFile(new URL('../pages/OwnerTestPage.jsx', import.me
 const prefill = await readFile(new URL('../utils/purchasedPropertyListingPrefill.js', import.meta.url), 'utf8')
 const roleFlow = await readFile(new URL('../hooks/useRoleSwitchFlow.js', import.meta.url), 'utf8')
 
-test('welcomes seller with the purchased property before preparing a listing draft', () => {
-  assert.match(component, /У вас есть объект!/) 
-  assert.match(component, /Уже перенесли/)
-  assert.match(component, /Нужно проверить/)
-  assert.match(component, /Нужно добавить/)
-  assert.match(component, /Дозаполнить объект/)
+test('welcomes seller with the purchased property before preparing a listing draft', async () => {
+  const ru = JSON.parse(await readFile(new URL('../i18n/locales/mainPage/ru.json', import.meta.url), 'utf8'))
+  for (const [key, copy] of Object.entries({
+    sellerArrivalTitle: 'У вас есть объект!',
+    sellerArrivalTransferMovedTitle: 'Уже перенесли',
+    sellerArrivalTransferCheckTitle: 'Нужно проверить',
+    sellerArrivalTransferAddTitle: 'Нужно добавить',
+    sellerArrivalPrimaryCta: 'Дозаполнить объект',
+  })) {
+    assert.ok(component.includes(`'${key}'`))
+    assert.equal(ru[key], copy)
+  }
   assert.match(component, /applyPurchasedPropertyListingPrefill\(item\.id\)/)
   assert.match(component, /goTo\(OWNER_VIEWS\.ADD_PROPERTY\)/)
   assert.doesNotMatch(component, /clearPurchasedPropertySellerArrival\(\{ clearPending: true \}\)/)

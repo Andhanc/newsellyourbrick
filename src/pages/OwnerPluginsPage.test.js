@@ -38,8 +38,8 @@ test('seller plugins open from the cabinet navigation and keep web and native mi
       assert.equal(legacy, web, file)
     }
   }
-  for (const provider of ['claude', 'chatgpt', 'gemini']) {
-    const path = `public/images/owner-plugins/mcp-${provider}.webp`
+  for (const image of ['mcp-claude', 'mcp-chatgpt', 'mcp-gemini', 'plugins-hero']) {
+    const path = `public/images/owner-plugins/${image}.webp`
     const [web, legacy] = await Promise.all([
       readFile(new URL(`../../${path}`, import.meta.url)),
       readFile(new URL(`../../apps/client/${path}`, import.meta.url)),

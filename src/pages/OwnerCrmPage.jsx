@@ -247,10 +247,6 @@ function Editor({ mode, entity, data, prefill, day, busy, error, onSave, t, cont
     const values = new FormData(event.currentTarget)
     const get = (key) => String(values.get(key) || '').trim()
     switch (mode) {
-      case 'contactForm':
-        return onSave('/contacts', {
-          name: get('name'), email: get('email'), phone: get('phone'),
-        })
       case 'propertyForm':
         return onSave(editingProperty ? `/properties/${editingProperty.id}` : '/properties', {
           title: get('title'), location: get('location'), currency: get('currency'),
@@ -277,13 +273,6 @@ function Editor({ mode, entity, data, prefill, day, busy, error, onSave, t, cont
   const dateField = <label>{t('ownerCrm.labels.dateTime')}<input type="datetime-local" name="due_at" required defaultValue={toLocalInput(date)} /></label>
   return (
     <form className="ocr-form" onSubmit={submit}>
-      {mode === 'contactForm' && (
-        <>
-          <label>{t('ownerCrm.labels.name')}<input name="name" autoComplete="name" required maxLength={180} /></label>
-          <label>{t('ownerCrm.labels.email')}<input name="email" type="email" autoComplete="email" maxLength={180} /></label>
-          <label>{t('ownerCrm.labels.phone')}<input name="phone" type="tel" autoComplete="tel" maxLength={40} /></label>
-        </>
-      )}
       {mode === 'propertyForm' && (
         <>
           {titleField}
@@ -440,7 +429,10 @@ export default function OwnerCrmPage() {
 
   const createDeal = (prefill) => {
     if (!data.contacts.length) {
-      show('contactForm', { startDeal: true, ...prefill })
+      setOverlay(null)
+      setTab('today')
+      setIntakeExpanded(true)
+      scrollOwnerCabinetToTop()
     } else {
       show('dealForm', prefill)
     }
@@ -688,7 +680,7 @@ export default function OwnerCrmPage() {
     const deal = by.deal.get(overlay.id)
     const property = by.property.get(overlay.key)
     const activity = data.activities.find((item) => item.id === overlay.id)
-    const labels = { contactForm: 'addContact', propertyForm: overlay.property ? 'editProperty' : 'addProperty', dealForm: 'addDeal', activityForm: 'addActivity', noteForm: 'addNote', reschedule: 'reschedule' }
+    const labels = { propertyForm: overlay.property ? 'editProperty' : 'addProperty', dealForm: 'addDeal', activityForm: 'addActivity', noteForm: 'addNote', reschedule: 'reschedule' }
     const smallButton = (action, handler, icon = Plus) => <Button onClick={handler} icon={icon} disabled={busy || overlay.closing}>{t(`ownerCrm.actions.${action}`)}</Button>
     const linkedDeals = (deals) => (
       <Surface title={t('ownerCrm.sections.dealList')} count={deals.length}>
@@ -920,14 +912,10 @@ export default function OwnerCrmPage() {
           contactText={(item) => buyerReferenceText(null, item)}
           day={overlay.day ?? today} busy={busy} error={saveError} t={t}
           onSave={(path, body, method = 'POST') => void change(path, body, method, (row) => {
-            if (overlay.type === 'contactForm' && overlay.startDeal) {
-              show('dealForm', { contactId: row.id, propertyKey: overlay.propertyKey, title: overlay.title, back: overlay.back })
-            } else {
-              if (overlay.type === 'activityForm' && overlay.fromAgenda) {
-                setAgendaDay(localDay(new Date(row.due_at)))
-              }
-              setOverlay(overlay.back || null)
+            if (overlay.type === 'activityForm' && overlay.fromAgenda) {
+              setAgendaDay(localDay(new Date(row.due_at)))
             }
+            setOverlay(overlay.back || null)
           })} />
     }
     return (

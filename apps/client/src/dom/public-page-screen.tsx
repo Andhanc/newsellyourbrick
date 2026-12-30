@@ -1,21 +1,18 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Constants from 'expo-constants'
+import { fetch as streamFetch } from 'expo/fetch'
 import { StatusBar } from 'expo-status-bar'
 import { openAuthSessionAsync } from 'expo-web-browser'
 import { useClerk } from '@clerk/expo'
 import { Redirect, useRouter } from 'expo-router'
 import { ActivityIndicator, Linking, Platform, StyleSheet, Vibration, View } from 'react-native'
 
-import PublicPage, {
-  type SellerCalendarAction,
-  type SellerCalendarInput,
-  type SellerMcpAction,
-  type SellerMcpProvider,
-} from './public-page-v4.dom'
+import PublicPage, { type SellerCalendarAction, type SellerCalendarInput, type SellerMcpAction, type SellerMcpProvider, type SellerValuationInput, type SellerValuationProgress } from './public-page-v4.dom'
 import { getApiBaseUrl } from '../api/client'
-import { secureStorage } from '../platform/storage'
 import { useAuth } from '../auth/session'
 import { scheduleFirstFavoriteNotification } from '../notifications/push'
+import { secureStorage } from '../platform/storage'
+import { readSellerProgressResponse } from '../legacy/utils/readSellerProgressResponse'
 
 type PublicPageScreenProps = {
   initialPath: string
@@ -59,8 +56,62 @@ export function PublicPageScreen({ initialPath }: PublicPageScreenProps) {
   const { user, loading, logout, adoptSession } = useAuth()
   const { signOut: clerkSignOut } = useClerk()
   const [domReady, setDomReady] = useState(false)
+  const [sellerValuationProgress, setSellerValuationProgress] = useState<SellerValuationProgress | null>(null)
+  const valuationRequests = useRef(new Map<string, AbortController>())
   const nativeAppVersion = Constants.expoConfig?.version || '0.0.0'
-  const handleOpenSellerPluginLink = useCallback(async (url: string) => {
+
+  useEffect(() => {
+    const requests = valuationRequests.current
+    return () => {
+      for (const controller of requests.values()) controller.abort()
+      requests.clear()
+    }
+  }, [user?.id])
+
+  const handleSellerValuation = useCallback(async (requestId: string, input: SellerValuationInput) => {
+    const requests = valuationRequests.current
+    if (requests.has(requestId)) return { success: false, code: 'valuation_rate_limited' }
+    const controller = new AbortController()
+    requests.set(requestId, controller)
+    const timeout = setTimeout(() => controller.abort(), 155_000)
+    try {
+      const token = await secureStorage.getItem('authToken')
+      if (!token) return { success: false, code: 'valuation_auth_required' }
+      const listingPage = 'operation' in input ? `/properties?offset=${input.offset}` : ''
+      const response = await streamFetch(`${getApiBaseUrl()}/seller/valuation${listingPage}`, {
+        method: listingPage ? 'GET' : 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+          Accept: listingPage ? 'application/json' : 'application/x-ndjson',
+        },
+        body: listingPage ? undefined : JSON.stringify(input),
+        signal: controller.signal,
+      })
+      if (response.ok && response.headers.get('content-type')?.includes('application/x-ndjson')) {
+        return await readSellerProgressResponse(response, {
+          unavailableCode: 'valuation_unavailable',
+          isAnswer: (answer: Record<string, unknown> | null) => typeof answer?.message === 'string',
+          onProgress: (progress: Record<string, unknown>) => {
+            if (!controller.signal.aborted) setSellerValuationProgress({ requestId, progress })
+          },
+        })
+      }
+      return await response.json()
+    } catch (error) {
+      const code = error && typeof error === 'object' && 'code' in error ? error.code : null
+      return { success: false, code: typeof code === 'string' && code.startsWith('valuation_') ? code : 'valuation_unavailable' }
+    } finally {
+      clearTimeout(timeout)
+      requests.delete(requestId)
+    }
+  }, [])
+
+  const handleCancelSellerValuation = useCallback(async (requestId: string) => {
+    valuationRequests.current.get(requestId)?.abort()
+  }, [])
+
+  const handleOpenValuationLink = useCallback(async (url: string) => {
     const target = new URL(url)
     if (['https:', 'http:'].includes(target.protocol) && !target.username && !target.password) {
       await Linking.openURL(target.href)
@@ -82,13 +133,19 @@ export function PublicPageScreen({ initialPath }: PublicPageScreenProps) {
   const handleSellerCrm = useCallback(async (
     path: string, method: string, body: Record<string, unknown> | null,
   ) => {
-    const valid = (method === 'GET' && path === '')
-      || (method === 'POST' && /^\/(contacts|properties|deals|activities|inbound\/(booking|reservation|bid|winner|share|sale)\/[1-9]\d*)$/.test(path))
-      || (method === 'PATCH' && /^\/(contacts|properties|deals|activities)\/[1-9]\d*$/.test(path))
+    const valid = (method === 'GET' && (path === '' || path === '/workspace' || path === '/promotion' || path === '/wallet' || /^@\/(test-drive-bookings\/(?:owner|user)\/[1-9]\d*|owner\/[1-9]\d*\/my-sales)$/.test(path)))
+      || (method === 'GET' && /^@\/test-drive-bookings\/\d+\/detail\?user_id=\d+$/.test(path))
+      || (method === 'GET' && /^@\/properties\/[\w-]+\/test-drive\/bookings\?property_table=\w+(&user_id=\d+)?$/.test(path))
+      || (method === 'PUT' && /^@\/test-drive-bookings\/[1-9]\d*\/(respond|cancel-by-owner|cancel-by-buyer|check-in-report)$/.test(path))
+      || (['GET', 'POST'].includes(method) && /^\/test-drive\/[1-9]\d*\/messages(?:\?side=buyer)?$/.test(path))
+      || (method === 'POST' && /^\/(billing-portal|promotion\/(checkout|confirm)|deck\/(analyze|generate)|price-review|projects|withdrawals|properties|deals|activities|inbound\/(booking|reservation|bid|winner|share|sale)\/[1-9]\d*)$/.test(path))
+      || (method === 'PATCH' && /^\/(withdrawals|properties|deals|activities)\/[1-9]\d*$/.test(path))
+      || (method === 'DELETE' && /^\/activities\/[1-9]\d*$/.test(path))
+      || (['GET', 'POST'].includes(method) && path === '/whatsapp')
     if (!valid) return { status: 400, data: null }
     const token = await secureStorage.getItem('authToken')
     if (!token) return { status: 401, data: null }
-    const response = await fetch(`${getApiBaseUrl()}/seller/crm${path}`, {
+    const response = await fetch(`${getApiBaseUrl()}${path.startsWith('@') ? path.slice(1) : '/seller/crm' + path}`, {
       method,
       headers: {
         Authorization: `Bearer ${token}`,
@@ -234,7 +291,10 @@ export function PublicPageScreen({ initialPath }: PublicPageScreenProps) {
         onSellerCrm={handleSellerCrm}
         onSellerCalendar={handleSellerCalendar}
         onSellerMcp={handleSellerMcp}
-        onOpenSellerPluginLink={Platform.OS === 'web' ? undefined : handleOpenSellerPluginLink}
+        onSellerValuation={handleSellerValuation}
+        sellerValuationProgress={sellerValuationProgress}
+        onCancelSellerValuation={handleCancelSellerValuation}
+        onOpenValuationLink={Platform.OS === 'web' ? undefined : handleOpenValuationLink}
         onReady={handleDomReady}
         nativeAppVersion={nativeAppVersion}
         nativeUser={

@@ -1,9 +1,9 @@
 import { useState, useCallback, useEffect } from 'react'
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useUser, useClerk } from '@clerk/clerk-react'
-import { ArrowRight, ArrowUpRight, Building2, LogOut, Menu, Plus, X } from 'lucide-react'
-import OwnerTestProfileMenu, { performOwnerTestLogout } from './OwnerTestProfileMenu'
+import { ArrowRight, BriefcaseBusiness, Building2, LayoutGrid, Menu, PlusCircle } from 'lucide-react'
+import SellerCabinetMenu from './SellerCabinetMenu'
+import { useOwnerTestUserPhoto } from '../hooks/useOwnerTestUserPhoto'
+import OwnerTestProfileMenu from './OwnerTestProfileMenu'
 import OwnerNotificationsButton from './OwnerNotificationsButton'
 import OwnerProfileCompletionBanner from './OwnerProfileCompletionBanner'
 import OwnerSupportButton from './OwnerSupportButton'
@@ -22,20 +22,9 @@ import {
 } from '../utils/purchasedPropertyListingPrefill'
 import './OwnerTestCabinetChrome.css'
 
-function BrandLogo({ className = '' }) {
-  return (
-    <div className={`otc-wordmark${className ? ` ${className}` : ''}`} aria-label="Sell Your Brick">
-      <span>Sell</span>
-      <span className="otc-wordmark__accent">Your</span>
-      <span>Brick</span>
-    </div>
-  )
-}
-
 export default function OwnerTestCabinetChrome({ children }) {
   const { t } = useTranslation()
-  const { user } = useUser()
-  const { signOut } = useClerk()
+  const photo = useOwnerTestUserPhoto()
   const { view, goTo } = useOwnerTestNav()
   const { gateLocked, warnGateLocked } = useOwnerWelcomeUi()
   const navItems = useOwnerTestNavItems()
@@ -47,20 +36,6 @@ export default function OwnerTestCabinetChrome({ children }) {
     (view === OWNER_VIEWS.HOME || view === OWNER_VIEWS.PROPERTIES)
 
   const closeMenu = useCallback(() => setMenuOpen(false), [])
-
-  const handleLogout = useCallback(async () => {
-    closeMenu()
-    await performOwnerTestLogout({ t, user, signOut })
-  }, [closeMenu, signOut, t, user])
-
-  useEffect(() => {
-    if (!menuOpen) return undefined
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = prev
-    }
-  }, [menuOpen])
 
   useEffect(() => {
     const openMenu = () => setMenuOpen(true)
@@ -78,7 +53,7 @@ export default function OwnerTestCabinetChrome({ children }) {
 
   const handleNavClick = useCallback(
     (navId) => {
-      const target = NAV_ID_TO_VIEW[navId]
+      const target = navId === 'add' ? OWNER_VIEWS.ADD_PROPERTY : NAV_ID_TO_VIEW[navId]
       if (!target) return
       if (gateLocked && target !== OWNER_VIEWS.PROFILE) {
         warnGateLocked()
@@ -92,85 +67,47 @@ export default function OwnerTestCabinetChrome({ children }) {
     [goTo, closeMenu, gateLocked, warnGateLocked]
   )
 
-  const renderNavItem = useCallback(
-    ({ id, label, icon: Icon, badge, href, action }) => {
-      const active =
-        action === 'managerChat' ? managerChatOpen : isNavItemActive(id, view)
-      const className = `otc-nav__item${active ? ' otc-nav__item--active' : ''}`
-      const target = NAV_ID_TO_VIEW[id]
-      const inner = (
-        <>
-          <Icon size={20} strokeWidth={active ? 2.25 : 2} aria-hidden />
-          <span>{label}</span>
-          {badge != null && <span className="otc-nav__badge">{badge}</span>}
-        </>
-      )
-
-      if (action === 'managerChat') {
-        return (
-          <button
-            key={id}
-            type="button"
-            className={className}
-            onClick={() => {
-              openOwnerManagerChat()
-              closeMenu()
-            }}
-          >
-            {inner}
-          </button>
-        )
+  const items = navItems.map((item) => ({
+    ...item,
+    active: item.action === 'managerChat' ? managerChatOpen : isNavItemActive(item.id, view),
+    onClick: () => {
+      if (item.action === 'managerChat') {
+        openOwnerManagerChat()
+        closeMenu()
+      } else {
+        handleNavClick(item.id)
       }
-
-      if (href) {
-        return (
-          <Link key={id} to={href} className={className} onClick={closeMenu}>
-            {inner}
-          </Link>
-        )
-      }
-
-      if (target) {
-        return (
-          <button key={id} type="button" className={className} onClick={() => handleNavClick(id)}>
-            {inner}
-          </button>
-        )
-      }
-
-      return (
-        <button key={id} type="button" className={className} onClick={closeMenu}>
-          {inner}
-        </button>
-      )
     },
-    [view, handleNavClick, closeMenu, managerChatOpen]
-  )
-
-  const handleAddProperty = useCallback(() => {
-    if (gateLocked) {
-      warnGateLocked()
-      goTo(OWNER_VIEWS.PROFILE, { tab: 'personal' })
-      closeMenu()
-      return
-    }
-    goTo(OWNER_VIEWS.ADD_PROPERTY)
-    closeMenu()
-  }, [goTo, closeMenu, gateLocked, warnGateLocked])
-
-  const renderAddPropertyCta = (className = '') => (
-    <button
-      type="button"
-      className={`otc-add-property${className ? ` ${className}` : ''}`}
-      onClick={handleAddProperty}
-      title={t('ownerTest_ariaAddProperty')}
+  }))
+  const sales = new Set(['home', 'crm', 'properties', 'valuation', 'testdrive'])
+  const columns = [
+    {
+      id: 'sales',
+      titleKey: 'sellerStudio.menuSales',
+      icon: BriefcaseBusiness,
+      links: [
+        { id: 'add', label: t('ownerTest_ariaAddProperty'), icon: PlusCircle, onClick: () => handleNavClick('add') },
+        ...items.filter((item) => sales.has(item.id)),
+      ],
+    },
+    {
+      id: 'services',
+      titleKey: 'sellerStudio.menuServices',
+      icon: LayoutGrid,
+      links: items.filter((item) => !sales.has(item.id)),
+    },
+  ]
+  const menu = (
+    <SellerCabinetMenu
+      key={view}
+      columns={columns}
+      photo={photo}
+      onProfile={() => handleNavClick('settings')}
+      onPro={() => handleNavClick('subscriptions')}
+      onClose={menuOpen ? closeMenu : undefined}
     >
-      <span className="otc-add-property__icon">
-        <Plus size={18} strokeWidth={2.4} aria-hidden />
-      </span>
-      <span>{t('ownerTest_ariaAddProperty')}</span>
-      <ArrowUpRight size={17} strokeWidth={2.2} aria-hidden />
-    </button>
+      <OwnerProfileCompletionBanner onNavigate={closeMenu} />
+    </SellerCabinetMenu>
   )
 
   return (
@@ -212,65 +149,8 @@ export default function OwnerTestCabinetChrome({ children }) {
         </header>
       )}
 
-      <div
-        className="otc-drawer-backdrop otc-mobile-only"
-        aria-hidden={!menuOpen}
-        onClick={closeMenu}
-      />
-      <aside
-        className={`otc-drawer otc-mobile-only${menuOpen ? ' otc-drawer--open' : ''}`}
-        aria-label={t('ownerTest_ariaCabinetMenu')}
-        aria-hidden={!menuOpen}
-      >
-        <div className="otc-drawer__head">
-          <div className="otc-sidebar__brand otc-sidebar__brand--drawer">
-            <BrandLogo />
-          </div>
-          <button type="button" className="otc-drawer__close" aria-label={t('ownerTest_ariaCloseMenu')} onClick={closeMenu}>
-            <X size={22} />
-          </button>
-        </div>
-        <div className="otc-sidebar__divider otc-sidebar__divider--drawer" aria-hidden />
-        {renderAddPropertyCta('otc-add-property--drawer')}
-        <nav className="otc-nav otc-nav--drawer">
-          {navItems.map(renderNavItem)}
-          <OwnerProfileCompletionBanner onNavigate={closeMenu} />
-          <div className="otc-drawer__logout-foot">
-            <OwnerTestProfileMenu
-              current={view === OWNER_VIEWS.PROFILE}
-              className="otpm--nav-foot"
-              onNavigate={closeMenu}
-            />
-            <div className="otc-drawer__logout-divider" aria-hidden />
-            <button
-              type="button"
-              className="otc-nav__item otc-nav__item--logout"
-              onClick={handleLogout}
-            >
-              <LogOut size={20} strokeWidth={2} aria-hidden />
-              <span>{t('ownerTest_logout')}</span>
-            </button>
-          </div>
-        </nav>
-      </aside>
-
-      <aside className="otc-sidebar otc-desktop-only">
-        <div className="otc-sidebar__brand">
-          <BrandLogo />
-        </div>
-        <div className="otc-sidebar__divider" aria-hidden />
-        {renderAddPropertyCta()}
-        <nav className="otc-nav" aria-label={t('ownerTest_ariaSellerCabinet')}>
-          {navItems.map(renderNavItem)}
-          <OwnerProfileCompletionBanner />
-        </nav>
-
-        <div className="otc-sidebar__profile-foot">
-          <OwnerTestProfileMenu
-            current={view === OWNER_VIEWS.PROFILE}
-            className="otpm--nav-foot"
-          />
-        </div>
+      <aside className="otc-sidebar otc-desktop-only" aria-label={t('ownerTest_ariaSellerCabinet')}>
+        {menu}
       </aside>
 
       <div className="otc-stage">

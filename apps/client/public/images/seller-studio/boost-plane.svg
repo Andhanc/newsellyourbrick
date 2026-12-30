@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <defs>
+    <linearGradient id="wing" x1="0" y1="0" x2=".42" y2=".84">
+      <stop stop-color="#b5cec7"/><stop offset=".39" stop-color="#f7fcf5"/><stop offset=".63" stop-color="#ccf0dc"/>
+      <stop offset=".87" stop-color="#8aceaa"/><stop offset="1" stop-color="#428363"/>
+    </linearGradient>
+    <linearGradient id="hull">
+      <stop stop-color="#7ba08e"/><stop offset=".1" stop-color="#9adbb4"/><stop offset=".27" stop-color="#ccf7d8"/>
+      <stop offset=".47" stop-color="#fbfff9"/><stop offset=".65" stop-color="#f1f8ef"/><stop offset=".93" stop-color="#a9cabb"/><stop offset="1" stop-color="#7b998e"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#b9c9c4"/><stop offset=".38" stop-color="#e2ebe6" stop-opacity="0"/><stop offset="1" stop-color="#50bf80" stop-opacity=".5"/>
+    </linearGradient>
+    <linearGradient id="glass">
+      <stop stop-color="#10241c"/><stop offset=".45" stop-color="#445a50"/><stop offset=".85" stop-color="#101914"/><stop offset="1" stop-color="#365443"/>
+    </linearGradient>
+    <g id="side">
+      <path d="m76 48-65 47Q7 98 6 104l-2 9 69-22Z" fill="url(#wing)"/>
+      <path d="m17 107 56-23v7l-59 19z" fill="#1e6247"/>
+      <path d="M6 105q1-6 5-9l58-42" stroke="#f8fffd" opacity=".7"/>
+      <path d="m76 116-36 19v9l36-5Z" fill="url(#wing)"/>
+      <path d="m40 141 36-6v5l-36 5Z" fill="#244b3e"/>
+    </g>
+    <path id="body" d="M80 6c-6 0-13 17-13 33v43c0 18 7 50 11 62h4c4-12 11-44 11-62V39C93 23 86 6 80 6"/>
+  </defs>
+  <use href="#side"/><use href="#side" transform="translate(160) scale(-1 1)"/>
+  <use href="#body" fill="url(#hull)"/><use href="#body" fill="url(#shade)"/>
+  <path d="M69 37c1-15 21-15 22 0q0 5-5 0-6-7-12 0-5 5-5 0" fill="url(#glass)"/>
+  <path d="M70 45v20m20-20v20" stroke="#133f30" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="2 5"/>
+  <path d="m78 140 2-39 2 39-2 13Z" fill="#356b50"/>
+  <path d="M80 103v45" stroke="#d7ffe7"/>
+</svg>

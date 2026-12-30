@@ -8,6 +8,7 @@ import './OwnerAddPropertyVerificationStep.css'
 
 export default function OwnerAddPropertyVerificationStep({
   hideWizardChrome = false,
+  studio = false,
   listingMode,
   requiredDocuments,
   additionalDocuments,
@@ -22,6 +23,7 @@ export default function OwnerAddPropertyVerificationStep({
   const documentsStep = (
     <OwnerAddPropertyDocumentsStep
       embedded
+      studio={studio}
       journeyLayout={hideWizardChrome}
       listingMode={listingMode}
       requiredDocuments={requiredDocuments}
@@ -34,6 +36,7 @@ export default function OwnerAddPropertyVerificationStep({
     />
   )
 
+  if (studio) return documentsStep
   if (hideWizardChrome) {
     return (
       <section
