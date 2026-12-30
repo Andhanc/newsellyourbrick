@@ -98,7 +98,7 @@
 .seller-offer .pricing-interaction__plan-badge { border-radius: 20px; font-size: 11px; color: #402000; text-shadow: 0 1px 3px #ffffff90; background: linear-gradient(110deg,#ffdf81,#ffeeb3,#ffcd5e); }
 .seller-offer__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; font-size: 13px; color: #596372; }
 .seller-offer__price b { color: #141721; font-size: 16px; font-weight: 680; }
-.seller-offer__price s { color: #7c8491; }
+.seller-offer__price s { color: #d32f3f; text-decoration: line-through 1.5px; }
 .seller-offer__mobile { padding-top: 5px; }
 .seller-offer__desktop { display: none; }
 .seller-offer__copy { padding-inline: 5px; }
