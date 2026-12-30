@@ -11349,6 +11349,24 @@
   "compareNeedsLikes_cta": "Polub kolejny obiekt",
   "compareNeedsLikes_close": "Zamknij",
   "sellerStudio": {
+    "taskTimer": {
+      "timer": "Minutnik",
+      "days": "Dni",
+      "hours": "Godziny",
+      "minutes": "Minuty",
+      "alert": "Po upływie czasu",
+      "sound": "Dźwięk",
+      "push": "Push",
+      "expired": "Czas minął",
+      "dayShort": "{{days}} dni",
+      "minimum": "Ustaw co najmniej 1 minutę.",
+      "restart": "Po zapisaniu odliczanie rozpocznie się od nowa.",
+      "soundHint": "Pozostaw panel otwarty i włącz dźwięk, aby usłyszeć sygnał.",
+      "unavailable": "Dźwięk jest niedostępny. W panelu pojawi się komunikat.",
+      "appHint": "Zezwól na powiadomienia aplikacji w ustawieniach urządzenia.",
+      "pushHint": "W przeglądarce panel musi być otwarty. Aplikacja wysyła powiadomienia również po zamknięciu.",
+      "blocked": "Powiadomienia przeglądarki są niedostępne. Włącz je w ustawieniach lub wybierz dźwięk. Powiadomienia aplikacji nadal działają, jeśli są włączone."
+    },
     "offers": {
       "toPro": "Z Pro wystawisz wszystkie nieruchomości i zobaczysz, które przyciągają kupujących.",
       "toVip": "Z VIP połączysz dane sprzedażowe z AI i omówisz transakcje z asystentem.",

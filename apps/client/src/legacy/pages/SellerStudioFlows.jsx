@@ -1,3 +1,4 @@
+import { TaskTimerBadge } from '../components/SellerTaskTimer'
 import SellerRevenue from './SellerRevenue'
 import SellerDriveCalendar from './SellerDriveCalendar'
 import SellerDriveDrawer from './SellerDriveDrawer'
@@ -200,6 +201,7 @@ function Deals(ctx) {
               <span>
                 <small>{date(a.due_at)}</small>
                 {a.title}
+                <TaskTimerBadge task={a} />
               </span>
               {a.completed_at ? <Check /> : <CalendarDays />}
             </button>
@@ -336,6 +338,7 @@ function Calendar(ctx) {
                 {date(at)} · {t('ownerCrm.activity.' + task.kind)}
               </small>
               <strong>{task.title}</strong>
+              <TaskTimerBadge task={task} />
             </button>
             <button
               type="button"

@@ -8,6 +8,7 @@ import prismaPackage from '@prisma/client'
 import express from 'express'
 import pg from 'pg'
 import { registerSellerCrmRoutes } from './sellerCrmRoutes.js'
+import { notifyDueSellerTasks } from './services/sellerTaskTimers.js'
 import { flushSellerWhatsApp } from './services/sellerWhatsApp.js'
 
 async function serve(t, options) {
@@ -146,6 +147,7 @@ test('CRM persists seller-scoped entities and merges platform activity by buyer 
     INSERT INTO transactions(user_id,amount) VALUES (1,100),(2,567);`)
   const migration = new URL('../prisma/migrations/20261206153000_seller_crm/migration.sql', import.meta.url)
   await db.query(await readFile(migration, 'utf8'))
+  await db.query(await readFile(new URL('../prisma/migrations/20261230210000_seller_task_timers/migration.sql', import.meta.url), 'utf8'))
   const request = await serve(t, {
     getPrisma: () => prisma,
     createSellerBillingPortal:async (_req,id)=>{assert.equal(id,'privateStripeId');return 'https://billing.stripe.com/'},
@@ -232,6 +234,46 @@ test('CRM persists seller-scoped entities and merges platform activity by buyer 
   assert.deepEqual(other.inbound.map((event) => event.id).sort((a, b) => a - b), [12, 23, 24, 27])
   assert.equal(other.contacts.length, 0)
   assert.equal(other.activities.length, 0)
+
+  const timer = { minutes: 1, locale: 'ru', mode: 'push' }
+  const timed = { kind: 'task', title: 'Call about the house', timer }
+  for (const minutes of [0, -1, 0.1, 527040]) {
+    assert.equal((await send('/activities', 'POST', { ...timed, timer: { ...timer, minutes } })).status, 400)
+  }
+  assert.equal((await send('/activities', 'POST', { ...timed, kind: 'note', deal_id: deal.id })).status, 400)
+  assert.equal((await send('/activities', 'POST', { ...timed, due_at: activity.due_at })).status, 400)
+  const start = Date.now()
+  const alarm = await add('/activities', timed)
+  const alarmPath = '/activities/' + alarm.id
+  assert.ok(Date.parse(alarm.due_at) >= start + 60000 && Date.parse(alarm.due_at) <= Date.now() + 60000)
+  assert.equal(alarm.timer_minutes, 1)
+  assert.equal((await send(alarmPath, 'PATCH', { timer }, '2')).status, 404)
+  const pushes = []
+  const notify = async (id, payload) => { pushes.push({ id, payload }); return { sent: 1 } }
+  await notifyDueSellerTasks(prisma, notify, new Date(start))
+  assert.equal(pushes.length, 0)
+  const due = new Date(Date.parse(alarm.due_at) + 2000)
+  await Promise.all([notifyDueSellerTasks(prisma, notify, due), notifyDueSellerTasks(prisma, notify, due)])
+  assert.equal(pushes.length, 1)
+  assert.equal(pushes[0].id, 1)
+  assert.equal(pushes[0].payload.title, 'Время истекло')
+  assert.equal(pushes[0].payload.body, timed.title)
+  assert.equal(pushes[0].payload.data.path, '/owner-test/crm')
+  const changeAlarm = async (body) => {
+    assert.equal((await send(alarmPath, 'PATCH', body)).status, 200)
+    return (await snapshot()).activities.find((a) => a.id === alarm.id)
+  }
+  const silent = await changeAlarm({ timer: { ...timer, mode: 'sound' } })
+  assert.equal(silent.timer_notified_at, null)
+  await notifyDueSellerTasks(prisma, notify, new Date(Date.now() + 70000))
+  await changeAlarm({ timer })
+  await changeAlarm({ completed: true })
+  await notifyDueSellerTasks(prisma, notify, new Date(Date.now() + 70000))
+  assert.equal(pushes.length, 1)
+  const regular = await changeAlarm({ completed: false, due_at: activity.due_at })
+  assert.equal(regular.timer_mode, null)
+  assert.equal(regular.timer_minutes, null)
+  assert.equal((await send(alarmPath, 'DELETE')).status, 200)
 
   const task = await add('/activities', { kind: 'task', title: 'Prepare documents', due_at: '2026-12-09T12:00:00.000Z' })
   const taskPath = '/activities/' + task.id

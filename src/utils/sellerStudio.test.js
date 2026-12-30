@@ -179,6 +179,9 @@ test('studio and conversation stay in sync on web and mobile in all seven locale
     'pages/SellerPortfolio.css',
     'utils/listingBoost.js',
     'utils/sellerStudio.js',
+    'components/SellerTaskTimer.jsx',
+    'components/SellerTaskTimer.css',
+    'utils/sellerTaskTimer.js',
     'services/sellerCrmApi.js',
   ]) {
     assert.equal(await read(web, file), await read(mobile, file))

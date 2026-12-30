@@ -1028,6 +1028,10 @@ model seller_crm_activities {
   kind         String
   title        String
   due_at       DateTime?         @db.Timestamptz
+  timer_minutes Int?
+  timer_mode    String?
+  timer_locale  String?
+  timer_notified_at DateTime?     @db.Timestamptz
   completed_at DateTime?         @db.Timestamptz
   created_at   DateTime          @default(now()) @db.Timestamptz
   seller       users             @relation(fields: [seller_id], references: [id], onDelete: Cascade)

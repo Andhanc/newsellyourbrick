@@ -11349,6 +11349,24 @@
   "compareNeedsLikes_cta": "Like another property",
   "compareNeedsLikes_close": "Close",
   "sellerStudio": {
+    "taskTimer": {
+      "timer": "Timer",
+      "days": "Days",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "alert": "When time runs out",
+      "sound": "Sound",
+      "push": "Push",
+      "expired": "Time’s up",
+      "dayShort": "{{days}}d",
+      "minimum": "Set at least 1 minute.",
+      "restart": "Saving will restart the timer.",
+      "soundHint": "Keep the dashboard open and sound enabled to hear the alert.",
+      "unavailable": "Sound is unavailable. You’ll see an alert on the dashboard.",
+      "appHint": "Allow app notifications in your device settings.",
+      "pushHint": "Browser alerts need the dashboard open. App notifications also work when the app is closed.",
+      "blocked": "Browser notifications are unavailable. Enable them in settings or choose sound. App notifications still work if enabled."
+    },
     "offers": {
       "toPro": "List your entire portfolio with Pro and see which properties catch buyers’ attention.",
       "toVip": "With VIP, connect your sales data to AI and discuss deals with your assistant.",

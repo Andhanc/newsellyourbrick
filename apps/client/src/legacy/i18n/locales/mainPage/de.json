@@ -11349,6 +11349,24 @@
   "compareNeedsLikes_cta": "Weiteres Objekt liken",
   "compareNeedsLikes_close": "Schließen",
   "sellerStudio": {
+    "taskTimer": {
+      "timer": "Timer",
+      "days": "Tage",
+      "hours": "Stunden",
+      "minutes": "Minuten",
+      "alert": "Wenn die Zeit abläuft",
+      "sound": "Ton",
+      "push": "Push",
+      "expired": "Zeit abgelaufen",
+      "dayShort": "{{days}} T.",
+      "minimum": "Mindestens 1 Minute einstellen.",
+      "restart": "Beim Speichern startet der Timer neu.",
+      "soundHint": "Lass das Dashboard geöffnet und den Ton aktiviert, um das Signal zu hören.",
+      "unavailable": "Ton ist nicht verfügbar. Im Dashboard erscheint ein Hinweis.",
+      "appHint": "Erlaube App-Benachrichtigungen in den Geräteeinstellungen.",
+      "pushHint": "Im Browser muss das Dashboard geöffnet sein. Die App sendet auch im geschlossenen Zustand Benachrichtigungen.",
+      "blocked": "Browser-Benachrichtigungen sind nicht verfügbar. Aktiviere sie in den Einstellungen oder wähle Ton. Aktivierte App-Benachrichtigungen bleiben verfügbar."
+    },
     "offers": {
       "toPro": "Mit Pro inserieren Sie Ihr gesamtes Portfolio und sehen, welche Immobilien Käufer interessieren.",
       "toVip": "Mit VIP nutzen Sie Ihre Verkaufsdaten, um mit Ihrem KI-Assistenten über Abschlüsse zu sprechen.",

@@ -11349,6 +11349,24 @@
   "compareNeedsLikes_cta": "Gilla ett till objekt",
   "compareNeedsLikes_close": "Stäng",
   "sellerStudio": {
+    "taskTimer": {
+      "timer": "Timer",
+      "days": "Dagar",
+      "hours": "Timmar",
+      "minutes": "Minuter",
+      "alert": "När tiden är ute",
+      "sound": "Ljud",
+      "push": "Pushnotis",
+      "expired": "Tiden är ute",
+      "dayShort": "{{days}} d",
+      "minimum": "Ange minst 1 minut.",
+      "restart": "Timern startar om när du sparar.",
+      "soundHint": "Håll panelen öppen och ljudet på för att höra signalen.",
+      "unavailable": "Ljud är inte tillgängligt. Ett meddelande visas i panelen.",
+      "appHint": "Tillåt appnotiser i enhetens inställningar.",
+      "pushHint": "I webbläsaren måste panelen vara öppen. Appen skickar notiser även när den är stängd.",
+      "blocked": "Webbläsarnotiser är inte tillgängliga. Aktivera dem i inställningarna eller välj ljud. Appnotiser fungerar fortfarande om de är aktiverade."
+    },
     "offers": {
       "toPro": "Med Pro kan du annonsera hela ditt bestånd och se vilka objekt som lockar köpare.",
       "toVip": "Med VIP kan du koppla dina försäljningsdata till AI och diskutera affärer med din assistent.",

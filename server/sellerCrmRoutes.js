@@ -37,14 +37,31 @@ const dealInput = z.strictObject({
   property_key: propertyKeyInput,
   stage: z.enum(stages).default('new'),
 })
+const timerInput = z.strictObject({
+  minutes: z.number().int().min(1).max(365 * 1440 + 1439),
+  mode: z.enum(['push', 'sound']),
+  locale: z.enum(['ru', 'en', 'de', 'es', 'fr', 'pl', 'sv']),
+})
+
+function activitySchedule(dueAt, timer) {
+  return {
+    due_at: timer ? new Date(Date.now() + timer.minutes * 60000) : dueAt ? new Date(dueAt) : null,
+    timer_minutes: timer?.minutes ?? null,
+    timer_mode: timer?.mode ?? null,
+    timer_locale: timer?.locale ?? null,
+    timer_notified_at: null,
+  }
+}
+
 const activityInput = z
   .strictObject({
     deal_id: id.nullish(),
     kind: z.enum(['task', 'call', 'viewing', 'note']),
     title: z.string().trim().min(1).max(1600),
     due_at: z.iso.datetime().nullish(),
+    timer: timerInput.optional(),
   })
-  .refine((data) => (data.kind === 'note' ? !data.due_at && !!data.deal_id : !!data.due_at))
+  .refine((data) => (data.kind === 'note' ? !data.due_at && !data.timer && !!data.deal_id : !!data.due_at !== !!data.timer))
 
 const projectKey = z.string().regex(/^(properties|properties_apartments|properties_houses):[1-9]\d{0,9}$/)
 const cash = z.number().min(0).max(1e12)
@@ -457,7 +474,7 @@ export function registerSellerCrmRoutes(app, { getPrisma, resolveSession, create
   router.post(
     '/activities',
     handle(async (req, res) => {
-      const { due_at, ...data } = activityInput.parse(req.body)
+      const { due_at, timer, ...data } = activityInput.parse(req.body)
       const prisma = getPrisma()
       const sellerId = res.locals.sellerId
       if (
@@ -469,7 +486,7 @@ export function registerSellerCrmRoutes(app, { getPrisma, resolveSession, create
       )
         return res.sendStatus(404)
       const row = await prisma.seller_crm_activities.create({
-        data: { ...data, due_at: due_at ? new Date(due_at) : null, seller_id: sellerId },
+        data: { ...data, ...activitySchedule(due_at, timer), seller_id: sellerId },
       })
       res.status(201).json(row)
     }),
@@ -479,14 +496,14 @@ export function registerSellerCrmRoutes(app, { getPrisma, resolveSession, create
     '/activities/:id',
     handle(async (req, res) => {
       const data = z
-        .strictObject({ completed: z.boolean().optional(), due_at: z.iso.datetime().optional() })
-        .refine((patch) => patch.completed !== undefined || patch.due_at)
+        .strictObject({ completed: z.boolean().optional(), due_at: z.iso.datetime().optional(), timer: timerInput.optional() })
+        .refine((patch) => !(patch.due_at && patch.timer) && (patch.completed !== undefined || patch.due_at || patch.timer))
         .parse(req.body)
       const { count } = await getPrisma().seller_crm_activities.updateMany({
         where: { id: id.parse(req.params.id), seller_id: res.locals.sellerId, kind: { not: 'note' } },
         data: {
           completed_at: data.completed === undefined ? undefined : data.completed ? new Date() : null,
-          due_at: data.due_at ? new Date(data.due_at) : undefined,
+          ...(data.timer || data.due_at ? activitySchedule(data.due_at, data.timer) : {}),
         },
       })
       return count ? res.json({ ok: true }) : res.sendStatus(404)

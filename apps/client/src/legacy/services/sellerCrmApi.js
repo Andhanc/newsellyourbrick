@@ -81,3 +81,7 @@ export async function sellerCabinetFetch(url, options = {}) {
     : await window.Clerk?.session?.getToken().catch(() => null)
   return token ? send(token) : availability ? fetch(url) : response || new Response('{}', { status: 401 })
 }
+
+export function isNativeSellerCrm() {
+  return Boolean(nativeRequest)
+}

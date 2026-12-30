@@ -11349,6 +11349,24 @@
   "compareNeedsLikes_cta": "Liker un autre bien",
   "compareNeedsLikes_close": "Fermer",
   "sellerStudio": {
+    "taskTimer": {
+      "timer": "Minuteur",
+      "days": "Jours",
+      "hours": "Heures",
+      "minutes": "Minutes",
+      "alert": "À la fin du décompte",
+      "sound": "Son",
+      "push": "Notification",
+      "expired": "Temps écoulé",
+      "dayShort": "{{days}} j",
+      "minimum": "Indiquez au moins 1 minute.",
+      "restart": "Le décompte reprendra à zéro après enregistrement.",
+      "soundHint": "Gardez le tableau de bord ouvert et le son activé pour entendre le signal.",
+      "unavailable": "Son indisponible. Une alerte apparaîtra sur le tableau de bord.",
+      "appHint": "Autorisez les notifications de l’application dans les réglages de votre appareil.",
+      "pushHint": "Dans le navigateur, gardez le tableau de bord ouvert. L’application envoie des notifications même fermée.",
+      "blocked": "Les notifications du navigateur sont indisponibles. Activez-les dans les réglages ou choisissez le son. Les notifications de l’application restent disponibles si elles sont autorisées."
+    },
     "offers": {
       "toPro": "Avec Pro, publiez tous vos biens et repérez ceux qui attirent les acheteurs.",
       "toVip": "Avec VIP, connectez vos données de vente à votre assistant IA pour faire le point sur vos dossiers.",

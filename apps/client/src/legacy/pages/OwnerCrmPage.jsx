@@ -1,3 +1,5 @@
+import { SellerTaskSchedule, TaskTimerAlerts, TaskTimerBadge } from '../components/SellerTaskTimer'
+import { taskSchedulePayload } from '../utils/sellerTaskTimer'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useAuth } from '@clerk/clerk-react'
 import { useTranslation } from 'react-i18next'
@@ -149,6 +151,7 @@ function ActivityRow({ activity, context, time, t, onComplete, onEdit, busy, ove
       <span className="ocr-activity-icon"><Icon size={18} aria-hidden="true" /></span>
       <button type="button" className="ocr-row-copy ocr-row-action" disabled={busy} onClick={onEdit}>
         <strong>{activity.title}</strong>
+        <TaskTimerBadge task={activity} />
         <span>{context || t(`ownerCrm.activity.${activity.kind}`)}</span>
       </button>
       {time && <time className={overdue ? 'ocr-overdue' : undefined} dateTime={activity.due_at}>{time}</time>}
@@ -259,18 +262,24 @@ function Editor({ mode, entity, data, prefill, day, busy, error, onSave, t, cont
       case 'noteForm':
         return onSave('/activities', { deal_id: prefill.dealId, kind: 'note', title: get('title') })
       case 'reschedule':
-        return onSave(`/activities/${entity.id}`, { due_at: new Date(get('due_at')).toISOString() }, 'PATCH')
+        return onSave(`/activities/${entity.id}`, taskSchedulePayload(values, 'due_at'), 'PATCH')
       default:
         return onSave('/activities', {
           deal_id: Number(get('deal_id')) || null, kind: get('kind'), title: get('title'),
-          due_at: new Date(get('due_at')).toISOString(),
+          ...taskSchedulePayload(values, 'due_at'),
         })
     }
   }
   const titleField = mode === 'noteForm'
     ? <label>{t('ownerCrm.labels.note')}<textarea name="title" required maxLength={1600} rows={4} /></label>
     : <label>{t('ownerCrm.labels.title')}<input name="title" required maxLength={180} defaultValue={editingProperty?.title || prefill?.title || ''} /></label>
-  const dateField = <label>{t('ownerCrm.labels.dateTime')}<input type="datetime-local" name="due_at" required defaultValue={toLocalInput(date)} /></label>
+  const dateField = (
+    <SellerTaskSchedule
+      task={mode === 'reschedule' ? entity : null}
+      dateName="due_at"
+      defaultDate={toLocalInput(date)}
+    />
+  )
   return (
     <form className="ocr-form" onSubmit={submit}>
       {mode === 'propertyForm' && (
@@ -716,7 +725,7 @@ export default function OwnerCrmPage() {
           <div className="ocr-schedule-task-content">
             <div className="ocr-schedule-task-detail" data-color={color} data-completed={completed || undefined}>
               <span className="ocr-schedule-task-icon"><Icon size={21} aria-hidden="true" /></span>
-              <div><strong>{t(labelKey)}</strong><span>{when}</span></div>
+              <div><strong>{t(labelKey)}</strong><span>{when}</span><TaskTimerBadge task={activity} /></div>
               {completed && <span className="ocr-schedule-task-status"><Check size={14} aria-hidden="true" />{t('ownerCrm.week.done')}</span>}
             </div>
             <Button variant="primary" icon={Check} disabled={busy || overlay.closing} onClick={toggle}>
@@ -854,6 +863,7 @@ export default function OwnerCrmPage() {
         content = (
           <div className="ocr-stack">
             <p className="ocr-detail-meta">{stamp(activity.due_at)}</p>
+            <TaskTimerBadge task={activity} />
             {activity.deal_id && <Button onClick={() => showDeal(activity.deal_id, overlay)}>{t('ownerCrm.actions.openDeal')}</Button>}
             {smallButton('reschedule', () => show('reschedule', { id: activity.id, dueAt: new Date(activity.due_at), back: overlay }), Clock3)}
             {smallButton(activity.completed_at ? 'reopenAction' : 'completeAction', () => void updateActivity(activity), Check)}
@@ -933,6 +943,7 @@ export default function OwnerCrmPage() {
 
   return (
     <div className={`ocr ocr--${tab}`}>
+      <TaskTimerAlerts key={data?.sellerId} activities={data?.activities} />
       <header className="ocr-bar">
         <div className="ocr-bar-inner">
           <Link className="ocr-back" to="/owner-test" aria-label={t('ownerCrm.actions.back')}>

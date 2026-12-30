@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ArrowUpRight, Plus, Search, Settings2, X } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Menu, Plus, Search, X } from 'lucide-react'
 import { PiBuildingsFill, PiChartPieSliceFill, PiCoinsFill, PiGavelFill, PiSquaresFourFill, PiTagFill } from 'react-icons/pi'
 import { publicAsset } from '../utils/publicAsset'
 import './SellerPortfolio.css'
@@ -30,7 +30,7 @@ function headingStyle(words) {
   return { '--longest': Math.max(...words.map((word) => word.length)) }
 }
 
-export function PortfolioCover({ label, nav, back, ready }) {
+export function PortfolioCover({ label, nav, back, ready, menuOpen }) {
   const { t } = useTranslation()
   const track = useRef(null)
   const [active, setActive] = useState(0)
@@ -42,8 +42,8 @@ export function PortfolioCover({ label, nav, back, ready }) {
           <ArrowLeft size={21} />
         </button>
         <PiBuildingsFill size={30} aria-hidden />
-        <button type="button" aria-label={label('manage')} onClick={() => nav('manage')}>
-          <Settings2 size={21} />
+        <button type="button" aria-label={label('menu')} aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => nav('menu')}>
+          <Menu size={23} aria-hidden />
         </button>
       </div>
       <div

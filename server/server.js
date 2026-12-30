@@ -80,6 +80,7 @@ import { registerGoogleCalendarRoutes } from './googleCalendarRoutes.js';
 import { sellerAccess, sellerIdentity, sellerBooking, sellerSafeNotification } from './services/sellerPrivacy.js';
 import { bookingProperty } from './services/bookingConversation.js';
 import { promoteCatalog } from './services/listingBoosts.js';
+import { startSellerTaskTimers } from './services/sellerTaskTimers.js';
 import { registerSellerCrmRoutes } from './sellerCrmRoutes.js';
 import { registerSellerMcpRoutes } from './sellerMcpRoutes.js';
 import { startGoogleCalendarSync } from './services/googleCalendar.js';
@@ -18119,6 +18120,7 @@ const server = app.listen(PORT, listenHost, () => {
   console.log('✅ Событийная система отслеживания объектов без ставок активирована');
 
   if (localHttpOnly) return;
+  startSellerTaskTimers(getPrisma);
 
   startGoogleCalendarSync(getPrisma);
   startSellerWhatsApp(getPrisma, () => waClientReady);

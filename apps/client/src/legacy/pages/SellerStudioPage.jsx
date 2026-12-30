@@ -1,3 +1,5 @@
+import { SellerTaskSchedule, TaskTimerAlerts, TaskTimerBadge } from '../components/SellerTaskTimer'
+import { taskSchedulePayload } from '../utils/sellerTaskTimer'
 import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import * as Select from '@radix-ui/react-select'
 import { createPortal } from 'react-dom'
@@ -11,7 +13,6 @@ import {
   ShoppingBag,
   BedDouble,
   Bot,
-  Handshake,
   TrendingDown,
   LayoutGrid,
   UsersRound,
@@ -147,7 +148,7 @@ const sections = {
   property: ['ownerTest_analyticsPropertyDetails', House],
 }
 const studioMenuGroups = [
-  ['menuSales', BriefcaseBusiness, ['home', 'add', 'crm', 'portfolio', 'drive', 'price', 'records', 'calendar']],
+  ['menuSales', BriefcaseBusiness, ['home', 'add', 'crm', 'portfolio', 'drive', 'price', 'calendar']],
   ['menuClients', UsersRound, ['buyers', 'inbox', 'alerts']],
   ['menuMoney', Wallet, ['payments']],
   ['menuServices', LayoutGrid, ['plans', 'tools', 'deck', 'value', 'promotion', 'siteAssistant', 'plugins']],
@@ -157,14 +158,12 @@ const menuLabels = {
   portfolio: 'ownerCrm.tabs.properties',
   drive: 'sellerStudio.drives',
   price: 'sellerStudio.reprice',
-  records: 'ownerCrm.tabs.deals',
   payments: 'sellerStudio.cashflow',
   siteAssistant: 'aiAssistant',
 }
 const menuIcons = {
   drive: BedDouble,
   price: TrendingDown,
-  records: Handshake,
   tools: LayoutGrid,
   siteAssistant: Bot,
   buyers: UsersRound,
@@ -772,7 +771,7 @@ export default function SellerStudioPage() {
   )
   const header =
     screen === 'add' ? null : screen === 'portfolio' ? (
-      <PortfolioCover label={label} nav={nav} back={back} ready={data !== empty} />
+      <PortfolioCover label={label} nav={nav} back={back} ready={data !== empty} menuOpen={drawer} />
     ) : screen === 'profile' ? (
       <header className="sp-head">
         {backButton}
@@ -1035,6 +1034,7 @@ export default function SellerStudioPage() {
           >
             <small className={!done && +new Date(a.due_at) < now ? 'sy-late' : ''}>{date(a.due_at)}</small>
             <strong>{a.title}</strong>
+            <TaskTimerBadge task={a} />
           </button>
           <button
             type="button"
@@ -1099,14 +1099,14 @@ export default function SellerStudioPage() {
         onSubmit={(e) => {
           e.preventDefault()
           const form = new FormData(e.currentTarget)
-          const due_at = new Date(form.get('at')).toISOString()
-          if (task.id) save('/activities/' + task.id, { due_at }, 'PATCH')
+          const schedule = taskSchedulePayload(form, 'at')
+          if (task.id) save('/activities/' + task.id, schedule, 'PATCH')
           else
             save('/activities', {
               deal_id: task.dealId || undefined,
               kind: form.get('kind') || 'task',
               title: String(form.get('title')).trim(),
-              due_at,
+              ...schedule,
             })
         }}
       >
@@ -1133,10 +1133,11 @@ export default function SellerStudioPage() {
             readOnly={!!task.id}
           />
         </label>
-        <label>
-          {t('ownerCrm.labels.dateTime')}
-          <input name="at" type="datetime-local" required defaultValue={localInput(task.at)} />
-        </label>
+        <SellerTaskSchedule
+          task={activities.find((row) => row.id === task.id)}
+          dateName="at"
+          defaultDate={localInput(task.at)}
+        />
         {failure && <p role="alert">{t('ownerCrm.errors.save')}</p>}
         <button disabled={saving} className="sy-pill black wide">
           {t('ownerCrm.actions.save')}
@@ -1384,6 +1385,7 @@ export default function SellerStudioPage() {
         </main>
         {screen === 'portfolio' && <PortfolioActions label={label} nav={nav} />}
         {menu}
+        <TaskTimerAlerts key={data.sellerId} activities={data.activities} />
         {form}
         {loginOpen && (
           <Suspense fallback={null}>

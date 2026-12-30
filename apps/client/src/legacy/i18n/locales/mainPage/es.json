@@ -11349,6 +11349,24 @@
   "compareNeedsLikes_cta": "Dar me gusta a otro",
   "compareNeedsLikes_close": "Cerrar",
   "sellerStudio": {
+    "taskTimer": {
+      "timer": "Temporizador",
+      "days": "Días",
+      "hours": "Horas",
+      "minutes": "Minutos",
+      "alert": "Cuando se acabe el tiempo",
+      "sound": "Sonido",
+      "push": "Aviso push",
+      "expired": "Tiempo agotado",
+      "dayShort": "{{days}} d",
+      "minimum": "Indica al menos 1 minuto.",
+      "restart": "Al guardar, se reiniciará la cuenta atrás.",
+      "soundHint": "Mantén el panel abierto y el sonido activado para oír la alerta.",
+      "unavailable": "El sonido no está disponible. Verás un aviso en el panel.",
+      "appHint": "Permite las notificaciones de la aplicación en los ajustes del dispositivo.",
+      "pushHint": "En el navegador, el panel debe permanecer abierto. La aplicación también envía avisos cuando está cerrada.",
+      "blocked": "Los avisos del navegador no están disponibles. Actívalos en los ajustes o elige sonido. La aplicación seguirá enviando avisos si están activados."
+    },
     "offers": {
       "toPro": "Con Pro, publique toda su cartera y descubra qué inmuebles atraen a los compradores.",
       "toVip": "Con VIP, conecte sus datos de ventas a la IA y consulte las operaciones con su asistente.",

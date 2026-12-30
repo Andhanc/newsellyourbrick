@@ -121,6 +121,7 @@ export async function unregisterStoredPushNotifications(explicitAuthToken?: stri
 export function notificationPath(notification: Notifications.Notification) {
   const path = notification.request.content.data?.path
   if (typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//')) return null
+  if (path === '/owner-test/crm') return path
   if (/^\/(property\/[^/]+|profile|wallet|auction)(\/.*)?$/.test(path)) return path
   return null
 }
